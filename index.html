@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v14</title>
+<title>烟酒往来账 v15</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -371,15 +371,156 @@ html.is-standalone .app-shell { height: 100vh; }
 .modal-body .input { height: 34px; }
 #paymentModal #payAmount { height: 38px !important; font-size: 18px !important; }
 #paymentModal .pm-btn { padding: 5px 4px; }
-#orderModal .entry-top-row { margin-bottom: 5px; }
-#orderModal .entry-date { height: 30px; }
-#orderModal .quick-chip-bar { padding-bottom: 4px; margin-bottom: 5px; }
-#orderModal .chip { padding: 3px 8px; }
-#orderModal .pos-header { padding: 0 4px 3px; }
-#orderModal .pos-row { padding: 4px 4px; }
-#orderModal .pos-input, #orderModal .qty-wrap { height: 30px; }
-#orderModal .add-line-btn { margin-top: 4px; padding: 4px; }
-#orderModal .note-quick-row { margin-top: 5px; margin-bottom: 3px; }
+/* v15 Order Modal: Split Picker (Wide >=720px) + Grid Drawer (Outer <720px) with Pinned Header & Footer */
+#orderModalBox {
+  max-width: 900px;
+  height: min(600px, calc(100vh - 20px - var(--safe-top)));
+}
+#orderModalBox.is-locked {
+  max-width: 660px;
+  height: auto;
+  max-height: calc(100vh - 20px - var(--safe-top));
+}
+.ord-top-bar {
+  padding: 8px 14px; border-bottom: 1px solid var(--border); background: #fff;
+  flex-shrink: 0; display: flex; flex-direction: column; gap: 6px;
+}
+.ord-top-bar .entry-top-row { margin-bottom: 0; }
+.ord-top-bar .entry-date { height: 30px; }
+.ord-top-bar .lock-banner { margin-bottom: 0; }
+.ord-mobile-actions {
+  display: none; grid-template-columns: 1.55fr 1fr 1fr; gap: 6px;
+}
+.ord-mobile-actions .btn { padding: 7px 6px; font-size: 12.5px; }
+
+.ord-workspace {
+  flex: 1; min-height: 0; display: flex; overflow: hidden; position: relative; background: #fff;
+}
+.ord-picker-pane {
+  width: 318px; flex-shrink: 0; border-right: 1px solid var(--border); background: #f8fafc;
+  display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+}
+.ord-picker-head {
+  padding: 8px 10px; border-bottom: 1px solid var(--border); background: #f8fafc;
+  flex-shrink: 0; display: flex; flex-direction: column; gap: 6px;
+}
+.ord-picker-mobile-bar {
+  display: none; align-items: center; justify-content: space-between; gap: 8px;
+}
+.ord-picker-search-wrap { position: relative; display: flex; align-items: center; }
+.ord-picker-search {
+  width: 100%; height: 32px; border: 1px solid var(--border); border-radius: 7px;
+  padding: 0 28px 0 9px; background: #fff; color: var(--text); font-size: 13px; outline: none;
+}
+.ord-picker-search:focus { border-color: var(--accent); }
+.ord-picker-clear {
+  position: absolute; right: 4px; width: 22px; height: 22px; border-radius: 50%;
+  background: #e2e8f0; color: #475569; font-size: 12px; display: flex; align-items: center; justify-content: center;
+}
+.ord-picker-quick-row {
+  display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 5px;
+}
+.ord-quick-btn {
+  padding: 5px 4px; border-radius: 7px; font-size: 11.5px; font-weight: 600; text-align: center;
+  border: 1px solid var(--border); background: #fff; color: var(--text-2); white-space: nowrap;
+}
+.ord-quick-btn.freight { background: #fffbeb; color: #92400e; border-color: #fcd34d; }
+.ord-quick-btn.manual { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+
+.ord-picker-grid {
+  flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding: 8px 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px; align-content: start;
+}
+.cat-tile {
+  position: relative; text-align: left; padding: 8px 9px; border-radius: 9px;
+  background: #fff; border: 1px solid var(--border); box-shadow: 0 1px 2px rgba(15,23,42,0.03);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
+  min-height: 58px; transition: border-color 0.12s, transform 0.08s;
+}
+.cat-tile:active { transform: scale(0.97); }
+.cat-tile.in-order {
+  border-color: var(--primary); background: var(--primary-soft);
+}
+.cat-tile-name {
+  font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.3;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  padding-right: 18px;
+}
+.cat-tile-price {
+  font-size: 11.5px; color: var(--text-2); font-variant-numeric: tabular-nums;
+}
+.cat-tile-price strong { color: var(--primary); font-weight: 700; }
+.cat-tile-badge {
+  position: absolute; top: 5px; right: 5px; min-width: 20px; height: 18px; padding: 0 5px;
+  border-radius: 99px; background: var(--primary); color: #fff; font-size: 10.5px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums;
+}
+.ord-picker-empty {
+  grid-column: 1 / -1; text-align: center; padding: 20px 8px; color: var(--text-3); font-size: 12px;
+}
+.ord-picker-done-bar {
+  display: none; padding: 8px 10px; border-top: 1px solid var(--border); background: #fff;
+  align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
+}
+
+.ord-detail-pane {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: #fff;
+}
+.ord-detail-subhead {
+  padding: 6px 12px; border-bottom: 1px solid var(--border-light); background: #fcfcfd;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 11.5px; color: var(--text-2); flex-shrink: 0;
+}
+.ord-rows-scroll {
+  flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding: 8px 12px; display: flex; flex-direction: column; gap: 7px;
+}
+.ord-empty-state {
+  border: 1.5px dashed #cbd5e1; border-radius: 10px; padding: 24px 14px; text-align: center;
+  color: var(--text-3); background: #f8fafc; font-size: 12.5px; line-height: 1.6;
+}
+.ord-empty-state strong { color: var(--text-2); display: block; margin-bottom: 4px; font-size: 13.5px; }
+.ord-line-card {
+  background: #f8fafc; border: 1px solid var(--border); border-radius: 9px;
+  padding: 7px 8px; display: flex; flex-direction: column; gap: 5px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.ord-line-card.pending {
+  background: #fffbeb; border-color: #fcd34d;
+}
+.ord-line-card.flash {
+  border-color: var(--primary); background: var(--primary-soft);
+}
+.ord-line-top {
+  display: flex; align-items: center; gap: 6px;
+}
+.ord-line-top .pos-name-input {
+  flex: 1; min-width: 0; height: 30px; font-weight: 600;
+}
+.ord-line-top .pos-sub {
+  flex-shrink: 0; min-width: 68px; text-align: right; font-size: 12.5px; font-weight: 700; color: var(--text);
+}
+.ord-line-top .pos-del {
+  flex-shrink: 0; width: 26px; height: 26px;
+}
+.ord-line-bot {
+  display: grid; grid-template-columns: 88px 54px auto minmax(78px, 1fr); gap: 5px; align-items: center;
+}
+.ord-line-bot .qty-wrap { height: 30px; }
+.ord-line-bot .pos-input { height: 30px; }
+.ord-line-bot .pos-price-input.missing {
+  border-color: #f59e0b; background: #fff;
+}
+.ord-line-mul {
+  font-size: 12px; color: var(--text-3); text-align: center; user-select: none;
+}
+.ord-note-dock {
+  padding: 7px 12px 8px; border-top: 1px solid var(--border); background: #fcfcfd;
+  flex-shrink: 0;
+}
+.ord-note-dock .note-quick-row { margin-top: 0; margin-bottom: 4px; }
+.ord-note-dock .pos-input { height: 30px; }
 
 /* High-Density POS Order Entry */
 .entry-top-row {
@@ -636,6 +777,9 @@ html.is-standalone .app-shell { height: 100vh; }
   border-color: #e2e8f0 !important;
 }
 .modal-box.is-locked .quick-chip-bar,
+.modal-box.is-locked .ord-picker-pane,
+.modal-box.is-locked .ord-mobile-actions,
+.modal-box.is-locked .ord-manual-inline-btn,
 .modal-box.is-locked .add-line-btn,
 .modal-box.is-locked .pos-del,
 .modal-box.is-locked .qty-btn,
@@ -716,6 +860,7 @@ html.is-standalone .app-shell { height: 100vh; }
 
 /* Outer-screen & Narrow-screen Helpers */
 .show-xs { display: none; }
+.show-mobile { display: none; }
 .rank-amt-inline { display: none; }
 .rank-foot-meta { display: none; }
 .rank-badges-mobile { display: none; }
@@ -737,6 +882,7 @@ html.is-standalone .app-shell { height: 100vh; }
   .rank-amt-inline { display: block; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); flex-shrink: 0; }
   .rank-amt-inline.zero { color: var(--green); }
   .hide-mobile { display: none !important; }
+  .show-mobile { display: inline !important; }
   .rank-badges-mobile { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 4px; }
   .rank-right { justify-content: space-between; border-top: 1px dashed var(--border); padding-top: 7px; gap: 8px; }
   .rank-amt-box { display: none; }
@@ -746,18 +892,26 @@ html.is-standalone .app-shell { height: 100vh; }
   .split-view:not(.mobile-detail) .detail-pane { display: none; }
   .modal-mask { padding: calc(8px + var(--safe-top)) 6px 6px; align-items: flex-start; }
   .modal-box { max-height: 92%; border-radius: 14px; }
+  #orderModalBox { height: min(86vh, calc(100vh - 20px - var(--safe-top))); }
+  .ord-mobile-actions { display: grid; }
+  .ord-picker-pane {
+    display: none; position: absolute; inset: 0; width: 100%; border-right: none; z-index: 15;
+  }
+  #orderModalBox.picker-open .ord-picker-pane { display: flex; }
+  #orderModalBox.picker-open .ord-picker-mobile-bar { display: flex; }
+  #orderModalBox.picker-open .ord-picker-done-bar { display: flex; }
+  .ord-top-bar { padding: 7px 10px; }
+  .ord-rows-scroll { padding: 8px 10px; }
+  .ord-note-dock { padding: 7px 10px; }
+  .ord-detail-subhead { padding: 6px 10px; }
 }
 
 @media (max-width: 599px) {
-  .pos-header { display: none; }
-  .pos-row { grid-template-columns: 1fr 26px; gap: 5px; padding: 7px 0; }
-  .pos-row .pos-sub-row {
-    grid-column: 1 / -1; display: grid; grid-template-columns: 78px 50px minmax(68px, 1fr) auto; gap: 4px; align-items: center;
-  }
-  .qty-btn { width: 21px; font-size: 13px; }
+  .ord-line-bot { grid-template-columns: 82px 50px auto minmax(72px, 1fr); gap: 4px; }
+  .qty-btn { width: 22px; font-size: 13px; }
   .qty-input { font-size: 12.5px; }
   .pos-input { padding: 0 6px; }
-  .pos-sub { font-size: 11.5px; }
+  .pos-sub { font-size: 12px; }
   .pay-methods { grid-template-columns: repeat(3, 1fr); }
   .stmt-inner { padding: 12px 10px; }
   .stmt-table { font-size: 11px; min-width: 440px; }
@@ -1007,7 +1161,7 @@ html.is-standalone .app-shell { height: 100vh; }
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v14</span></div>
+        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v15</span></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -1123,14 +1277,16 @@ html.is-standalone .app-shell { height: 100vh; }
   </div>
 </div>
 
-<!-- MODAL: High-Density POS Order Entry -->
+<!-- MODAL: High-Density POS Order Entry (v15 Option 2: Split Catalog + Mobile Grid Picker) -->
 <div id="orderModal" class="modal-mask hidden" onclick="maskClose(event,'orderModal')">
   <div id="orderModalBox" class="modal-box wide">
     <div class="modal-head">
       <div class="modal-title" id="orderModalTitle">记出货</div>
       <button class="btn btn-outline btn-xs" onclick="closeModal('orderModal')">关闭</button>
     </div>
-    <div class="modal-body">
+
+    <!-- Pinned Top Date & Mobile Quick Bar (never scrolls off screen) -->
+    <div class="ord-top-bar">
       <div id="ordLockBanner" class="lock-banner hidden">
         <span>🔒 <strong>已锁定防误触</strong>（只读查看，点下方「解锁修改」后方可改动）</span>
       </div>
@@ -1139,33 +1295,64 @@ html.is-standalone .app-shell { height: 100vh; }
         <button class="btn btn-outline btn-xs entry-date-quick" onclick="setInputDate('ordDate',0)">今天</button>
         <button class="btn btn-outline btn-xs entry-date-quick" onclick="setInputDate('ordDate',-1)">昨天</button>
         <label id="mergeSameDayWrap" style="margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--text-2);cursor:pointer;">
-          <input id="ordMergeSameDay" type="checkbox" checked style="width:15px;height:15px;"> 同日自动合并为一笔
+          <input id="ordMergeSameDay" type="checkbox" checked style="width:15px;height:15px;"> 同日合并
         </label>
       </div>
-      <div id="quickChipBar" class="quick-chip-bar"></div>
-      <div class="pos-header">
-        <div>商品 / 费用品名</div>
-        <div style="text-align:center;">数量</div>
-        <div>单位</div>
-        <div style="text-align:right;">单价(¥)</div>
-        <div style="text-align:right;">小计</div>
-        <div></div>
+      <div class="ord-mobile-actions">
+        <button type="button" class="btn btn-primary btn-sm" onclick="openMobileCatalogPicker()">📦 选库存烟酒</button>
+        <button type="button" class="btn btn-sm" style="background:#fffbeb;color:#92400e;border:1px solid #fcd34d;" onclick="quickAddFreight('运费')">+ 运费</button>
+        <button type="button" class="btn btn-soft btn-sm" onclick="addPosRow(false)">+ 手输新品</button>
       </div>
-      <div id="posRows" class="pos-rows"></div>
-      <button class="add-line-btn" onclick="addPosRow()">+ 添加一行明细（单价框按回车自动增行）</button>
-      <div class="note-quick-row">
-        <span class="note-label">内部备注 <span style="font-weight:400;color:var(--text-3);">（仅记账可见，导出对账单不显示）</span></span>
-        <div class="note-chips">
-          <button type="button" class="note-chip" onclick="appendOrderNote('发快递')">+ 发快递</button>
-          <button type="button" class="note-chip" onclick="appendOrderNote('送货上门')">+ 送货上门</button>
-          <button type="button" class="note-chip" onclick="appendOrderNote('客户自提')">+ 客户自提</button>
+    </div>
+
+    <!-- Split Workspace: Left常驻库存网格(内屏) / 弹出选酒面板(外屏) + Right已选明细 -->
+    <div class="ord-workspace">
+      <div id="ordPickerPane" class="ord-picker-pane">
+        <div class="ord-picker-head">
+          <div class="ord-picker-mobile-bar">
+            <span style="font-size:13px;font-weight:700;color:var(--text);">点选库存烟酒（连点数量+1）</span>
+            <button type="button" class="btn btn-outline btn-xs" onclick="closeMobileCatalogPicker()">返回明细</button>
+          </div>
+          <div class="ord-picker-search-wrap">
+            <input id="ordPickerSearch" class="ord-picker-search" type="text" placeholder="🔍 搜索库存烟酒名..." oninput="renderOrderCatalogGrid()">
+            <button type="button" id="ordPickerClearBtn" class="ord-picker-clear hidden" onclick="clearOrderPickerSearch()">×</button>
+          </div>
+          <div class="ord-picker-quick-row">
+            <button type="button" class="ord-quick-btn freight" onclick="quickAddFreight('运费')">+ 运费</button>
+            <button type="button" class="ord-quick-btn freight" onclick="quickAddFreight('顺丰运费')">+ 顺丰运费</button>
+            <button type="button" class="ord-quick-btn manual" onclick="addPosRow(false)">+ 手输新品</button>
+          </div>
+        </div>
+        <div id="ordPickerGrid" class="ord-picker-grid"></div>
+        <div class="ord-picker-done-bar">
+          <span id="ordPickerDoneSummary" style="font-size:12px;color:var(--text-2);font-weight:600;font-variant-numeric:tabular-nums;">已选 0 项 · ¥0.00</span>
+          <button type="button" class="btn btn-primary btn-sm" onclick="closeMobileCatalogPicker()">选好了，看明细 →</button>
         </div>
       </div>
-      <div>
-        <input id="ordNote" class="pos-input" type="text" placeholder="如：发顺丰快递、送到工地门卫、谁来拿的（不导出给客户）">
+
+      <div class="ord-detail-pane">
+        <div class="ord-detail-subhead">
+          <span id="ordDetailCountLabel">已选明细（0 项）</span>
+          <button type="button" class="btn btn-soft btn-xs ord-manual-inline-btn hide-xs" onclick="addPosRow(false)">+ 手输一行</button>
+        </div>
+        <div id="ordRowsScroll" class="ord-rows-scroll">
+          <div id="posRows" class="pos-rows" style="gap:7px;"></div>
+          <div id="ordAuditBox" class="audit-box hidden"></div>
+        </div>
+        <div class="ord-note-dock">
+          <div class="note-quick-row">
+            <span class="note-label">内部备注 <span class="hide-xs" style="font-weight:400;color:var(--text-3);">（不导出对账单）</span></span>
+            <div class="note-chips">
+              <button type="button" class="note-chip" onclick="appendOrderNote('发快递')">+ 发快递</button>
+              <button type="button" class="note-chip" onclick="appendOrderNote('送货上门')">+ 送货上门</button>
+              <button type="button" class="note-chip" onclick="appendOrderNote('客户自提')">+ 客户自提</button>
+            </div>
+          </div>
+          <input id="ordNote" class="pos-input" type="text" placeholder="如：发顺丰快递、送到工地门卫（仅自己可见）">
+        </div>
       </div>
-      <div id="ordAuditBox" class="audit-box hidden"></div>
     </div>
+
     <div class="modal-foot">
       <div class="entry-total-wrap">
         <button id="ordDelBtn" class="btn btn-danger-soft btn-xs hidden" onclick="deleteCurrentTx()">删除</button>
@@ -2329,13 +2516,39 @@ function deleteEntity() {
   showToast('已删除');
 }
 
-// ========== HIGH-DENSITY POS ORDER ENTRY ==========
+// ========== HIGH-DENSITY POS ORDER ENTRY (v15 Option 2) ==========
 let posItems = [];
+let _lastFlashIdx = -1;
+
+function openMobileCatalogPicker() {
+  if (document.activeElement && typeof document.activeElement.blur === 'function') {
+    document.activeElement.blur();
+  }
+  const box = document.getElementById('orderModalBox');
+  if (box) box.classList.add('picker-open');
+  renderOrderCatalogGrid();
+}
+
+function closeMobileCatalogPicker() {
+  if (document.activeElement && typeof document.activeElement.blur === 'function') {
+    document.activeElement.blur();
+  }
+  const box = document.getElementById('orderModalBox');
+  if (box) box.classList.remove('picker-open');
+  scheduleViewportHeal(false);
+}
+
+function clearOrderPickerSearch() {
+  const inp = document.getElementById('ordPickerSearch');
+  if (inp) inp.value = '';
+  renderOrderCatalogGrid();
+}
 
 function setOrderModalLocked(locked) {
   const box = document.getElementById('orderModalBox');
   const isEdit = !!state.editingTxId;
   box.classList.toggle('is-locked', locked);
+  if (locked) box.classList.remove('picker-open');
   document.getElementById('ordLockBanner').classList.toggle('hidden', !locked);
   document.getElementById('ordUnlockBtn').classList.toggle('hidden', !locked);
   document.getElementById('ordSaveBtn').classList.toggle('hidden', locked);
@@ -2352,6 +2565,7 @@ function unlockOrderModal() {
   const ent = getSelectedEntity();
   const isSup = state.mode === 'supplier';
   document.getElementById('orderModalTitle').textContent = '修改' + (isSup ? '拿货' : '出货') + '订单 · ' + (ent ? ent.name : '');
+  renderOrderCatalogGrid();
   showToast('已解锁，现在可以修改');
 }
 
@@ -2359,6 +2573,7 @@ function openOrderModal(txId, forceUnlock) {
   const ent = getSelectedEntity();
   if (!ent) return showToast('请先选择往来对象');
   state.editingTxId = txId || null;
+  _lastFlashIdx = -1;
   const isSup = state.mode === 'supplier';
   const tx = txId ? ent.txs.find(t => t.id === txId) : null;
   const hasPending = tx && (tx.items || []).some(it => isPriceMissing(it.price));
@@ -2371,13 +2586,16 @@ function openOrderModal(txId, forceUnlock) {
   document.getElementById('ordNote').value = tx ? (tx.note || '') : '';
   document.getElementById('ordMergeSameDay').checked = true;
   document.getElementById('mergeSameDayWrap').classList.toggle('hidden', !!tx);
+  const searchEl = document.getElementById('ordPickerSearch');
+  if (searchEl) searchEl.value = '';
+  document.getElementById('orderModalBox').classList.remove('picker-open');
 
   posItems = tx && tx.items && tx.items.length
     ? tx.items.map(it => ({ name: it.name, qty: it.qty, unit: it.unit || '箱', price: isPriceMissing(it.price) ? '' : it.price }))
-    : [{ name: '', qty: 1, unit: '箱', price: '' }];
+    : [];
 
-  renderQuickChips();
   renderPosRows();
+  renderOrderCatalogGrid();
   renderAuditBox('ordAuditBox', tx);
   setOrderModalLocked(shouldLock);
   openModal('orderModal');
@@ -2388,32 +2606,62 @@ function appendOrderNote(text) {
   const cur = el.value.trim();
   if (!cur) el.value = text;
   else if (!cur.includes(text)) el.value = cur + '，' + text;
-  el.focus();
 }
 
-function renderQuickChips() {
+function renderOrderCatalogGrid() {
+  const gridEl = document.getElementById('ordPickerGrid');
+  if (!gridEl) return;
   const isSup = state.mode === 'supplier';
-  const chips = [
-    `<button class="chip freight" onclick="quickAddFreight('运费')">+ 运费</button>`,
-    `<button class="chip freight" onclick="quickAddFreight('顺丰运费')">+ 顺丰运费</button>`
-  ];
-  db.catalog.forEach(c => {
-    const p = isSup ? (c.cost || c.price) : c.price;
-    chips.push(`<button class="chip" onclick="quickAddCatalog('${c.id}')">${esc(c.name)} ¥${fmtPlain(p)}</button>`);
+  const searchEl = document.getElementById('ordPickerSearch');
+  const kw = (searchEl ? searchEl.value : '').trim().toLowerCase();
+  const clearBtn = document.getElementById('ordPickerClearBtn');
+  if (clearBtn) clearBtn.classList.toggle('hidden', !kw);
+
+  // Tally how many of each product name are already in posItems
+  const qtyByName = {};
+  posItems.forEach(it => {
+    const k = (it.name || '').trim();
+    if (!k) return;
+    qtyByName[k] = Math.round(((qtyByName[k] || 0) + (Number(it.qty) || 0)) * 100) / 100;
   });
-  document.getElementById('quickChipBar').innerHTML = chips.join('');
+
+  const filtered = (db.catalog || []).filter(c => !kw || (c.name || '').toLowerCase().includes(kw));
+  if (!filtered.length) {
+    gridEl.innerHTML = `<div class="ord-picker-empty">${kw ? '没找到匹配的烟酒，可点上方「+ 手输新品」' : '常用烟酒库暂无商品，可去「更多管理」添加或点「+ 手输新品」'}</div>`;
+    return;
+  }
+
+  gridEl.innerHTML = filtered.map(c => {
+    const p = isSup ? (c.cost || c.price) : c.price;
+    const priceLabel = isSup && c.cost ? '进价 ' : '';
+    const cnt = qtyByName[c.name] || 0;
+    return `
+      <button type="button" class="cat-tile ${cnt > 0 ? 'in-order' : ''}" onclick="quickAddCatalog('${c.id}')">
+        ${cnt > 0 ? `<span class="cat-tile-badge">×${fmtPlain(cnt)}</span>` : ''}
+        <div class="cat-tile-name">${esc(c.name)}</div>
+        <div class="cat-tile-price">${priceLabel}<strong>¥${fmtPlain(p)}</strong> / ${esc(c.unit || '箱')}</div>
+      </button>
+    `;
+  }).join('');
+}
+
+function scrollOrderRowsToBottom() {
+  const scroller = document.getElementById('ordRowsScroll');
+  if (!scroller) return;
+  requestAnimationFrame(() => {
+    scroller.scrollTop = scroller.scrollHeight;
+  });
 }
 
 function quickAddFreight(label) {
-  const targetIdx = (posItems.length === 1 && !posItems[0].name.trim()) ? 0 : posItems.length;
+  closeMobileCatalogPicker();
   const row = { name: label, qty: 1, unit: '笔', price: '' };
-  if (targetIdx === 0) posItems[0] = row;
-  else posItems.push(row);
+  posItems.push(row);
+  _lastFlashIdx = posItems.length - 1;
   renderPosRows();
-  setTimeout(() => {
-    const priceInputs = document.querySelectorAll('.pos-price-input');
-    if (priceInputs[targetIdx]) priceInputs[targetIdx].focus();
-  }, 30);
+  renderOrderCatalogGrid();
+  scrollOrderRowsToBottom();
+  showToast('已加入「' + label + '」，点黄色单价框填写金额');
 }
 
 function quickAddCatalog(catId) {
@@ -2421,60 +2669,80 @@ function quickAddCatalog(catId) {
   if (!c) return;
   const isSup = state.mode === 'supplier';
   const p = isSup ? (c.cost || c.price) : c.price;
-  const emptyIdx = posItems.findIndex(r => !r.name.trim());
-  const row = { name: c.name, qty: 1, unit: c.unit || '箱', price: p };
-  if (emptyIdx >= 0) posItems[emptyIdx] = row;
-  else posItems.push(row);
+  const unit = c.unit || '箱';
+
+  // Smart merge: consecutive taps on the same wine increment qty; if separated by freight/another wine, start a new batch row
+  const lastIdx = posItems.length - 1;
+  if (lastIdx >= 0 && posItems[lastIdx].name === c.name && posItems[lastIdx].unit === unit && Number(posItems[lastIdx].price) === Number(p) && !isPriceMissing(posItems[lastIdx].price)) {
+    posItems[lastIdx].qty = Math.round(((Number(posItems[lastIdx].qty) || 0) + 1) * 100) / 100;
+    _lastFlashIdx = lastIdx;
+  } else {
+    posItems.push({ name: c.name, qty: 1, unit, price: p });
+    _lastFlashIdx = posItems.length - 1;
+  }
   renderPosRows();
+  renderOrderCatalogGrid();
+  scrollOrderRowsToBottom();
 }
 
 function addPosRow(focusName) {
+  closeMobileCatalogPicker();
   posItems.push({ name: '', qty: 1, unit: '箱', price: '' });
+  _lastFlashIdx = posItems.length - 1;
   renderPosRows();
-  if (focusName !== false) {
+  renderOrderCatalogGrid();
+  scrollOrderRowsToBottom();
+  if (focusName === true) {
     setTimeout(() => {
       const els = document.querySelectorAll('.pos-name-input');
       if (els.length) els[els.length - 1].focus();
-    }, 30);
+    }, 50);
   }
 }
 
 function removePosRow(idx) {
   posItems.splice(idx, 1);
-  if (!posItems.length) posItems.push({ name: '', qty: 1, unit: '箱', price: '' });
+  _lastFlashIdx = -1;
   renderPosRows();
+  renderOrderCatalogGrid();
 }
 
 function stepPosQty(idx, delta) {
   const cur = Number(posItems[idx].qty) || 0;
   const next = Math.max(1, Math.round((cur + delta) * 100) / 100);
   posItems[idx].qty = next;
+  _lastFlashIdx = -1;
   renderPosRows();
+  renderOrderCatalogGrid();
 }
 
 function updatePosField(idx, field, val) {
   posItems[idx][field] = val;
   updatePosTotalsOnly();
+  if (field === 'name' || field === 'qty') renderOrderCatalogGrid();
 }
 
 function onPosPriceKey(e, idx) {
   if (e.key === 'Enter') {
     e.preventDefault();
-    if (idx === posItems.length - 1) addPosRow(true);
-    else {
-      const els = document.querySelectorAll('.pos-name-input');
-      if (els[idx + 1]) els[idx + 1].focus();
-    }
+    if (e.target && typeof e.target.blur === 'function') e.target.blur();
   }
 }
 
 function updatePosTotalsOnly() {
   let total = 0;
   let pendingCount = 0;
-  const subEls = document.querySelectorAll('.pos-sub');
+  let validCount = 0;
+  const subEls = document.querySelectorAll('#posRows .pos-sub');
+  const cards = document.querySelectorAll('#posRows .ord-line-card');
+  const priceInputs = document.querySelectorAll('#posRows .pos-price-input');
   posItems.forEach((it, idx) => {
     const hasName = (it.name || '').trim() !== '';
-    if (isPriceMissing(it.price)) {
+    if (hasName) validCount++;
+    const missing = isPriceMissing(it.price);
+    if (cards[idx]) cards[idx].classList.toggle('pending', hasName && missing);
+    if (priceInputs[idx]) priceInputs[idx].classList.toggle('missing', missing);
+    if (missing) {
       if (hasName) pendingCount++;
       if (subEls[idx]) {
         subEls[idx].textContent = '待定价';
@@ -2495,31 +2763,62 @@ function updatePosTotalsOnly() {
     badge.classList.toggle('hidden', pendingCount === 0);
     badge.textContent = '含 ' + pendingCount + ' 项待定价';
   }
+  const cntEl = document.getElementById('ordDetailCountLabel');
+  if (cntEl) cntEl.textContent = '已选明细（' + posItems.length + ' 项）';
+  const doneEl = document.getElementById('ordPickerDoneSummary');
+  if (doneEl) doneEl.textContent = '已选 ' + validCount + ' 项 · ' + fmtMoney(total);
 }
 
 function renderPosRows() {
+  const container = document.getElementById('posRows');
+  if (!posItems.length) {
+    container.innerHTML = `
+      <div class="ord-empty-state">
+        <strong>还没有添加商品</strong>
+        <span class="hide-mobile">请在左侧点击库存烟酒直接加货，或点「+ 运费 / + 手输新品」</span>
+        <span class="show-mobile">请点上方「📦 选库存烟酒」直接点选，或点「+ 运费 / + 手输新品」</span>
+      </div>
+    `;
+    updatePosTotalsOnly();
+    return;
+  }
+
   const units = ['箱', '瓶', '条', '盒', '笔', '件'];
-  document.getElementById('posRows').innerHTML = posItems.map((it, idx) => {
-    const sub = (Number(it.qty) || 0) * (Number(it.price) || 0);
+  container.innerHTML = posItems.map((it, idx) => {
+    const missing = isPriceMissing(it.price);
+    const sub = missing ? 0 : (Number(it.qty) || 0) * (Number(it.price) || 0);
     const opts = units.map(u => `<option value="${u}" ${it.unit === u ? 'selected' : ''}>${u}</option>`).join('');
+    const flashCls = idx === _lastFlashIdx ? ' flash' : '';
+    const pendCls = (it.name || '').trim() && missing ? ' pending' : '';
     return `
-      <div class="pos-row">
-        <input class="pos-input pos-name-input" type="text" value="${esc(it.name)}" placeholder="品名（如：青花25年）" oninput="updatePosField(${idx},'name',this.value)">
-        <div class="pos-sub-row">
+      <div class="ord-line-card${pendCls}${flashCls}">
+        <div class="ord-line-top">
+          <input class="pos-input pos-name-input" type="text" value="${esc(it.name)}" placeholder="输入品名（如：青花25年）" oninput="updatePosField(${idx},'name',this.value)">
+          <div class="pos-sub">${missing ? '待定价' : fmtMoney(sub)}</div>
+          <button type="button" class="pos-del" onclick="removePosRow(${idx})" title="删除此行">×</button>
+        </div>
+        <div class="ord-line-bot">
           <div class="qty-wrap">
             <button type="button" class="qty-btn" onclick="stepPosQty(${idx},-1)">−</button>
             <input class="qty-input" type="number" step="any" inputmode="decimal" value="${esc(it.qty)}" oninput="updatePosField(${idx},'qty',this.value)">
             <button type="button" class="qty-btn" onclick="stepPosQty(${idx},1)">+</button>
           </div>
           <select class="pos-input" style="padding:0 4px;" onchange="updatePosField(${idx},'unit',this.value)">${opts}</select>
-          <input class="pos-input num pos-price-input" type="number" step="0.01" inputmode="decimal" value="${esc(it.price)}" placeholder="单价(可空)" oninput="updatePosField(${idx},'price',this.value)" onkeydown="onPosPriceKey(event,${idx})">
-          <div class="pos-sub">${fmtMoney(sub)}</div>
+          <span class="ord-line-mul">× ¥</span>
+          <input class="pos-input num pos-price-input ${missing ? 'missing' : ''}" type="number" step="0.01" inputmode="decimal" value="${esc(it.price)}" placeholder="填单价(可空)" oninput="updatePosField(${idx},'price',this.value)" onkeydown="onPosPriceKey(event,${idx})">
         </div>
-        <button type="button" class="pos-del" onclick="removePosRow(${idx})" title="删除此行">×</button>
       </div>
     `;
   }).join('');
   updatePosTotalsOnly();
+  if (_lastFlashIdx >= 0) {
+    const flashTarget = _lastFlashIdx;
+    _lastFlashIdx = -1;
+    setTimeout(() => {
+      const cards = document.querySelectorAll('#posRows .ord-line-card');
+      if (cards[flashTarget]) cards[flashTarget].classList.remove('flash');
+    }, 350);
+  }
 }
 
 function saveOrder(keepOpen) {
@@ -2536,7 +2835,7 @@ function saveOrder(keepOpen) {
       price: isPriceMissing(it.price) ? null : (Number(it.price) || 0)
     }));
 
-  if (!cleanItems.length) return showToast('请至少填写一行商品明细');
+  if (!cleanItems.length) return showToast('请至少添加一项商品明细');
   const hasPending = cleanItems.some(it => isPriceMissing(it.price));
   const amount = Math.round(cleanItems.reduce((s, it) => s + (isPriceMissing(it.price) ? 0 : it.qty * it.price), 0) * 100) / 100;
   if (!hasPending && amount <= 0) return showToast('订单金额必须大于 0（若暂不知价格请留空）');
@@ -2591,9 +2890,12 @@ function saveOrder(keepOpen) {
   saveDB();
   renderAll();
   if (keepOpen) {
-    posItems = [{ name: '', qty: 1, unit: '箱', price: '' }];
+    posItems = [];
     document.getElementById('ordNote').value = '';
+    const searchEl = document.getElementById('ordPickerSearch');
+    if (searchEl) searchEl.value = '';
     renderPosRows();
+    renderOrderCatalogGrid();
     showToast('已保存，继续记下一笔');
   } else {
     closeModal('orderModal');
@@ -3969,7 +4271,7 @@ function _performViewportHeal() {
 
   // Only run display-flip re-measure if viewport is genuinely shrunk (e.g., 4..240px gap after app switch or keyboard dismiss)
   if ((gap > 4 && gap < 240) || vvOffset > 2) {
-    const scrollers = Array.from(document.querySelectorAll('.view-scroll, .entity-list, .detail-body, .modal-body'));
+    const scrollers = Array.from(document.querySelectorAll('.view-scroll, .entity-list, .detail-body, .modal-body, .ord-picker-grid, .ord-rows-scroll'));
     const savedScrolls = scrollers.map(el => el.scrollTop);
 
     // Trigger WebKit full-height viewport re-measure (proven iOS standalone PWA fix)
