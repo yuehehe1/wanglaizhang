@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v7</title>
+<title>烟酒往来账 v8</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -46,7 +46,7 @@ body.supplier-mode {
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
-  margin: 0; padding: 0; width: 100%; height: 100%;
+  margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh;
   overflow: hidden; background: var(--bg); color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   font-size: 14px; line-height: 1.45;
@@ -60,8 +60,11 @@ button:active { opacity: 0.85; }
 
 /* App Shell */
 .app-shell {
-  position: fixed; inset: 0; display: flex; flex-direction: row;
-  background: var(--bg); padding-top: var(--safe-top);
+  position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; display: flex; flex-direction: row;
+  background: var(--bg);
+  padding-top: var(--safe-top);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }
 
 /* Left Rail (Wide Screen >= 720px) */
@@ -297,7 +300,7 @@ button:active { opacity: 0.85; }
 .tx-after { font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
 
 /* Settings / Manage View */
-.manage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.manage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; }
 .card {
   background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 14px; box-shadow: var(--shadow);
@@ -688,38 +691,132 @@ button:active { opacity: 0.85; }
 }
 .toast.hidden { display: none !important; }
 
-/* Responsive Narrow Screen (< 720px) */
+/* Outer-screen & Narrow-screen Helpers */
+.show-xs { display: none; }
+.rank-amt-inline { display: none; }
+.rank-foot-meta { display: none; }
+.rank-badges-mobile { display: none; }
+.stmt-table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.stat-hero-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.stat-hero-sub-inline { display: none; font-size: 11px; background: rgba(255,255,255,0.16); padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+
+/* Responsive Narrow Screen (< 720px, includes iPhone Duo outer screen) */
 @media (max-width: 719px) {
   .app-shell { flex-direction: column; }
   .rail { display: none; }
   .bottom-bar { display: grid; }
-  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .stats-grid { grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
   .stats-grid .stat-card.hero { grid-column: 1 / -1; }
-  .rank-card { flex-direction: column; align-items: stretch; gap: 8px; }
-  .rank-right { justify-content: space-between; border-top: 1px dashed var(--border); padding-top: 8px; }
-  .rank-amt-box { text-align: left; }
+  .rank-card { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 12px; }
+  .rank-name-row { justify-content: space-between; flex-wrap: nowrap; align-items: center; gap: 6px; }
+  .rank-name-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; overflow: hidden; }
+  .rank-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; }
+  .rank-amt-inline { display: block; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); flex-shrink: 0; }
+  .rank-amt-inline.zero { color: var(--green); }
+  .hide-mobile { display: none !important; }
+  .rank-badges-mobile { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 4px; }
+  .rank-right { justify-content: space-between; border-top: 1px dashed var(--border); padding-top: 7px; gap: 8px; }
+  .rank-amt-box { display: none; }
+  .rank-foot-meta { display: block; font-size: 11.5px; color: var(--text-3); min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .list-pane { width: 100%; border-right: none; }
   .split-view.mobile-detail .list-pane { display: none; }
   .split-view:not(.mobile-detail) .detail-pane { display: none; }
-  .modal-mask { padding: 8px; align-items: flex-end; }
-  .modal-box { max-height: 92vh; border-radius: 16px 16px 10px 10px; }
+  .modal-mask { padding: 6px; align-items: flex-end; }
+  .modal-box { max-height: 92dvh; border-radius: 14px 14px 8px 8px; }
 }
+
 @media (max-width: 599px) {
   .pos-header { display: none; }
-  .pos-row {
-    grid-template-columns: 1fr 28px; gap: 5px; padding: 7px 0;
-  }
+  .pos-row { grid-template-columns: 1fr 26px; gap: 5px; padding: 7px 0; }
   .pos-row .pos-sub-row {
-    grid-column: 1 / -1; display: grid; grid-template-columns: 92px 62px 1fr auto; gap: 5px; align-items: center;
+    grid-column: 1 / -1; display: grid; grid-template-columns: 78px 50px minmax(68px, 1fr) auto; gap: 4px; align-items: center;
   }
+  .qty-btn { width: 21px; font-size: 13px; }
+  .qty-input { font-size: 12.5px; }
+  .pos-input { padding: 0 6px; }
+  .pos-sub { font-size: 11.5px; }
   .pay-methods { grid-template-columns: repeat(3, 1fr); }
-  .stmt-inner { padding: 12px; }
-  .stmt-table { font-size: 11px; }
+  .stmt-inner { padding: 12px 10px; }
+  .stmt-table { font-size: 11px; min-width: 440px; }
   .stmt-table th, .stmt-table td { padding: 5px 4px; }
 }
 @media (min-width: 600px) {
   .pos-row .pos-sub-row { display: contents; }
 }
+
+/* Extra-Compact Outer Screen Mode (<= 520px, optimized for iPhone Duo outer screen) */
+@media (max-width: 520px) {
+  .hide-xs { display: none !important; }
+  .show-xs { display: inline !important; }
+  .topbar { height: 48px; padding: 0 10px; gap: 6px; }
+  .topbar-title { font-size: 15px; gap: 6px; white-space: nowrap; overflow: hidden; }
+  .topbar-actions { gap: 5px; }
+  .topbar-actions .btn-sm { padding: 5px 9px; font-size: 12px; }
+  .sync-pill { white-space: nowrap; flex-shrink: 0; padding: 2px 7px; font-size: 10.5px; gap: 4px; }
+  .view-scroll, .detail-body { padding: 10px; }
+  .bottom-bar { height: calc(52px + var(--safe-bottom)); }
+  .tab-btn { font-size: 10.5px; gap: 2px; }
+  .tab-btn svg { width: 19px; height: 19px; }
+
+  /* Compact hero & stat cards so 3+ customers show above the fold */
+  .stats-grid { gap: 7px; margin-bottom: 8px; }
+  .stat-card { padding: 9px 11px; }
+  .stat-card.hero { padding: 10px 12px; }
+  .stat-card.hero .stat-val { font-size: 21px; margin-top: 2px; }
+  .stat-card.hero .stat-sub { display: none; }
+  .stat-hero-sub-inline { display: inline-block; }
+  .stat-label { font-size: 11px; margin-bottom: 2px; }
+  .stat-val { font-size: 17px; }
+  .stat-sub { font-size: 10.5px; }
+
+  /* Full-width balanced segmented controls on Stats page */
+  #viewStats .toolbar { gap: 6px; margin-bottom: 8px; }
+  #viewStats .toolbar .seg-group {
+    width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); padding: 2px;
+  }
+  #viewStats .toolbar .seg-btn {
+    padding: 5px 2px; font-size: 11.5px; text-align: center;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* Compact Detail View */
+  .hero-card { padding: 12px 13px; margin-bottom: 10px; }
+  .hero-bal { font-size: 24px; margin: 2px 0 5px; }
+  .hero-pill { font-size: 10.5px; padding: 2px 7px; }
+  .internal-box { gap: 6px; font-size: 10.5px; }
+  .internal-box strong { font-size: 12.5px; }
+  .action-row { gap: 6px; margin-bottom: 10px; }
+  .action-row .btn { padding: 9px 4px; font-size: 12.5px; }
+  .tx-card { padding: 9px 11px; }
+  .tx-amt { font-size: 15px; }
+  .tx-items { font-size: 12.5px; }
+  .tx-foot { font-size: 10.5px; }
+  .pending-banner { padding: 8px 10px; font-size: 12px; gap: 8px; }
+
+  /* Compact Modals for narrow outer screen */
+  .modal-mask { padding: 4px; }
+  .modal-head { padding: 9px 11px; }
+  .modal-title { font-size: 14px; }
+  .modal-body { padding: 10px; }
+  .modal-foot { padding: 9px 10px; gap: 6px; }
+  #orderModal .modal-foot { flex-direction: column; align-items: stretch; gap: 7px; }
+  #orderModal .entry-total-wrap { width: 100%; justify-content: flex-start; flex-wrap: wrap; align-items: center; gap: 6px; }
+  #orderModal .entry-total-num { font-size: 17px; }
+  #orderModal .modal-foot > div:last-child { width: 100%; }
+  #orderModal .modal-foot > div:last-child .btn { flex: 1; padding: 9px 6px; }
+  #statementModal .modal-foot > span { display: none; }
+  #statementModal .modal-foot > div { width: 100%; }
+  #statementModal .modal-foot > div .btn { flex: 1; padding: 9px 6px; font-size: 12px; }
+  .stmt-party { flex-direction: column; align-items: stretch !important; gap: 8px; padding: 2px 0 10px !important; }
+  .stmt-due-box { text-align: left; padding-top: 6px; border-top: 1px dashed #e2e8f0; }
+  .stmt-due-val { font-size: 22px; }
+  .stmt-due-cn { text-align: left; }
+  .stmt-lastpay-row { justify-content: flex-start; }
+  .stmt-sub-extra { text-align: left; }
+  .supplier-banner { padding: 6px 10px; font-size: 12px; }
+  .supplier-banner-btn { padding: 4px 9px; font-size: 11px; }
+}
+
 .mobile-back-btn { display: none; }
 @media (max-width: 719px) {
   .mobile-back-btn { display: inline-flex; }
@@ -786,12 +883,12 @@ button:active { opacity: 0.85; }
     <section id="viewStats" class="view">
       <div class="topbar">
         <div class="topbar-title">
-          <span id="statsPageTitle">客户欠款统计</span>
+          <span id="statsPageTitle">客户<span class="hide-xs">欠款</span>统计</span>
           <span id="syncPillTop" class="sync-pill" onclick="switchNav('manage')"><span class="sync-dot"></span><span id="syncPillText">仅本地</span></span>
         </div>
         <div class="topbar-actions">
-          <button class="btn btn-outline btn-sm" onclick="exportStatsImage()">导出统计图</button>
-          <button class="btn btn-primary btn-sm" onclick="openEntityModal()">+ <span class="entity-word">新建客户</span></button>
+          <button class="btn btn-outline btn-sm" onclick="exportStatsImage()">导出<span class="hide-xs">统计图</span></button>
+          <button class="btn btn-primary btn-sm" onclick="openEntityModal()">+<span class="hide-xs"> </span><span class="show-xs">新建</span><span class="hide-xs entity-word">新建客户</span></button>
         </div>
       </div>
       <div class="view-scroll">
@@ -837,12 +934,12 @@ button:active { opacity: 0.85; }
         <div class="detail-pane">
           <div id="detailTopbar" class="topbar hidden">
             <div class="topbar-title">
-              <button class="btn btn-outline btn-xs mobile-back-btn" onclick="closeMobileDetail()">← 返回</button>
+              <button class="btn btn-outline btn-xs mobile-back-btn" onclick="closeMobileDetail()">←<span class="hide-xs"> 返回</span></button>
               <span id="detailName" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
             </div>
             <div class="topbar-actions">
               <button class="btn btn-outline btn-sm" onclick="openEntityModal(state.selectedId)">编辑</button>
-              <button class="btn btn-primary btn-sm" onclick="openStatementModal()">生成对账单</button>
+              <button class="btn btn-primary btn-sm" onclick="openStatementModal()"><span class="hide-xs">生成</span>对账单</button>
             </div>
           </div>
           <div id="detailEmpty" class="detail-empty">
@@ -1755,7 +1852,7 @@ function setWorkspaceMode(mode) {
   document.getElementById('tabLedgerLabel').textContent = isSup ? '上家账本' : '客户账本';
   document.getElementById('railSupplierText').textContent = isSup ? '回客户' : '上家账';
   document.getElementById('manageSupplierBtn').textContent = isSup ? '← 返回客户主账本' : '进入上家进货账本 →';
-  document.getElementById('statsPageTitle').textContent = isSup ? '上家应付统计' : '客户欠款统计';
+  document.getElementById('statsPageTitle').innerHTML = isSup ? '上家<span class="hide-xs">应付</span>统计' : '客户<span class="hide-xs">欠款</span>统计';
   document.getElementById('miniTotalLabel').textContent = isSup ? '上家应付总计' : '客户应收总计';
   document.getElementById('btnOrderText').textContent = isSup ? '记拿货' : '记出货';
   document.getElementById('btnPayText').textContent = isSup ? '记付款' : '记回款';
@@ -1852,7 +1949,10 @@ function renderStats() {
 
   document.getElementById('statsSummaryCards').innerHTML = `
     <div class="stat-card hero">
-      <div class="stat-label">${isSup ? '上家应付总欠款' : '客户应收总欠款'}</div>
+      <div class="stat-hero-head">
+        <div class="stat-label">${isSup ? '上家应付总欠款' : '客户应收总欠款'}</div>
+        <span class="stat-hero-sub-inline">共 ${allRows.length} 位${isSup ? '上家' : '客户'}</span>
+      </div>
       <div class="stat-val">${fmtMoney(totalBal)}</div>
       <div class="stat-sub">共 ${allRows.length} 位${isSup ? '上家' : '客户'}</div>
     </div>
@@ -1900,26 +2000,38 @@ function renderStats() {
       ? `上次付款 ${m.lastPay.date} (${fmtMoney(m.lastPay.amount)})`
       : ((m.balance > 0 || m.hasPendingPrice) ? '暂未付款记录' : '无挂账');
 
+    const ordersBrief = (m.balance > 0 || m.hasPendingPrice) ? ('未结 ' + m.unsettledOrderCount + ' 笔') : '已结清';
+    const footMetaText = ent.note ? esc(ent.note) : lastPayInfo;
+
     return `
       <div class="rank-card" style="${m.hasPendingPrice ? 'border-left:4px solid #d97706;' : ''}">
         <div class="rank-left" onclick="openEntityDetail('${ent.id}', false)" style="cursor:pointer;">
           <div class="rank-name-row">
-            <span class="rank-idx ${idxCls}">${i + 1}</span>
-            <span class="rank-name">${esc(ent.name)}</span>
-            ${ent.isDemo ? '<span class="demo-tag">示例</span>' : ''}
+            <div class="rank-name-left">
+              <span class="rank-idx ${idxCls}">${i + 1}</span>
+              <span class="rank-name">${esc(ent.name)}</span>
+              ${ent.isDemo ? '<span class="demo-tag">示例</span>' : ''}
+              <span class="hide-mobile">${pendingBadge}</span>
+              <span class="hide-mobile">${dayBadge}</span>
+            </div>
+            <div class="rank-amt-inline ${(m.balance <= 0 && !m.hasPendingPrice) ? 'zero' : ''}">${fmtMoney(m.balance)}</div>
+          </div>
+          <div class="rank-badges-mobile">
             ${pendingBadge}
             ${dayBadge}
+            <span class="badge badge-gray">${ordersBrief}</span>
           </div>
           <div class="rank-meta">
             <span>${lastPayInfo}</span>
-            ${ent.note ? `<span>· ${esc(ent.note)}</span>` : ''}
+            ${ent.note ? `<span class="hide-mobile">· ${esc(ent.note)}</span>` : ''}
           </div>
         </div>
         <div class="rank-right">
           <div class="rank-amt-box">
             <div class="rank-amt ${(m.balance <= 0 && !m.hasPendingPrice) ? 'zero' : ''}">${fmtMoney(m.balance)}</div>
-            <div class="rank-orders">${m.hasPendingPrice ? '<span style="color:#d97706;font-weight:600;">含待定价 · </span>' : ''}${(m.balance > 0 || m.hasPendingPrice) ? ('未结 ' + m.unsettledOrderCount + ' 笔') : '已结清'}</div>
+            <div class="rank-orders">${m.hasPendingPrice ? '<span style="color:#d97706;font-weight:600;">含待定价 · </span>' : ''}${ordersBrief}</div>
           </div>
+          <div class="rank-foot-meta">${ent.note ? esc(ent.note) : ''}</div>
           <div class="rank-btns">
             <button class="btn btn-outline btn-xs" onclick="openEntityDetail('${ent.id}', false)">${m.hasPendingPrice ? '去补价' : '看明细'}</button>
             <button class="btn btn-soft btn-xs" onclick="openEntityDetail('${ent.id}', true)">对账单</button>
@@ -2853,7 +2965,7 @@ function renderStatement() {
         </div>
       </div>
 
-      <table class="stmt-table">
+      <div class="stmt-table-wrap"><table class="stmt-table">
         <thead>
           <tr>
             <th style="width:94px;">日期</th>
@@ -2872,7 +2984,7 @@ function renderStatement() {
             <td class="num" style="color:${closingBal > 0 ? '#dc2626' : '#059669'};">${fmtMoney(closingBal)}</td>
           </tr>
         </tbody>
-      </table>
+      </table></div>
       ${payFootnote}
       <div class="stmt-footer">
         <span>以上账目明细请核对确认，如有疑问请随时联系。</span>
