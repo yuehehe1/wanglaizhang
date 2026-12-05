@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v19</title>
+<title>烟酒往来账 v20</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -211,12 +211,25 @@ html.is-standalone .app-shell { height: 100vh; }
 .badge-blue { background: var(--primary-soft); color: var(--primary); }
 .badge-indigo { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; }
 .invoice-banner {
-  background: #eef2ff; border: 1px solid #c7d2fe; border-left: 4px solid #4f46e5;
-  border-radius: 10px; padding: 9px 12px; margin-bottom: 10px;
+  background: #ffffff; border: 1px solid #e0e7ff; border-left: 3.5px solid #4f46e5;
+  border-radius: 11px; padding: 10px 12px; margin-bottom: 11px;
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  font-size: 12.5px; color: #312e81;
+  box-shadow: 0 1px 3px rgba(79,70,229,0.06);
 }
-.invoice-banner strong { color: #3730a3; }
+.inv-ban-left { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.inv-ban-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.inv-ban-pill {
+  font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 5px;
+  background: #eef2ff; color: #4338ca; white-space: nowrap;
+}
+.inv-ban-amt {
+  font-size: 16px; font-weight: 800; color: #0f172a; font-variant-numeric: tabular-nums;
+  letter-spacing: -0.2px;
+}
+.inv-ban-meta {
+  font-size: 11.5px; color: #64748b; font-variant-numeric: tabular-nums;
+}
+.inv-ban-btns { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .stmt-invoice-bar {
   margin-bottom: 10px; padding: 8px 11px; border-radius: 6px;
   background: #fffbeb; border: 1px solid #fcd34d; border-left: 3px solid #d97706;
@@ -235,12 +248,20 @@ html.is-standalone .app-shell { height: 100vh; }
 .inv-rec-row.pending { background: #eef2ff; border-color: #c7d2fe; }
 .inv-rec-row.settled { opacity: 0.72; }
 .cat-tile-foot {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 4px; width: 100%;
+  display: flex; flex-direction: column; gap: 3px; width: 100%;
 }
 .cat-tile-date {
-  font-size: 10px; color: #94a3b8; font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0;
+  display: inline-flex; align-items: center; align-self: flex-start;
+  font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 4px;
+  background: #eff6ff; color: #1d4ed8; border: 1px solid #dbeafe;
+  font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.35;
 }
-.cat-tile-date.stale { color: #d97706; font-weight: 600; }
+.cat-tile-date.stale {
+  background: #fffbeb; color: #b45309; border-color: #fcd34d;
+}
+.cat-tile-date.empty {
+  background: #f8fafc; color: #94a3b8; border: 1px dashed #cbd5e1; font-weight: 500;
+}
 .rank-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 .rank-amt-box { text-align: right; }
 .rank-amt { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
@@ -353,11 +374,72 @@ html.is-standalone .app-shell { height: 100vh; }
 }
 .input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(37,99,235,0.12); }
 
-/* Catalog List */
-.cat-list { display: flex; flex-direction: column; gap: 6px; max-height: 280px; overflow-y: auto; }
-.cat-row {
+/* Catalog Library (v20 Upgraded) */
+.catalog-card-full { grid-column: 1 / -1; }
+.cat-toolbar {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+}
+.cat-search {
+  flex: 1; min-width: 150px; height: 34px; border: 1px solid var(--border); border-radius: 8px;
+  padding: 0 10px; background: var(--bg); color: var(--text); font-size: 13px; outline: none;
+}
+.cat-search:focus { border-color: var(--accent); background: #fff; }
+.cat-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 8px; max-height: 480px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 2px;
+}
+.cat-item-card {
+  background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 11px; display: flex; flex-direction: column; gap: 8px;
+  cursor: pointer; transition: border-color 0.12s, background 0.12s;
+}
+.cat-item-card:hover { border-color: var(--primary-border); background: #fff; }
+.cat-item-head {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 8px 10px; background: var(--bg); border-radius: 8px; font-size: 13px;
+}
+.cat-item-title {
+  display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1;
+}
+.cat-item-name {
+  font-size: 14px; font-weight: 700; color: var(--text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.cat-unit-pill {
+  font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 4px;
+  background: #e2e8f0; color: #475569; flex-shrink: 0;
+}
+.cat-margin-pill {
+  font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 4px;
+  background: #ecfdf5; color: #059669; flex-shrink: 0; font-variant-numeric: tabular-nums;
+}
+.cat-price-boxes {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+}
+.cat-pbox {
+  background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px;
+  padding: 6px 8px; display: flex; flex-direction: column; gap: 4px;
+}
+.cat-pbox-top {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 4px;
+}
+.cat-pbox-lbl { font-size: 11px; color: var(--text-3); }
+.cat-pbox-val { font-size: 14.5px; font-weight: 800; color: var(--primary); font-variant-numeric: tabular-nums; }
+.cat-pbox-val.cost { color: #b45309; }
+.cat-pbox-val.empty { color: #cbd5e1; font-weight: 600; font-size: 13px; }
+.cat-date-pill {
+  display: inline-flex; align-items: center; align-self: flex-start;
+  font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 5px;
+  background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.cat-date-pill.cost {
+  background: #fff7ed; color: #c2410c; border-color: #fed7aa;
+}
+.cat-date-pill.stale {
+  background: #fffbeb; color: #b45309; border-color: #f59e0b;
+}
+.cat-date-pill.empty {
+  background: #f8fafc; color: #94a3b8; border: 1px dashed #cbd5e1; font-weight: 500;
 }
 
 /* Mobile Bottom TabBar */
@@ -1304,7 +1386,7 @@ html.is-standalone .app-shell { height: 100vh; }
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v19</span></div>
+        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v20</span></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -1358,13 +1440,22 @@ html.is-standalone .app-shell { height: 100vh; }
             </div>
           </div>
 
-          <!-- Catalog Card -->
-          <div class="card">
-            <div class="card-title">
-              <span>常用烟酒库</span>
-              <button class="btn btn-soft btn-xs" onclick="openCatalogModal()">+ 添加品名</button>
+          <!-- Catalog Card (v20 Upgraded Full-Width) -->
+          <div class="card catalog-card-full">
+            <div class="card-title" style="margin-bottom:10px;">
+              <span style="display:inline-flex;align-items:center;gap:7px;">
+                常用烟酒库
+                <span id="catTotalBadge" class="badge badge-gray" style="font-weight:600;">0 款</span>
+              </span>
+              <button class="btn btn-primary btn-xs" onclick="openCatalogModal()">+ 添加烟酒</button>
             </div>
-            <div class="card-desc">记出货/拿货时点击顶部标签一键填入品名、单位和参考单价。</div>
+            <div class="cat-toolbar">
+              <input id="catManageSearch" class="cat-search" type="search" placeholder="🔍 搜索烟酒品名..." oninput="renderManageCatalog()">
+              <div class="seg-group">
+                <button type="button" class="seg-btn active" id="catFAllBtn" onclick="setCatManageFilter('all')">全部</button>
+                <button type="button" class="seg-btn" id="catFStaleBtn" onclick="setCatManageFilter('stale')">待更新</button>
+              </div>
+            </div>
             <div id="catalogList" class="cat-list"></div>
           </div>
         </div>
@@ -1605,7 +1696,7 @@ html.is-standalone .app-shell { height: 100vh; }
           <input id="catCostDate" class="input" type="date">
         </div>
       </div>
-      <div style="font-size:11.5px;color:var(--text-3);margin-top:4px;">改动价格时会自动把对应日期更新为今天，也可手动改选历史日期；选酒时会直接显示价格日期，方便参考浮动行情。</div>
+
     </div>
     <div class="modal-foot">
       <button id="catDelBtn" class="btn btn-danger-soft btn-sm hidden" onclick="deleteCatalogItem()">删除</button>
@@ -1617,40 +1708,37 @@ html.is-standalone .app-shell { height: 100vh; }
   </div>
 </div>
 
-<!-- MODAL: Invoice (已开票待到账 - 按金额登记) -->
+<!-- MODAL: Invoice (v20 Clean & Concise) -->
 <div id="invoiceModal" class="modal-mask hidden" onclick="maskClose(event,'invoiceModal')">
   <div class="modal-box">
     <div class="modal-head">
-      <div class="modal-title" id="invModalTitle">记开票（待到账）</div>
+      <div class="modal-title" id="invModalTitle">记开票</div>
       <button class="btn btn-outline btn-xs" onclick="closeModal('invoiceModal')">关闭</button>
     </div>
     <div class="modal-body">
-      <div style="font-size:12px;color:#4338ca;background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;padding:7px 10px;margin-bottom:9px;line-height:1.45;">
-        登记开票<strong>不会扣减尚欠余额</strong>；钱实际到账后，点下方绿色<strong>「记到账」</strong>（或点主界面「记回款」），保存后自动扣减欠款并标记为<strong>已到账</strong>。
-      </div>
       <div class="entry-top-row">
         <input id="invDate" class="entry-date" type="date">
         <button class="btn btn-outline btn-xs" onclick="setInputDate('invDate',0)">今天</button>
         <button class="btn btn-outline btn-xs" onclick="setInputDate('invDate',-1)">昨天</button>
-        <span id="invEditingHint" class="badge badge-amber hidden" style="margin-left:auto;">正在修改开票记录</span>
+        <span id="invEditingHint" class="badge badge-amber hidden" style="margin-left:auto;">修改中</span>
       </div>
       <div class="field">
         <label style="display:flex;justify-content:space-between;align-items:center;">
           <span>开票金额 (元) *</span>
-          <button type="button" class="btn btn-soft btn-xs" onclick="fillInvoiceBalance()">一键填全部尚欠</button>
+          <button type="button" class="btn btn-soft btn-xs" onclick="fillInvoiceBalance()">填全部尚欠</button>
         </label>
-        <input id="invAmount" class="input" type="number" step="0.01" inputmode="decimal" placeholder="如：欠8万先开5万，就填50000" style="font-size:18px;font-weight:700;height:40px;">
+        <input id="invAmount" class="input" type="number" step="0.01" inputmode="decimal" placeholder="0.00" style="font-size:18px;font-weight:700;height:40px;">
       </div>
       <div class="field" style="margin-bottom:8px;">
-        <label>内部备注 <span style="font-weight:400;color:var(--text-3);">（选填，如专票/普票、抬头，仅自己可见）</span></label>
-        <input id="invNote" class="input" type="text" placeholder="如：电子专票已发微信、等财务打款">
+        <label>备注</label>
+        <input id="invNote" class="input" type="text" placeholder="选填，如专票 / 普票 / 抬头">
       </div>
       <div style="display:flex;gap:8px;margin-bottom:10px;">
         <button id="invCancelEditBtn" type="button" class="btn btn-outline btn-sm hidden" onclick="resetInvoiceForm()">取消修改</button>
-        <button id="invSaveBtn" type="button" class="btn btn-primary btn-sm" style="background:#4f46e5;flex:1;" onclick="saveInvoice()">登记已开票（待到账）</button>
+        <button id="invSaveBtn" type="button" class="btn btn-primary btn-sm" style="background:#4f46e5;flex:1;" onclick="saveInvoice()">登记开票</button>
       </div>
       <div id="invListSection" class="hidden" style="border-top:1px dashed var(--border);padding-top:9px;">
-        <div style="font-size:12px;font-weight:700;color:var(--text-2);margin-bottom:4px;">该对象开票记录</div>
+        <div style="font-size:12px;font-weight:700;color:var(--text-2);margin-bottom:4px;">开票记录</div>
         <div id="invRecordList" class="inv-rec-list"></div>
       </div>
     </div>
@@ -2109,6 +2197,7 @@ let state = {
   editingTxId: null,
   editingCatId: null,
   editingInvId: null,
+  catManageFilter: 'all',
   payMethod: '微信',
   stmtFilter: 'sinceZero', // 'sinceZero' | 'all' | 'custom'
   syncStatus: 'local' // 'local' | 'synced' | 'syncing' | 'offline' | 'error'
@@ -2601,7 +2690,6 @@ function renderDetail() {
   document.getElementById('heroBalVal').textContent = fmtMoney(m.balance);
 
   const pills = [];
-  if (m.hasPendingInvoice) pills.push(`<span class="hero-pill" style="background:rgba(255,255,255,0.24);font-weight:700;">🧾 ${isSup ? '已收票待付' : '已开票待到账'} ${fmtCompactMoney(m.pendingInvoiceAmt)}</span>`);
   if (m.hasPendingPrice) pills.push(`<span class="hero-pill" style="background:#f59e0b;color:#fff;font-weight:700;">⚠️ ${m.pendingPriceTxCount} 笔缺价待补</span>`);
   if (m.balance > 0 || m.hasPendingPrice) pills.push(`<span class="hero-pill">未结 ${m.unsettledOrderCount} 笔</span>`);
   else pills.push(`<span class="hero-pill">已结清</span>`);
@@ -2625,14 +2713,23 @@ function renderDetail() {
   const invBanner = document.getElementById('detailInvoiceBanner');
   if (invBanner) {
     if (m.hasPendingInvoice) {
-      const invDatesStr = m.pendingInvoices.map(i => i.date + ' ' + fmtCompactMoney(i.remaining)).join('、');
-      const dayTxt = m.pendingInvoiceDays > 0 ? (' · 已等 ' + m.pendingInvoiceDays + ' 天') : ' · 今日开票';
+      const firstInv = m.pendingInvoices[0];
+      const waitTxt = m.pendingInvoiceDays > 0 ? ('已等 ' + m.pendingInvoiceDays + ' 天') : '今日开票';
+      const metaLine = m.pendingInvoices.length > 1
+        ? (`共 ${m.pendingInvoices.length} 笔 · 最早 ${firstInv.date} · ${waitTxt}`)
+        : (`${firstInv.date} ${isSup ? '收票' : '开票'} · ${waitTxt}`);
       invBanner.classList.remove('hidden');
       invBanner.innerHTML = `
-        <div style="min-width:0;">🧾 <strong>${isSup ? '已收票待付款' : '已开票待到账'} ${fmtMoney(m.pendingInvoiceAmt)}</strong><span style="opacity:0.85;">（${invDatesStr}${dayTxt}）</span></div>
-        <div style="display:flex;gap:5px;flex-shrink:0;">
-          <button class="btn btn-xs" style="background:#059669;color:#fff;" onclick="payAllPendingInvoices()">${isSup ? '记付款' : '记到账'}</button>
-          <button class="btn btn-xs" style="background:#4f46e5;color:#fff;" onclick="openInvoiceModal()">管理</button>
+        <div class="inv-ban-left">
+          <div class="inv-ban-top">
+            <span class="inv-ban-pill">${isSup ? '已收票 · 待付款' : '已开票 · 待到账'}</span>
+            <span class="inv-ban-amt">${fmtMoney(m.pendingInvoiceAmt)}</span>
+          </div>
+          <div class="inv-ban-meta">${metaLine}</div>
+        </div>
+        <div class="inv-ban-btns">
+          <button class="btn btn-green btn-xs" onclick="payAllPendingInvoices()">${isSup ? '记付款' : '记到账'}</button>
+          <button class="btn btn-outline btn-xs" onclick="openInvoiceModal()">管理</button>
         </div>
       `;
     } else {
@@ -2724,23 +2821,92 @@ function renderDetail() {
 }
 
 // ========== RENDER MANAGE VIEW ==========
+function setCatManageFilter(f) {
+  state.catManageFilter = f;
+  const aBtn = document.getElementById('catFAllBtn');
+  const sBtn = document.getElementById('catFStaleBtn');
+  if (aBtn) aBtn.classList.toggle('active', f === 'all');
+  if (sBtn) sBtn.classList.toggle('active', f === 'stale');
+  renderManageCatalog();
+}
+
+function buildDatePillHtml(dateStr, isCost) {
+  if (!dateStr) return `<span class="cat-date-pill empty">未标日期</span>`;
+  const days = daysSince(dateStr);
+  if (days >= 30) {
+    return `<span class="cat-date-pill stale">${esc(dateStr)} · ${days}天前</span>`;
+  }
+  return `<span class="cat-date-pill${isCost ? ' cost' : ''}">${esc(dateStr)}</span>`;
+}
+
+function renderManageCatalog() {
+  const catEl = document.getElementById('catalogList');
+  if (!catEl) return;
+  const all = db.catalog || [];
+  const totalBadge = document.getElementById('catTotalBadge');
+  if (totalBadge) totalBadge.textContent = all.length + ' 款';
+
+  const staleCount = all.filter(c => !c.priceDate || isPriceStale(c.priceDate) || (c.cost > 0 && (!c.costDate || isPriceStale(c.costDate)))).length;
+  const sBtn = document.getElementById('catFStaleBtn');
+  if (sBtn) sBtn.textContent = staleCount > 0 ? ('待更新(' + staleCount + ')') : '待更新';
+
+  const searchEl = document.getElementById('catManageSearch');
+  const kw = (searchEl ? searchEl.value : '').trim().toLowerCase();
+  const filtered = all.filter(c => {
+    if (kw && !(c.name || '').toLowerCase().includes(kw)) return false;
+    if (state.catManageFilter === 'stale') {
+      return !c.priceDate || isPriceStale(c.priceDate) || (c.cost > 0 && (!c.costDate || isPriceStale(c.costDate)));
+    }
+    return true;
+  });
+
+  if (!filtered.length) {
+    catEl.innerHTML = `<div style="grid-column:1/-1;color:var(--text-3);font-size:12.5px;padding:18px 0;text-align:center;">${all.length ? '没有匹配的烟酒' : '暂无常用烟酒，点右上角「+ 添加烟酒」'}</div>`;
+    return;
+  }
+
+  catEl.innerHTML = filtered.map(c => {
+    const hasPrice = Number(c.price) > 0;
+    const hasCost = Number(c.cost) > 0;
+    const margin = (hasPrice && hasCost) ? Math.round((Number(c.price) - Number(c.cost)) * 100) / 100 : null;
+    const marginHtml = margin !== null
+      ? `<span class="cat-margin-pill">${margin >= 0 ? '差价 +' : '差价 '}${fmtPlain(margin)}</span>`
+      : '';
+    return `
+      <div class="cat-item-card" onclick="openCatalogModal('${c.id}')">
+        <div class="cat-item-head">
+          <div class="cat-item-title">
+            <span class="cat-item-name">${esc(c.name)}</span>
+            <span class="cat-unit-pill">${esc(c.unit || '箱')}</span>
+            ${marginHtml}
+          </div>
+          <button type="button" class="btn btn-outline btn-xs" onclick="event.stopPropagation();openCatalogModal('${c.id}')">调价</button>
+        </div>
+        <div class="cat-price-boxes">
+          <div class="cat-pbox">
+            <div class="cat-pbox-top">
+              <span class="cat-pbox-lbl">客户价</span>
+              <span class="cat-pbox-val ${hasPrice ? '' : 'empty'}">${hasPrice ? ('¥' + fmtPlain(c.price)) : '未设'}</span>
+            </div>
+            ${buildDatePillHtml(c.priceDate, false)}
+          </div>
+          <div class="cat-pbox">
+            <div class="cat-pbox-top">
+              <span class="cat-pbox-lbl">上家进价</span>
+              <span class="cat-pbox-val cost ${hasCost ? '' : 'empty'}">${hasCost ? ('¥' + fmtPlain(c.cost)) : '未填'}</span>
+            </div>
+            ${hasCost ? buildDatePillHtml(c.costDate, true) : '<span class="cat-date-pill empty">未填进价</span>'}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
 function renderManage() {
   document.getElementById('ghTokenInput').value = syncCfg.token || '';
   document.getElementById('ghGistInput').value = syncCfg.gistId || '';
-  const catEl = document.getElementById('catalogList');
-  if (!db.catalog.length) {
-    catEl.innerHTML = `<div style="color:var(--text-3);font-size:12px;padding:10px 0;">暂无常用烟酒，点右上角添加</div>`;
-  } else {
-    catEl.innerHTML = db.catalog.map(c => `
-      <div class="cat-row">
-        <div>
-          <strong>${esc(c.name)}</strong> <span style="color:var(--text-3);font-size:12px;">(${esc(c.unit)})</span>
-          <div style="font-size:11px;color:var(--text-2);">客户价 ¥${fmtPlain(c.price)}${c.priceDate ? ' <span style="color:#94a3b8;">(' + fmtShortPriceDate(c.priceDate) + ')</span>' : ''}${c.cost ? ' · 进价 ¥' + fmtPlain(c.cost) + (c.costDate ? ' <span style="color:#94a3b8;">(' + fmtShortPriceDate(c.costDate) + ')</span>' : '') : ''}</div>
-        </div>
-        <button class="btn btn-outline btn-xs" onclick="openCatalogModal('${c.id}')">编辑</button>
-      </div>
-    `).join('');
-  }
+  renderManageCatalog();
   updateOfflineBadge();
   updateSyncUI();
 }
@@ -2947,11 +3113,10 @@ function renderOrderCatalogGrid() {
     const pDate = useCost ? (c.costDate || '') : (c.priceDate || '');
     const priceLabel = useCost ? '进价 ' : '';
     const cnt = qtyByName[c.name] || 0;
-    const dateStr = fmtShortPriceDate(pDate);
     const staleCls = isPriceStale(pDate) ? ' stale' : '';
-    const dateHtml = dateStr
-      ? `<span class="cat-tile-date${staleCls}">${dateStr}价</span>`
-      : `<span class="cat-tile-date">未标日期</span>`;
+    const dateHtml = pDate
+      ? `<span class="cat-tile-date${staleCls}">${esc(pDate)}</span>`
+      : `<span class="cat-tile-date empty">未标日期</span>`;
     return `
       <button type="button" class="cat-tile ${cnt > 0 ? 'in-order' : ''}" onclick="quickAddCatalog('${c.id}')">
         ${cnt > 0 ? `<span class="cat-tile-badge">×${fmtPlain(cnt)}</span>` : ''}
@@ -3439,7 +3604,7 @@ function openInvoiceModal() {
   const ent = getSelectedEntity();
   if (!ent) return showToast('请先选择往来对象');
   const isSup = state.mode === 'supplier';
-  document.getElementById('invModalTitle').textContent = (isSup ? '记收票（待付款）· ' : '记开票（待到账）· ') + ent.name;
+  document.getElementById('invModalTitle').textContent = (isSup ? '记收票 · ' : '记开票 · ') + ent.name;
   resetInvoiceForm();
   renderInvoiceModalList();
   openModal('invoiceModal');
@@ -3452,7 +3617,7 @@ function resetInvoiceForm() {
   document.getElementById('invNote').value = '';
   document.getElementById('invEditingHint').classList.add('hidden');
   document.getElementById('invCancelEditBtn').classList.add('hidden');
-  document.getElementById('invSaveBtn').textContent = isSup ? '登记已收票（待付款）' : '登记已开票（待到账）';
+  document.getElementById('invSaveBtn').textContent = isSup ? '登记收票' : '登记开票';
 }
 function fillInvoiceBalance() {
   const ent = getSelectedEntity();
@@ -3588,7 +3753,9 @@ function renderInvoiceModalList() {
         ? `<span class="badge badge-gray">已关提醒(未记账)</span>`
         : `<span class="badge badge-green">${isSup ? '已付款' : '已到账'}</span>`;
     } else {
-      statusBadge = `<span class="badge badge-indigo">${isSup ? '待付' : '待到账'} ${fmtMoney(inv.remaining)}${inv.days > 0 ? (' · ' + inv.days + '天') : ''}</span>`;
+      const remPart = partial ? (' 剩' + fmtCompactMoney(inv.remaining)) : '';
+      const dayPart = inv.days > 0 ? (' · ' + inv.days + '天') : '';
+      statusBadge = `<span class="badge badge-indigo">${isSup ? '待付款' : '待到账'}${remPart}${dayPart}</span>`;
     }
     const btnsHtml = !inv.settled
       ? `
