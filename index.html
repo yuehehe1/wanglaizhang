@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v22</title>
+<title>烟酒往来账 v23</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -209,18 +209,18 @@ html.is-standalone .app-shell { height: 100vh; }
 .badge-amber { background: var(--amber-bg); color: var(--amber); }
 .badge-red { background: var(--red-bg); color: var(--red); }
 .badge-blue { background: var(--primary-soft); color: var(--primary); }
-.badge-indigo { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; }
+.badge-indigo { background: #fffbeb; color: #d97706; border: 1px solid #fcd34d; }
 .invoice-banner {
-  background: #ffffff; border: 1px solid #e0e7ff; border-left: 3.5px solid #4f46e5;
+  background: #ffffff; border: 1px solid #fde68a; border-left: 3.5px solid #d97706;
   border-radius: 11px; padding: 10px 12px; margin-bottom: 11px;
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  box-shadow: 0 1px 3px rgba(79,70,229,0.06);
+  box-shadow: 0 1px 3px rgba(217,119,6,0.08);
 }
 .inv-ban-left { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
 .inv-ban-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .inv-ban-pill {
   font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 5px;
-  background: #eef2ff; color: #4338ca; white-space: nowrap;
+  background: #fffbeb; color: #d97706; border: 1px solid #fcd34d; white-space: nowrap;
 }
 .inv-ban-amt {
   font-size: 16px; font-weight: 800; color: #0f172a; font-variant-numeric: tabular-nums;
@@ -245,7 +245,7 @@ html.is-standalone .app-shell { height: 100vh; }
   background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
   padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
-.inv-rec-row.pending { background: #eef2ff; border-color: #c7d2fe; }
+.inv-rec-row.pending { background: #fffbeb; border-color: #fde68a; }
 .inv-rec-row.settled { opacity: 0.72; }
 .cat-tile-foot {
   display: block; width: 100%; margin-top: 3px;
@@ -342,7 +342,24 @@ html.is-standalone .app-shell { height: 100vh; }
   padding: 11px 13px; cursor: pointer; transition: border-color 0.12s;
 }
 .tx-card:hover { border-color: var(--primary-border); }
-.tx-card.pay { background: #f0fdf4; border-color: #bbf7d0; border-left: 3px solid var(--green); }
+.tx-card.pay {
+  background: #f0fdf4; border-color: #bbf7d0; border-left: 3.5px solid var(--green);
+  padding: 9px 12px;
+}
+.tx-card.pay .tx-head { margin-bottom: 0; }
+.tx-pay-sub {
+  margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(5,150,105,0.14);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-size: 11.5px; color: #475569;
+}
+.tx-pay-note {
+  min-width: 0; flex: 1; display: inline-flex; align-items: baseline; gap: 5px;
+  color: #475569; line-height: 1.35; overflow: hidden;
+}
+.tx-note-pill {
+  font-size: 10px; font-weight: 600; padding: 1px 5px; border-radius: 4px;
+  background: rgba(5,150,105,0.1); color: #047857; flex-shrink: 0;
+}
 .tx-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
 .tx-date-wrap { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); }
 .tx-date { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
@@ -997,9 +1014,9 @@ html.is-standalone .app-shell { height: 100vh; }
 
 /* Timeline & Internal Remark Styles */
 .tx-note-internal {
-  font-size: 12px; color: #475569; margin-top: 6px; padding: 5px 8px;
-  background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 6px;
-  display: flex; align-items: flex-start; gap: 6px; line-height: 1.4;
+  font-size: 11.5px; color: #64748b; margin-top: 5px; padding: 3px 8px;
+  background: #f8fafc; border-left: 2.5px solid #cbd5e1; border-radius: 4px;
+  display: flex; align-items: baseline; gap: 5px; line-height: 1.4;
 }
 .internal-tag {
   font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px;
@@ -1473,7 +1490,7 @@ html.is-standalone .app-shell { height: 100vh; }
             <div class="action-row">
               <button class="btn btn-primary" onclick="openOrderModal()">+<span class="hide-xs"> </span><span id="btnOrderText">记出货</span></button>
               <button class="btn btn-green" onclick="openPaymentModal()">¥<span class="hide-xs"> </span><span id="btnPayText">记回款</span></button>
-              <button class="btn btn-outline" style="border-color:#c7d2fe;color:#4338ca;background:#eef2ff;" onclick="openInvoiceModal()"><span id="btnInvText">记开票</span></button>
+              <button class="btn btn-outline" style="border-color:#fcd34d;color:#d97706;background:#fffbeb;" onclick="openInvoiceModal()"><span id="btnInvText">记开票</span></button>
               <button class="btn btn-outline" onclick="openStatementModal()">对账单</button>
             </div>
 
@@ -1495,7 +1512,7 @@ html.is-standalone .app-shell { height: 100vh; }
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v22</span></div>
+        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v23</span></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -1863,7 +1880,7 @@ html.is-standalone .app-shell { height: 100vh; }
       </div>
       <div style="display:flex;gap:8px;margin-bottom:10px;">
         <button id="invCancelEditBtn" type="button" class="btn btn-outline btn-sm hidden" onclick="resetInvoiceForm()">取消修改</button>
-        <button id="invSaveBtn" type="button" class="btn btn-primary btn-sm" style="background:#4f46e5;flex:1;" onclick="saveInvoice()">登记开票</button>
+        <button id="invSaveBtn" type="button" class="btn btn-primary btn-sm" style="background:#d97706;flex:1;" onclick="saveInvoice()">登记开票</button>
       </div>
       <div id="invListSection" class="hidden" style="border-top:1px dashed var(--border);padding-top:9px;">
         <div style="font-size:12px;font-weight:700;color:var(--text-2);margin-bottom:4px;">开票记录</div>
@@ -2822,8 +2839,12 @@ function renderDetail() {
   if (m.hasPendingPrice) pills.push(`<span class="hero-pill" style="background:#f59e0b;color:#fff;font-weight:700;">⚠️ ${m.pendingPriceTxCount} 笔缺价待补</span>`);
   if (m.balance > 0 || m.hasPendingPrice) pills.push(`<span class="hero-pill">未结 ${m.unsettledOrderCount} 笔</span>`);
   else pills.push(`<span class="hero-pill">已结清</span>`);
-  if (m.lastPay) pills.push(`<span class="hero-pill">上次付款 ${m.lastPay.date} (${fmtMoney(m.lastPay.amount)})</span>`);
-  if ((m.balance > 0 || m.hasPendingPrice) && m.daysLabel) pills.push(`<span class="hero-pill">${m.daysLabel}</span>`);
+  if (m.lastPay) {
+    const daysTail = ((m.balance > 0 || m.hasPendingPrice) && m.overdueDays > 0) ? (' · ' + m.overdueDays + '天前') : '';
+    pills.push(`<span class="hero-pill">上次${isSup ? '付款' : '回款'} ${m.lastPay.date} (${fmtCompactMoney(m.lastPay.amount)})${daysTail}</span>`);
+  } else if ((m.balance > 0 || m.hasPendingPrice) && m.daysLabel) {
+    pills.push(`<span class="hero-pill">${m.daysLabel}</span>`);
+  }
 
   document.getElementById('heroInfoRow').innerHTML = pills.join('');
 
@@ -2896,8 +2917,11 @@ function renderDetail() {
   }
   txEl.innerHTML = list.map(tx => {
     const timeMeta = tx.hasPendingPrice ? `<span style="color:#d97706;font-weight:600;">点击补填单价</span>` : `<span></span>`;
-    const noteBlock = tx.note ? `<div class="tx-note-internal"><span class="internal-tag">内部备注</span><span>${esc(tx.note)}</span></div>` : '';
+    const noteBlock = tx.note ? `<div class="tx-note-internal"><span class="internal-tag">备注</span><span>${esc(tx.note)}</span></div>` : '';
     if (tx.type === 'pay') {
+      const payNoteHtml = tx.note
+        ? `<span class="tx-pay-note"><span class="tx-note-pill">备注</span><span>${esc(tx.note)}</span></span>`
+        : `<span></span>`;
       return `
         <div class="tx-card pay" onclick="openPaymentModal('${tx.id}')">
           <div class="tx-head">
@@ -2908,10 +2932,9 @@ function renderDetail() {
             </div>
             <div class="tx-amt pay">-${fmtMoney(tx.amount)}</div>
           </div>
-          ${noteBlock}
-          <div class="tx-foot">
-            ${timeMeta}
-            <span class="tx-after">当笔后尚欠：${fmtMoney(tx.afterBal)}</span>
+          <div class="tx-pay-sub">
+            ${payNoteHtml}
+            <span class="tx-after" style="flex-shrink:0;">当笔后尚欠：${fmtMoney(tx.afterBal)}</span>
           </div>
         </div>
       `;
