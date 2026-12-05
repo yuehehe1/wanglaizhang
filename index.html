@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v8</title>
+<title>烟酒往来账 v10</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -46,8 +46,8 @@ body.supplier-mode {
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
-  margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh;
-  overflow: hidden; background: var(--bg); color: var(--text);
+  margin: 0; padding: 0; position: fixed; inset: 0; width: 100%; height: 100%;
+  overflow: hidden; overscroll-behavior: none; background: var(--bg); color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   font-size: 14px; line-height: 1.45;
   -webkit-font-smoothing: antialiased;
@@ -60,7 +60,7 @@ button:active { opacity: 0.85; }
 
 /* App Shell */
 .app-shell {
-  position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; display: flex; flex-direction: row;
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; width: 100%; display: flex; flex-direction: row;
   background: var(--bg);
   padding-top: var(--safe-top);
   padding-left: env(safe-area-inset-left, 0px);
@@ -722,7 +722,7 @@ button:active { opacity: 0.85; }
   .split-view.mobile-detail .list-pane { display: none; }
   .split-view:not(.mobile-detail) .detail-pane { display: none; }
   .modal-mask { padding: 6px; align-items: flex-end; }
-  .modal-box { max-height: 92dvh; border-radius: 14px 14px 8px 8px; }
+  .modal-box { max-height: 92%; border-radius: 14px 14px 8px 8px; }
 }
 
 @media (max-width: 599px) {
@@ -2252,7 +2252,13 @@ function renderAll() {
 
 // ========== MODAL HELPERS ==========
 function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+function closeModal(id) {
+  if (document.activeElement && typeof document.activeElement.blur === 'function') {
+    document.activeElement.blur();
+  }
+  document.getElementById(id).classList.add('hidden');
+  scheduleViewportHeal();
+}
 function maskClose(e, id) { if (e.target.id === id) closeModal(id); }
 function setInputDate(id, offset) { document.getElementById(id).value = todayStr(offset); }
 
@@ -3851,6 +3857,104 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     navigator.serviceWorker.register('./sw.js').then(() => {
       setTimeout(updateOfflineBadge, 500);
     }).catch(() => {});
+  });
+}
+
+
+// ========== iOS PWA KEYBOARD DISMISS AUTO-HEAL (v10) ==========
+const _vpMaxHeightByWidth = {};
+function _recordVpHeight() {
+  const w = window.innerWidth || 0;
+  const h = window.innerHeight || 0;
+  if (!w || !h) return;
+  if (!_vpMaxHeightByWidth[w] || h > _vpMaxHeightByWidth[w]) {
+    _vpMaxHeightByWidth[w] = h;
+  }
+}
+_recordVpHeight();
+
+function _isTextInputFocused() {
+  const el = document.activeElement;
+  if (!el) return false;
+  const tag = (el.tagName || '').toUpperCase();
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+}
+
+function _snapRootScroll() {
+  try {
+    window.scrollTo(0, 0);
+    if (document.documentElement) document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+  } catch (e) {}
+}
+
+let _healTimers = [];
+function _performViewportHeal(forceReflow) {
+  if (_isTextInputFocused()) return;
+  _snapRootScroll();
+
+  const w = window.innerWidth || 0;
+  const h = window.innerHeight || 0;
+  const maxH = _vpMaxHeightByWidth[w] || h;
+  const vv = window.visualViewport;
+  const winScrolled = (window.scrollY || window.pageYOffset || 0) !== 0;
+  const vvShifted = vv && (Math.abs(vv.offsetTop || 0) > 1 || (maxH - vv.height > 6));
+  const heightStuck = (maxH - h) > 4;
+
+  if (forceReflow || winScrolled || heightStuck || vvShifted) {
+    const shell = document.querySelector('.app-shell');
+    if (!shell) return;
+    const scrollers = Array.from(document.querySelectorAll('.view-scroll, .entity-list, .detail-body, .modal-body'));
+    const savedScrolls = scrollers.map(el => el.scrollTop);
+    shell.style.bottom = '0px';
+    shell.style.height = maxH + 'px';
+    void shell.offsetHeight;
+    shell.style.height = '';
+    shell.style.bottom = '';
+    _snapRootScroll();
+    requestAnimationFrame(() => {
+      _snapRootScroll();
+      scrollers.forEach((el, idx) => { el.scrollTop = savedScrolls[idx]; });
+    });
+    _recordVpHeight();
+  }
+}
+
+function scheduleViewportHeal(forceAfterKeyboard) {
+  _healTimers.forEach(t => clearTimeout(t));
+  _healTimers = [
+    setTimeout(() => _performViewportHeal(false), 80),
+    setTimeout(() => _performViewportHeal(!!forceAfterKeyboard), 260),
+    setTimeout(() => _performViewportHeal(false), 520)
+  ];
+}
+
+window.addEventListener('scroll', () => {
+  if (!_isTextInputFocused()) _snapRootScroll();
+}, { passive: true });
+
+window.addEventListener('resize', () => {
+  _recordVpHeight();
+  if (!_isTextInputFocused()) scheduleViewportHeal(false);
+});
+window.addEventListener('orientationchange', () => {
+  setTimeout(() => { _recordVpHeight(); _performViewportHeal(true); }, 250);
+});
+document.addEventListener('focusout', () => {
+  scheduleViewportHeal(true);
+}, true);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    _recordVpHeight();
+    scheduleViewportHeal(true);
+  }
+});
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', () => {
+    if (!_isTextInputFocused()) scheduleViewportHeal(true);
+  });
+  window.visualViewport.addEventListener('scroll', () => {
+    if (!_isTextInputFocused()) _snapRootScroll();
   });
 }
 
