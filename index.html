@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v23</title>
+<title>烟酒往来账 v24</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -604,12 +604,38 @@ html.is-standalone .app-shell { height: 100vh; }
 #pendingBlockModal .modal-box {
   margin: auto;
 }
+#paymentModalBox.is-locked {
+  max-width: 440px;
+}
+.pay-view-card {
+  background: #f0fdf4; border: 1px solid #bbf7d0; border-left: 3.5px solid var(--green);
+  border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+}
+.pay-view-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.pay-view-amt {
+  font-size: 24px; font-weight: 800; color: var(--green); font-variant-numeric: tabular-nums;
+  letter-spacing: -0.3px;
+}
+.pay-view-method {
+  font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px;
+  background: #ffffff; color: #047857; border: 1px solid #a7f3d0; white-space: nowrap;
+}
+.pay-view-note {
+  padding-top: 7px; border-top: 1px dashed #a7f3d0;
+  font-size: 12px; color: #475569; display: flex; align-items: flex-start; gap: 6px; line-height: 1.45;
+}
+.modal-box.is-locked .pay-edit-fields {
+  display: none !important;
+}
 @media (min-width: 720px) {
-  #orderModal {
+  .modal-mask {
     padding: calc(18px + var(--safe-top)) 24px 18px;
   }
-  #orderModalBox {
+  .modal-box {
     margin: auto;
+    max-height: calc(100vh - 36px - var(--safe-top));
   }
 }
 .ord-top-bar {
@@ -1226,6 +1252,7 @@ html.is-standalone .app-shell { height: 100vh; }
   #orderModalBox.picker-open .ord-picker-mobile-bar { display: flex; }
   #orderModalBox.picker-open .ord-picker-done-bar { display: flex; }
   .ord-top-bar { padding: 7px 10px; }
+  .ord-top-checks { width: 100%; margin-left: 0; padding-top: 2px; gap: 14px; }
   .ord-rows-scroll { padding: 8px 10px; }
   .ord-note-dock { padding: 7px 10px; }
   .ord-detail-subhead { padding: 6px 10px; }
@@ -1317,6 +1344,8 @@ html.is-standalone .app-shell { height: 100vh; }
   .tx-items { font-size: 12.5px; }
   .tx-foot { font-size: 10.5px; }
   .pending-banner { padding: 8px 10px; font-size: 12px; gap: 8px; }
+  .invoice-banner { flex-wrap: wrap; padding: 9px 10px; gap: 8px; }
+  .inv-ban-btns { margin-left: auto; }
 
   /* Compact Modals for narrow outer screen */
   .modal-mask { padding: calc(6px + var(--safe-top)) 4px 4px; }
@@ -1512,7 +1541,7 @@ html.is-standalone .app-shell { height: 100vh; }
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v23</span></div>
+        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v24 正式版</span></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -1583,9 +1612,9 @@ html.is-standalone .app-shell { height: 100vh; }
                 <input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)">
               </div>
             </div>
-            <div style="border-top:1px dashed var(--border);padding-top:10px;">
-              <div style="font-size:12px;color:var(--text-2);margin-bottom:8px;">正式记账前可一键清理演示示例客户（保留赵志峰和您自建的数据）：</div>
-              <button class="btn btn-danger-soft btn-sm" onclick="clearDemoData()">清理示例客户（保留赵志峰）</button>
+            <div style="border-top:1px dashed var(--border);padding-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:11.5px;color:var(--text-3);">如需重新开账，可先导出备份后再清空</span>
+              <button class="btn btn-danger-soft btn-xs" onclick="resetAllData()">清空全部数据</button>
             </div>
           </div>
         </div>
@@ -1740,7 +1769,7 @@ html.is-standalone .app-shell { height: 100vh; }
   </div>
 </div>
 
-<!-- MODAL: Compact Payment Entry (No 抹零) -->
+<!-- MODAL: Compact Payment Entry (v24: Clean Locked Receipt + Dynamic Supplier/Customer Wording) -->
 <div id="paymentModal" class="modal-mask hidden" onclick="maskClose(event,'paymentModal')">
   <div id="paymentModalBox" class="modal-box">
     <div class="modal-head">
@@ -1748,34 +1777,38 @@ html.is-standalone .app-shell { height: 100vh; }
       <button class="btn btn-outline btn-xs" onclick="closeModal('paymentModal')">关闭</button>
     </div>
     <div class="modal-body">
-      <div id="payLockBanner" class="lock-banner hidden">
-        <span>🔒 <strong>已锁定防误触</strong>（只读查看，点下方「解锁修改」后方可改动）</span>
+      <div id="payLockBanner" class="ord-locked-meta hidden" style="margin-bottom:8px;">
+        <span id="payLockedDateText">2026-12-05</span>
+        <span class="ord-locked-pill">🔒 已锁定 · 防误触</span>
       </div>
-      <div class="entry-top-row">
-        <input id="payDate" class="entry-date" type="date">
-        <button class="btn btn-outline btn-xs entry-date-quick" onclick="setInputDate('payDate',0)">今天</button>
-        <button class="btn btn-outline btn-xs entry-date-quick" onclick="setInputDate('payDate',-1)">昨天</button>
-      </div>
-      <div class="field">
-        <label style="display:flex;justify-content:space-between;align-items:center;">
-          <span>实付金额 (元) *</span>
-          <button class="btn btn-soft btn-xs pay-quick-fill" onclick="fillFullBalance()">一键全额结清</button>
-        </label>
-        <input id="payAmount" class="input" type="number" step="0.01" inputmode="decimal" placeholder="0.00" style="font-size:20px;font-weight:700;height:44px;">
-      </div>
-      <div class="field">
-        <label>付款方式</label>
-        <div class="pay-methods" id="payMethods">
-          <button class="pm-btn active" data-m="微信" onclick="selectPayMethod('微信')">微信</button>
-          <button class="pm-btn" data-m="支付宝" onclick="selectPayMethod('支付宝')">支付宝</button>
-          <button class="pm-btn" data-m="银行卡" onclick="selectPayMethod('银行卡')">银行卡</button>
-          <button class="pm-btn" data-m="现金" onclick="selectPayMethod('现金')">现金</button>
-          <button class="pm-btn" data-m="公户" onclick="selectPayMethod('公户')">公户</button>
+      <div id="payViewCard" class="pay-view-card hidden"></div>
+      <div class="pay-edit-fields">
+        <div class="entry-top-row">
+          <input id="payDate" class="entry-date" type="date">
+          <button class="btn btn-outline btn-xs entry-date-quick" onclick="setInputDate('payDate',0)">今天</button>
+          <button class="btn btn-outline btn-xs entry-date-quick" onclick="setInputDate('payDate',-1)">昨天</button>
         </div>
-      </div>
-      <div class="field" style="margin-bottom:0;">
-        <label>内部备注 <span style="font-weight:400;color:var(--text-3);">（仅自己可见，导出对账单不显示）</span></label>
-        <input id="payNote" class="input" type="text" placeholder="如：微信转账截图已存、先付一部分">
+        <div class="field">
+          <label style="display:flex;justify-content:space-between;align-items:center;">
+            <span id="payAmtLabel">实收金额 (元) *</span>
+            <button class="btn btn-soft btn-xs pay-quick-fill" onclick="fillFullBalance()">一键全额结清</button>
+          </label>
+          <input id="payAmount" class="input" type="number" step="0.01" inputmode="decimal" placeholder="0.00" style="font-size:20px;font-weight:700;height:44px;">
+        </div>
+        <div class="field">
+          <label id="payMethodLabel">收款方式</label>
+          <div class="pay-methods" id="payMethods">
+            <button class="pm-btn active" data-m="微信" onclick="selectPayMethod('微信')">微信</button>
+            <button class="pm-btn" data-m="支付宝" onclick="selectPayMethod('支付宝')">支付宝</button>
+            <button class="pm-btn" data-m="银行卡" onclick="selectPayMethod('银行卡')">银行卡</button>
+            <button class="pm-btn" data-m="现金" onclick="selectPayMethod('现金')">现金</button>
+            <button class="pm-btn" data-m="公户" onclick="selectPayMethod('公户')">公户</button>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>内部备注 <span style="font-weight:400;color:var(--text-3);">（仅自己可见，导出对账单不显示）</span></label>
+          <input id="payNote" class="input" type="text" placeholder="如：微信转账截图已存、先付一部分">
+        </div>
       </div>
       <div id="payAuditBox" class="audit-box hidden"></div>
     </div>
@@ -1783,7 +1816,6 @@ html.is-standalone .app-shell { height: 100vh; }
       <button id="payDelBtn" class="btn btn-danger-soft btn-sm hidden" onclick="deleteCurrentTx()">删除</button>
       <div style="margin-left:auto;display:flex;gap:8px;">
         <button id="payUnlockBtn" class="btn btn-outline btn-sm hidden" style="border-color:#d97706;color:#b45309;background:#fffbeb;" onclick="unlockPaymentModal()">🔓 解锁修改</button>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('paymentModal')">关闭</button>
         <button id="paySaveBtn" class="btn btn-green btn-sm" onclick="savePayment()">保存回款</button>
       </div>
     </div>
@@ -1869,8 +1901,8 @@ html.is-standalone .app-shell { height: 100vh; }
       </div>
       <div class="field">
         <label style="display:flex;justify-content:space-between;align-items:center;">
-          <span>开票金额 (元) *</span>
-          <button type="button" class="btn btn-soft btn-xs" onclick="fillInvoiceBalance()">填全部尚欠</button>
+          <span id="invAmtLabel">开票金额 (元) *</span>
+          <button id="invFillBtn" type="button" class="btn btn-soft btn-xs" onclick="fillInvoiceBalance()">填全部尚欠</button>
         </label>
         <input id="invAmount" class="input" type="number" step="0.01" inputmode="decimal" placeholder="0.00" style="font-size:18px;font-weight:700;height:40px;">
       </div>
@@ -1883,7 +1915,7 @@ html.is-standalone .app-shell { height: 100vh; }
         <button id="invSaveBtn" type="button" class="btn btn-primary btn-sm" style="background:#d97706;flex:1;" onclick="saveInvoice()">登记开票</button>
       </div>
       <div id="invListSection" class="hidden" style="border-top:1px dashed var(--border);padding-top:9px;">
-        <div style="font-size:12px;font-weight:700;color:var(--text-2);margin-bottom:4px;">开票记录</div>
+        <div id="invListTitle" style="font-size:12px;font-weight:700;color:var(--text-2);margin-bottom:4px;">开票记录</div>
         <div id="invRecordList" class="inv-rec-list"></div>
       </div>
     </div>
@@ -1981,8 +2013,8 @@ html.is-standalone .app-shell { height: 100vh; }
 
 <script>
 // ========== SAFE STORAGE ==========
-const STORAGE_KEY = 'yanjiu_ledger_offline_v7';
-const SYNC_CFG_KEY = 'yanjiu_ledger_sync_cfg_v7';
+const STORAGE_KEY = 'yanjiu_ledger_formal_v1';
+const SYNC_CFG_KEY = 'yanjiu_ledger_sync_cfg_formal_v1';
 let memoryStore = {};
 const safeStorage = {
   get(k) {
@@ -2174,154 +2206,14 @@ function showToast(msg) {
   toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
 }
 
-// ========== DEFAULT DATA (Includes Zhao Zhifeng + 4 Demo Customers) ==========
+// ========== DEFAULT DATA (v24 全新空白正式版) ==========
 function buildDefaultData() {
   return {
-    version: 7,
+    version: 24,
     shopName: '名烟名酒往来账务',
     updatedAt: new Date().toISOString(),
-    catalog: [
-      { id: 'cat_1', name: '青花25年', unit: '箱', price: 2010, priceDate: '2026-12-05', cost: 1850, costDate: '2026-12-05' },
-      { id: 'cat_2', name: '青花20汾酒', unit: '箱', price: 2880, priceDate: '2026-12-05', cost: 2650, costDate: '2026-12-05' },
-      { id: 'cat_3', name: '剑南春水晶剑', unit: '箱', price: 2760, priceDate: '2026-12-05', cost: 2580, costDate: '2026-12-05' },
-      { id: 'cat_4', name: '五粮液普五', unit: '箱', price: 6200, priceDate: '2026-12-05', cost: 5850, costDate: '2026-12-05' },
-      { id: 'cat_5', name: '软中华', unit: '条', price: 680, priceDate: '2026-12-05', cost: 630, costDate: '2026-12-05' },
-      { id: 'cat_6', name: '巴拿马', unit: '箱', price: 1380, priceDate: '2026-12-05', cost: 1240, costDate: '2026-12-05' },
-      { id: 'cat_7', name: '老白汾', unit: '箱', price: 880, priceDate: '2026-12-05', cost: 790, costDate: '2026-12-05' }
-    ],
-    entities: [
-      {
-        id: 'cust_zhao', role: 'customer', isDemo: false,
-        name: '赵志峰', phone: '', note: '老客户',
-        txs: [
-          {
-            id: 'tx_zhao_hist_out', type: 'out', date: '2026-08-01', createdAt: 1785542400000,
-            items: [{ name: '历史往来货款', qty: 1, unit: '笔', price: 43899 }],
-            amount: 43899, note: '历史结转'
-          },
-          {
-            id: 'tx_zhao_hist_pay', type: 'pay', date: '2026-08-26', createdAt: 1787702400000,
-            amount: 43899, method: '银行卡', note: '结清前期货款'
-          },
-          {
-            id: 'tx_zhao_0910', type: 'out', date: '2026-09-10', createdAt: 1788998400000,
-            items: [
-              { name: '青花25年', qty: 6, unit: '箱', price: 2010 },
-              { name: '顺丰运费', qty: 1, unit: '笔', price: 320 }
-            ],
-            amount: 12380, note: ''
-          },
-          {
-            id: 'tx_zhao_0911', type: 'out', date: '2026-09-11', createdAt: 1789084800000,
-            items: [
-              { name: '青花25年', qty: 5, unit: '箱', price: 2010 },
-              { name: '运费', qty: 1, unit: '笔', price: 80 },
-              { name: '青花25年', qty: 10, unit: '箱', price: 2010 },
-              { name: '运费', qty: 1, unit: '笔', price: 130 }
-            ],
-            amount: 30360, note: ''
-          }
-        ]
-      },
-      {
-        id: 'cust_demo_1', role: 'customer', isDemo: true,
-        name: '王总（宏达建材）', phone: '139-3411-8890', note: '工地招待用酒，分批付款',
-        txs: [
-          {
-            id: 'tx_d1_1', type: 'out', date: '2026-09-25', createdAt: 1790294400000,
-            items: [
-              { name: '五粮液普五', qty: 3, unit: '箱', price: 6200 },
-              { name: '软中华', qty: 10, unit: '条', price: 680 }
-            ],
-            amount: 25400, note: '中秋招待'
-          },
-          {
-            id: 'tx_d1_2', type: 'pay', date: '2026-10-12', createdAt: 1791763200000,
-            amount: 10000, method: '银行卡', note: '先转一万'
-          },
-          {
-            id: 'tx_d1_3', type: 'out', date: '2026-10-28', createdAt: 1793145600000,
-            items: [{ name: '青花20汾酒', qty: 4, unit: '箱', price: 2880 }],
-            amount: 11520, note: ''
-          },
-          {
-            id: 'tx_d1_4', type: 'out', date: '2026-11-18', createdAt: 1794960000000,
-            items: [{ name: '剑南春水晶剑', qty: 3, unit: '箱', price: 2760 }],
-            amount: 8280, note: '送至公司仓库'
-          }
-        ]
-      },
-      {
-        id: 'cust_demo_2', role: 'customer', isDemo: true,
-        name: '李老板（聚福楼饭店）', phone: '138-6688-1234', note: '经常先付一部分',
-        txs: [
-          {
-            id: 'tx_d2_1', type: 'out', date: '2026-11-09', createdAt: 1794182400000,
-            items: [
-              { name: '青花20汾酒', qty: 3, unit: '箱', price: 2880 },
-              { name: '软中华', qty: 5, unit: '条', price: 680 }
-            ],
-            amount: 12040, note: '送货到饭店前台'
-          },
-          {
-            id: 'tx_d2_2', type: 'pay', date: '2026-11-16', createdAt: 1794787200000,
-            amount: 5000, method: '微信', note: '先付一部分'
-          },
-          {
-            id: 'tx_d2_3', type: 'out', date: '2026-11-28', createdAt: 1795824000000,
-            items: [{ name: '剑南春水晶剑', qty: 2, unit: '箱', price: 2760 }],
-            amount: 5520, note: '包厢补货'
-          }
-        ]
-      },
-      {
-        id: 'cust_demo_3', role: 'customer', isDemo: true,
-        name: '陈姐（悦来茶楼）', phone: '136-2345-6789', note: '按月结',
-        txs: [
-          {
-            id: 'tx_d3_1', type: 'out', date: '2026-11-20', createdAt: 1795132800000,
-            items: [
-              { name: '软中华', qty: 6, unit: '条', price: 680 },
-              { name: '老白汾', qty: 4, unit: '箱', price: 880 }
-            ],
-            amount: 7600, note: ''
-          }
-        ]
-      },
-      {
-        id: 'cust_demo_4', role: 'customer', isDemo: true,
-        name: '刘经理（凯悦商贸）', phone: '135-0987-6543', note: '已结清示例',
-        txs: [
-          {
-            id: 'tx_d4_1', type: 'out', date: '2026-11-02', createdAt: 1793577600000,
-            items: [{ name: '巴拿马', qty: 5, unit: '箱', price: 1380 }],
-            amount: 6900, note: ''
-          },
-          {
-            id: 'tx_d4_2', type: 'pay', date: '2026-11-15', createdAt: 1794700800000,
-            amount: 6900, method: '公户', note: '全额结清'
-          }
-        ]
-      },
-      {
-        id: 'sup_demo_1', role: 'supplier', isDemo: true,
-        name: '老潘烟酒批发', phone: '137-0011-2233', note: '主供汾酒系列，哥统一结账',
-        txs: [
-          {
-            id: 'tx_s1_1', type: 'out', date: '2026-11-12', createdAt: 1794441600000,
-            items: [
-              { name: '青花25年', qty: 10, unit: '箱', price: 1850 },
-              { name: '老白汾', qty: 5, unit: '箱', price: 790 }
-            ],
-            amount: 22450, note: '自提入库'
-          },
-          {
-            id: 'tx_s1_2', type: 'pay', date: '2026-11-22', createdAt: 1795305600000,
-            amount: 10000, method: '银行卡', note: '哥先付一万'
-          }
-        ]
-      }
-    ]
+    catalog: [],
+    entities: []
   };
 }
 
@@ -2331,7 +2223,7 @@ let syncCfg = loadSyncCfg();
 let state = {
   mode: 'customer', // 'customer' | 'supplier'
   nav: 'stats',     // 'stats' | 'ledger' | 'manage'
-  selectedId: 'cust_zhao',
+  selectedId: null,
   mobileDetail: false,
   sortBy: 'balance', // 'balance' | 'days' | 'orders'
   sortDir: 'desc',
@@ -2450,11 +2342,12 @@ function calcEntityMetrics(ent) {
   let refDate = null;
   let daysLabel = '';
   let overdueDays = 0;
+  const payActionWord = ent.role === 'supplier' ? '付款' : '回款';
   if (bal > 0 || hasPendingPrice) {
     if (lastPay) {
       refDate = lastPay.date;
       overdueDays = daysSince(lastPay.date);
-      daysLabel = overdueDays === 0 ? '今日回款' : ('上次付款 ' + overdueDays + ' 天前');
+      daysLabel = overdueDays === 0 ? ('今日' + payActionWord) : ('上次' + payActionWord + ' ' + overdueDays + ' 天前');
     } else if (firstUnsettledDate || firstOutDate) {
       refDate = firstUnsettledDate || firstOutDate;
       overdueDays = daysSince(refDate);
@@ -2692,7 +2585,20 @@ function renderStats() {
 
   const listEl = document.getElementById('statsRankList');
   if (!rows.length) {
-    listEl.innerHTML = `<div class="card" style="text-align:center;color:var(--text-3);padding:30px;">暂无符合条件的往来记录</div>`;
+    if (!allRows.length) {
+      listEl.innerHTML = `
+        <div class="card" style="text-align:center;padding:34px 18px;">
+          <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px;">全新空白账本已就绪</div>
+          <div style="font-size:12.5px;color:var(--text-2);margin-bottom:14px;line-height:1.6;">还没有${isSup ? '上家' : '客户'}记录，可先新建往来对象，或去「更多管理 → 常用烟酒库」录入常卖烟酒。</div>
+          <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="openEntityModal()">+ 新建第一位${isSup ? '上家' : '客户'}</button>
+            <button class="btn btn-outline btn-sm" onclick="switchNav('manage')">先录入烟酒库</button>
+          </div>
+        </div>
+      `;
+    } else {
+      listEl.innerHTML = `<div class="card" style="text-align:center;color:var(--text-3);padding:30px;">当前筛选条件下暂无记录</div>`;
+    }
     return;
   }
 
@@ -2713,8 +2619,8 @@ function renderStats() {
       ? `<span class="badge badge-indigo">${isSup ? '已收票待付' : '已开票待到账'} ${fmtCompactMoney(m.pendingInvoiceAmt)}${m.pendingInvoiceDays > 0 ? (' · ' + m.pendingInvoiceDays + '天') : ''}</span>`
       : '';
     const lastPayInfo = m.lastPay
-      ? `上次付款 ${m.lastPay.date} (${fmtMoney(m.lastPay.amount)})`
-      : ((m.balance > 0 || m.hasPendingPrice) ? '暂未付款记录' : '无挂账');
+      ? `上次${isSup ? '付款' : '回款'} ${m.lastPay.date} (${fmtMoney(m.lastPay.amount)})`
+      : ((m.balance > 0 || m.hasPendingPrice) ? `暂未${isSup ? '付款' : '回款'}记录` : '无挂账');
 
     const ordersBrief = (m.balance > 0 || m.hasPendingPrice) ? ('未结 ' + m.unsettledOrderCount + ' 笔') : '已结清';
     const footMetaText = ent.note ? esc(ent.note) : lastPayInfo;
@@ -2774,15 +2680,16 @@ function renderLedgerList() {
   items.sort((a, b) => b.m.balance - a.m.balance);
   document.getElementById('miniTotalVal').textContent = fmtMoney(totalBal);
 
+  const isSup = state.mode === 'supplier';
   const listEl = document.getElementById('entityList');
   if (!items.length) {
-    listEl.innerHTML = `<div style="text-align:center;color:var(--text-3);padding:24px;font-size:12px;">暂无匹配的往来对象</div>`;
+    listEl.innerHTML = `<div style="text-align:center;color:var(--text-3);padding:24px;font-size:12px;">${all.length ? '暂无匹配的往来对象' : ('暂无' + (isSup ? '上家' : '客户') + '，点上方「+ 新建」开始记账')}</div>`;
     return;
   }
   listEl.innerHTML = items.map(({ ent, m }) => `
     <div class="entity-item ${ent.id === state.selectedId ? 'active' : ''}" onclick="selectEntity('${ent.id}')">
       <div class="entity-top">
-        <div class="entity-name">${esc(ent.name)}${ent.isDemo ? ' <span class="demo-tag">示例</span>' : ''}${m.hasPendingInvoice ? ' <span class="badge badge-indigo" style="padding:1px 5px;font-size:10px;">已开票</span>' : ''}${m.hasPendingPrice ? ' <span class="badge badge-amber" style="padding:1px 5px;font-size:10px;">缺价</span>' : ''}</div>
+        <div class="entity-name">${esc(ent.name)}${ent.isDemo ? ' <span class="demo-tag">示例</span>' : ''}${m.hasPendingInvoice ? ' <span class="badge badge-indigo" style="padding:1px 5px;font-size:10px;">' + (isSup ? '已收票' : '已开票') + '</span>' : ''}${m.hasPendingPrice ? ' <span class="badge badge-amber" style="padding:1px 5px;font-size:10px;">缺价</span>' : ''}</div>
         <div class="entity-bal ${(m.balance <= 0 && !m.hasPendingPrice) ? 'zero' : ''}">${fmtMoney(m.balance)}</div>
       </div>
       <div class="entity-sub">
@@ -2864,7 +2771,7 @@ function renderDetail() {
   if (invBanner) {
     if (m.hasPendingInvoice) {
       const firstInv = m.pendingInvoices[0];
-      const waitTxt = m.pendingInvoiceDays > 0 ? ('已等 ' + m.pendingInvoiceDays + ' 天') : '今日开票';
+      const waitTxt = m.pendingInvoiceDays > 0 ? ('已等 ' + m.pendingInvoiceDays + ' 天') : (isSup ? '今日收票' : '今日开票');
       const metaLine = m.pendingInvoices.length > 1
         ? (`共 ${m.pendingInvoices.length} 笔 · 最早 ${firstInv.date} · ${waitTxt}`)
         : (`${firstInv.date} ${isSup ? '收票' : '开票'} · ${waitTxt}`);
@@ -2934,7 +2841,7 @@ function renderDetail() {
           </div>
           <div class="tx-pay-sub">
             ${payNoteHtml}
-            <span class="tx-after" style="flex-shrink:0;">当笔后尚欠：${fmtMoney(tx.afterBal)}</span>
+            <span class="tx-after" style="flex-shrink:0;">当笔后${isSup ? '应付' : '尚欠'}：${fmtMoney(tx.afterBal)}</span>
           </div>
         </div>
       `;
@@ -2964,7 +2871,7 @@ function renderDetail() {
           ${noteBlock}
           <div class="tx-foot">
             ${timeMeta}
-            <span class="tx-after">当笔后尚欠：${fmtMoney(tx.afterBal)}${tx.hasPendingPrice ? ' (未含待定价)' : ''}</span>
+            <span class="tx-after">当笔后${isSup ? '应付' : '尚欠'}：${fmtMoney(tx.afterBal)}${tx.hasPendingPrice ? ' (未含待定价)' : ''}</span>
           </div>
         </div>
       `;
@@ -3617,12 +3524,37 @@ function saveOrder(keepOpen) {
   }
 }
 
-// ========== PAYMENT ENTRY ==========
+// ========== PAYMENT ENTRY (v24: Clean Locked Receipt + Dynamic Wording) ==========
+function renderPaymentViewCard() {
+  const card = document.getElementById('payViewCard');
+  const dateEl = document.getElementById('payLockedDateText');
+  if (!card) return;
+  const isSup = state.mode === 'supplier';
+  const dateVal = document.getElementById('payDate').value || todayStr(0);
+  const amtVal = Number(document.getElementById('payAmount').value) || 0;
+  const noteVal = (document.getElementById('payNote').value || '').trim();
+  const methodVal = state.payMethod || '微信';
+
+  if (dateEl) dateEl.textContent = dateVal + ' · ' + (isSup ? '付款记录' : '回款记录');
+  card.innerHTML = `
+    <div class="pay-view-top">
+      <div class="pay-view-amt">-${fmtMoney(amtVal)}</div>
+      <span class="pay-view-method">${esc(methodVal)}</span>
+    </div>
+    ${noteVal ? `<div class="pay-view-note"><span class="tx-note-pill">备注</span><span>${esc(noteVal)}</span></div>` : ''}
+  `;
+}
+
 function setPaymentModalLocked(locked) {
   const box = document.getElementById('paymentModalBox');
   const isEdit = !!state.editingTxId;
   box.classList.toggle('is-locked', locked);
   document.getElementById('payLockBanner').classList.toggle('hidden', !locked);
+  const viewCard = document.getElementById('payViewCard');
+  if (viewCard) {
+    viewCard.classList.toggle('hidden', !locked);
+    if (locked) renderPaymentViewCard();
+  }
   document.getElementById('payUnlockBtn').classList.toggle('hidden', !locked);
   document.getElementById('paySaveBtn').classList.toggle('hidden', locked);
   document.getElementById('payDelBtn').classList.toggle('hidden', locked || !isEdit);
@@ -3632,10 +3564,10 @@ function setPaymentModalLocked(locked) {
 }
 
 function unlockPaymentModal() {
-  if (!confirm('确定要解锁修改这笔已保存的付款记录吗？\n（所有修改都会自动记录到修改时间线）')) return;
+  const isSup = state.mode === 'supplier';
+  if (!confirm('确定要解锁修改这笔已保存的' + (isSup ? '付款' : '回款') + '记录吗？\n（所有修改都会自动记录到修改时间线）')) return;
   setPaymentModalLocked(false);
   const ent = getSelectedEntity();
-  const isSup = state.mode === 'supplier';
   document.getElementById('payModalTitle').textContent = '修改' + (isSup ? '付款' : '回款') + ' · ' + (ent ? ent.name : '');
   showToast('已解锁，现在可以修改');
 }
@@ -3651,6 +3583,13 @@ function openPaymentModal(txId, prefillAmt, prefillNote) {
   document.getElementById('payModalTitle').textContent = tx
     ? ('查看' + (isSup ? '付款' : '回款') + ' · ' + ent.name)
     : ('记' + (isSup ? '付款' : '回款') + ' · ' + ent.name);
+  const amtLbl = document.getElementById('payAmtLabel');
+  if (amtLbl) amtLbl.textContent = isSup ? '实付金额 (元) *' : '实收金额 (元) *';
+  const mLbl = document.getElementById('payMethodLabel');
+  if (mLbl) mLbl.textContent = isSup ? '付款方式' : '收款方式';
+  const saveBtn = document.getElementById('paySaveBtn');
+  if (saveBtn) saveBtn.textContent = isSup ? '保存付款' : '保存回款';
+
   document.getElementById('payDate').value = tx ? tx.date : todayStr(0);
   document.getElementById('payAmount').value = tx ? tx.amount : (prefillAmt ? prefillAmt : '');
   document.getElementById('payNote').value = tx ? (tx.note || '') : (prefillNote ? prefillNote : '');
@@ -3706,7 +3645,7 @@ function savePayment() {
   saveDB();
   closeModal('paymentModal');
   renderAll();
-  showToast('已保存付款记录');
+  showToast('已保存' + payWord + '记录');
 }
 
 function deleteCurrentTx() {
@@ -3946,6 +3885,12 @@ function openInvoiceModal() {
   if (!ent) return showToast('请先选择往来对象');
   const isSup = state.mode === 'supplier';
   document.getElementById('invModalTitle').textContent = (isSup ? '记收票 · ' : '记开票 · ') + ent.name;
+  const amtLbl = document.getElementById('invAmtLabel');
+  if (amtLbl) amtLbl.textContent = isSup ? '收票金额 (元) *' : '开票金额 (元) *';
+  const fillBtn = document.getElementById('invFillBtn');
+  if (fillBtn) fillBtn.textContent = isSup ? '填全部应付' : '填全部尚欠';
+  const listTitle = document.getElementById('invListTitle');
+  if (listTitle) listTitle.textContent = isSup ? '收票记录' : '开票记录';
   resetInvoiceForm();
   renderInvoiceModalList();
   openModal('invoiceModal');
@@ -3988,7 +3933,9 @@ function saveInvoice() {
   const date = document.getElementById('invDate').value || todayStr(0);
   const amount = Math.round((Number(document.getElementById('invAmount').value) || 0) * 100) / 100;
   const note = document.getElementById('invNote').value.trim();
-  if (amount <= 0) return showToast('请填写大于 0 的开票金额');
+  const isSup = state.mode === 'supplier';
+  const invWord = isSup ? '收票' : '开票';
+  if (amount <= 0) return showToast('请填写大于 0 的' + invWord + '金额');
   if (!Array.isArray(ent.invoices)) ent.invoices = [];
 
   if (state.editingInvId) {
@@ -3997,7 +3944,7 @@ function saveInvoice() {
       inv.date = date; inv.amount = amount; inv.note = note;
       inv.closed = false;
     }
-    showToast('开票记录已更新');
+    showToast(invWord + '记录已更新');
   } else {
     ent.invoices.push({
       id: uid('inv'),
@@ -4007,7 +3954,7 @@ function saveInvoice() {
       closed: false,
       createdAt: Date.now()
     });
-    showToast('已登记开票，未到账前将显示在对账单上');
+    showToast(isSup ? '已登记收票，未付款前将显示在对账单上' : '已登记开票，未到账前将显示在对账单上');
   }
   saveDB();
   resetInvoiceForm();
@@ -4058,13 +4005,14 @@ function toggleInvoiceClosed(invId) {
 function deleteInvoiceRecord(invId) {
   const ent = getSelectedEntity();
   if (!ent || !Array.isArray(ent.invoices)) return;
-  if (!confirm('确定删除这条开票记录吗？（不影响账面欠款金额）')) return;
+  const invWord = state.mode === 'supplier' ? '收票' : '开票';
+  if (!confirm('确定删除这条' + invWord + '记录吗？（不影响账面欠款金额）')) return;
   ent.invoices = ent.invoices.filter(i => i.id !== invId);
   if (state.editingInvId === invId) resetInvoiceForm();
   saveDB();
   renderInvoiceModalList();
   renderAll();
-  showToast('开票记录已删除');
+  showToast(invWord + '记录已删除');
 }
 function renderInvoiceModalList() {
   const ent = getSelectedEntity();
@@ -4077,8 +4025,8 @@ function renderInvoiceModalList() {
 
   if (footEl) {
     footEl.textContent = m.hasPendingInvoice
-      ? ((isSup ? '当前待付已收票：' : '当前已开票待到账：') + fmtMoney(m.pendingInvoiceAmt))
-      : '当前无待到账开票';
+      ? ((isSup ? '当前已收票待付款：' : '当前已开票待到账：') + fmtMoney(m.pendingInvoiceAmt))
+      : (isSup ? '当前无待付收票' : '当前无待到账开票');
   }
   if (!m.invoiceDetails.length) {
     sec.classList.add('hidden');
@@ -4420,13 +4368,13 @@ function renderStatement() {
             <th>商品明细与说明</th>
             <th class="num" style="width:92px;">本笔订单</th>
             <th class="num" style="width:88px;">本次付款</th>
-            <th class="num" style="width:96px;">当笔后尚欠</th>
+            <th class="num" style="width:96px;">${isSup ? '当笔后应付' : '当笔后尚欠'}</th>
           </tr>
         </thead>
         <tbody>
           ${rowsHtml || '<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:20px;">该周期内暂无往来记录</td></tr>'}
           <tr class="total-row">
-            <td colspan="2" style="text-align:right;">本期合计 / 当前尚欠：</td>
+            <td colspan="2" style="text-align:right;">${isSup ? '本期合计 / 当前应付：' : '本期合计 / 当前尚欠：'}</td>
             <td class="num" style="color:#94a3b8;">-</td>
             <td class="num" style="color:#059669;">${fmtMoney(periodPaid)}</td>
             <td class="num" style="color:${closingBal > 0 ? '#dc2626' : '#059669'};">${fmtMoney(closingBal)}</td>
@@ -4726,7 +4674,7 @@ function buildStatementCanvas(data) {
   ctx.textAlign = 'right';
   ctx.fillText('本笔订单', colX[2] + colW[2] - 8, y + 23);
   ctx.fillText('本次付款', colX[3] + colW[3] - 8, y + 23);
-  ctx.fillText('当笔后尚欠', colX[4] + colW[4] - 10, y + 23);
+  ctx.fillText(isSup ? '当笔后应付' : '当笔后尚欠', colX[4] + colW[4] - 10, y + 23);
   y += thH;
   rowBreaks.push(y);
 
@@ -4818,7 +4766,7 @@ function buildStatementCanvas(data) {
   ctx.textAlign = 'right';
   ctx.fillStyle = '#0f172a';
   ctx.font = 'bold 13px ' + fontBase;
-  ctx.fillText('本期合计 / 当前尚欠：', colX[1] + colW[1] - 8, y + 25);
+  ctx.fillText(isSup ? '本期合计 / 当前应付：' : '本期合计 / 当前尚欠：', colX[1] + colW[1] - 8, y + 25);
   ctx.fillStyle = '#94a3b8';
   ctx.fillText('-', colX[2] + colW[2] - 8, y + 25);
   ctx.fillStyle = '#059669';
@@ -5073,10 +5021,10 @@ function exportStatsImage() {
   ctx.font = 'bold 12.5px ' + fontBase;
   ctx.textAlign = 'left';
   ctx.fillText('序号 / 往来对象', PAD + 10, y + 23);
-  ctx.fillText('上次付款 / 挂账天数', PAD + 260, y + 23);
+  ctx.fillText(isSup ? '上次付款 / 挂账天数' : '上次回款 / 挂账天数', PAD + 260, y + 23);
   ctx.textAlign = 'right';
   ctx.fillText('未结笔数', W - PAD - 150, y + 23);
-  ctx.fillText('当前尚欠', W - PAD - 10, y + 23);
+  ctx.fillText(isSup ? '当前应付' : '当前尚欠', W - PAD - 10, y + 23);
   y += 36;
 
   if (!rows.length) {
@@ -5280,16 +5228,15 @@ function importBackupJSON(e) {
   reader.readAsText(file);
 }
 
-function clearDemoData() {
-  const demoCount = db.entities.filter(e => e.isDemo).length;
-  if (!demoCount) return showToast('当前已经没有示例数据了');
-  if (!confirm('确定清理 ' + demoCount + ' 条演示示例数据吗？（赵志峰和您自建的客户将完整保留）')) return;
-  db.entities = db.entities.filter(e => !e.isDemo);
-  const list = getCurrentEntities();
-  state.selectedId = list.length ? list[0].id : null;
+function resetAllData() {
+  if (!confirm('确定要清空全部客户、上家、流水与烟酒库，重置为全新空白账本吗？\n（建议先点上方「导出备份文件」留底）')) return;
+  if (!confirm('再次确认：清空后当前手机上的所有本地账目将无法恢复，确定清空吗？')) return;
+  db = buildDefaultData();
+  state.selectedId = null;
+  state.mobileDetail = false;
   saveDB(true);
   renderAll();
-  showToast('示例数据已清理，赵志峰账目已保留');
+  showToast('已重置为全新空白账本');
 }
 
 // ========== SERVICE WORKER & OFFLINE STATUS ==========
@@ -5490,6 +5437,10 @@ if (window.visualViewport) {
 }
 
 // ========== INIT ==========
+{
+  const initList = getCurrentEntities();
+  if (initList.length) state.selectedId = initList[0].id;
+}
 if (syncCfg.token && syncCfg.gistId) state.syncStatus = navigator.onLine ? 'synced' : 'offline';
 renderAll();
 </script>

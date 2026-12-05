@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yanjiu-ledger-offline-v23';
+const CACHE_NAME = 'yanjiu-ledger-offline-v24';
 const ASSETS = [
   './',
   './index.html',
