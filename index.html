@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="烟酒往来账">
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v11</title>
+<title>烟酒往来账 v12</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -66,6 +66,12 @@ button:active { opacity: 0.85; }
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
 }
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html, body { height: 100vh; }
+  .app-shell { height: 100vh; }
+}
+html.is-standalone, html.is-standalone body { height: 100vh; }
+html.is-standalone .app-shell { height: 100vh; }
 
 /* Left Rail (Wide Screen >= 720px) */
 .rail {
@@ -985,7 +991,7 @@ button:active { opacity: 0.85; }
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v11</span></div>
+        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v12</span></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -3862,14 +3868,31 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 
 
-// ========== iOS PWA KEYBOARD & VIEWPORT PINNING (v11) ==========
-const _vpMaxHeightByWidth = {};
+// ========== iOS PWA VIEWPORT & APP-RESUME FIX (v12) ==========
+const _VP_STORE_KEY = 'yanjiu_vp_heights_v12';
+const _isStandalonePWA = (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches)) || window.navigator.standalone === true;
+if (_isStandalonePWA && document.documentElement) {
+  document.documentElement.classList.add('is-standalone');
+}
+
+let _vpMaxHeightByWidth = {};
+try {
+  const savedVp = safeStorage.get(_VP_STORE_KEY);
+  if (savedVp) {
+    const parsedVp = JSON.parse(savedVp);
+    if (parsedVp && typeof parsedVp === 'object') _vpMaxHeightByWidth = parsedVp;
+  }
+} catch (e) {}
+
 function _recordVpHeight() {
   const w = window.innerWidth || 0;
   const h = window.innerHeight || 0;
-  if (!w || !h) return;
-  if (!_vpMaxHeightByWidth[w] || h > _vpMaxHeightByWidth[w]) {
-    _vpMaxHeightByWidth[w] = h;
+  const vvH = window.visualViewport ? Math.round(window.visualViewport.height) : 0;
+  const bestH = Math.max(h, vvH);
+  if (!w || !bestH) return;
+  if (!_vpMaxHeightByWidth[w] || bestH > _vpMaxHeightByWidth[w]) {
+    _vpMaxHeightByWidth[w] = bestH;
+    try { safeStorage.set(_VP_STORE_KEY, JSON.stringify(_vpMaxHeightByWidth)); } catch (e) {}
   }
 }
 _recordVpHeight();
@@ -3900,24 +3923,18 @@ function _snapRootScroll(twoStep) {
   } catch (e) {}
 }
 
-function _syncVisualViewportLayout() {
+// Only constrain open modals when keyboard is visible; NEVER shrink .app-shell (prevents left rail flashing!)
+function _syncModalKeyboardLayout() {
   const vv = window.visualViewport;
-  const shell = document.querySelector('.app-shell');
-  const openMasks = Array.from(document.querySelectorAll('.modal-mask:not(.hidden)'));
+  if (!vv) return;
   const w = window.innerWidth || 0;
   const maxH = _vpMaxHeightByWidth[w] || window.innerHeight || 0;
-
-  if (!vv) return;
-  const kbOpen = (maxH - vv.height) > 90 || _isTextInputFocused();
+  const kbOpen = (maxH - vv.height) > 120 && _isTextInputFocused();
+  const masks = document.querySelectorAll('.modal-mask');
 
   if (kbOpen) {
-    // Keep app-shell anchored to current visual viewport offset so background doesn't jump away
-    if (shell) {
-      shell.style.top = Math.max(0, Math.round(vv.offsetTop)) + 'px';
-      shell.style.height = Math.round(vv.height) + 'px';
-      shell.style.bottom = 'auto';
-    }
-    openMasks.forEach(mask => {
+    masks.forEach(mask => {
+      if (mask.classList.contains('hidden')) return;
       mask.style.top = Math.max(0, Math.round(vv.offsetTop)) + 'px';
       mask.style.height = Math.round(vv.height) + 'px';
       mask.style.bottom = 'auto';
@@ -3925,12 +3942,7 @@ function _syncVisualViewportLayout() {
       if (box) box.style.maxHeight = Math.max(180, Math.round(vv.height) - 18) + 'px';
     });
   } else {
-    if (shell) {
-      shell.style.top = '0px';
-      shell.style.bottom = '0px';
-      shell.style.height = '';
-    }
-    document.querySelectorAll('.modal-mask').forEach(mask => {
+    masks.forEach(mask => {
       mask.style.top = '';
       mask.style.height = '';
       mask.style.bottom = '';
@@ -3940,90 +3952,126 @@ function _syncVisualViewportLayout() {
   }
 }
 
+let _lastKnownWidth = window.innerWidth || 0;
 let _healTimers = [];
-function _performViewportHeal(forceReflow) {
+
+function _performViewportHeal() {
   if (_isTextInputFocused()) {
-    _syncVisualViewportLayout();
+    _syncModalKeyboardLayout();
     return;
   }
-  _syncVisualViewportLayout();
-  _snapRootScroll(true);
+  _syncModalKeyboardLayout();
+  _snapRootScroll(false);
 
   const w = window.innerWidth || 0;
   const h = window.innerHeight || 0;
+  const shell = document.querySelector('.app-shell');
+  if (!w || !h || !shell) return;
+
+  // If device folded/unfolded or rotated (width changed), clear any prior forced height immediately
+  if (w !== _lastKnownWidth) {
+    _lastKnownWidth = w;
+    shell.style.height = '';
+    shell.style.bottom = '';
+    shell.style.top = '';
+    _recordVpHeight();
+  }
+
   const maxH = _vpMaxHeightByWidth[w] || h;
   const vv = window.visualViewport;
-  const vvShifted = vv && (Math.abs(vv.offsetTop || 0) > 1 || (maxH - vv.height > 6));
-  const heightStuck = (maxH - h) > 4;
+  const vvH = vv ? Math.round(vv.height) : h;
+  const curH = Math.min(h, vvH);
+  const gap = maxH - curH;
+  const vvOffset = vv ? Math.abs(vv.offsetTop || 0) : 0;
 
-  if (forceReflow || heightStuck || vvShifted) {
-    const shell = document.querySelector('.app-shell');
-    if (shell) {
-      const scrollers = Array.from(document.querySelectorAll('.view-scroll, .entity-list, .detail-body, .modal-body'));
-      const savedScrolls = scrollers.map(el => el.scrollTop);
+  // Only run display-flip re-measure if viewport is genuinely shrunk (e.g., 4..220px gap after app switch or keyboard dismiss)
+  if ((gap > 4 && gap < 240) || vvOffset > 2) {
+    const scrollers = Array.from(document.querySelectorAll('.view-scroll, .entity-list, .detail-body, .modal-body'));
+    const savedScrolls = scrollers.map(el => el.scrollTop);
+
+    // Trigger WebKit full-height viewport re-measure (proven iOS standalone PWA fix)
+    shell.style.display = 'none';
+    void shell.offsetHeight;
+    shell.style.display = '';
+    _snapRootScroll(true);
+
+    // Check if WebKit recovered innerHeight; if still stuck short in standalone mode, pin height to maxH
+    const afterH = window.innerHeight || 0;
+    if (_isStandalonePWA && (maxH - afterH) > 4 && (maxH - afterH) < 240) {
       shell.style.top = '0px';
-      shell.style.bottom = '0px';
+      shell.style.bottom = 'auto';
       shell.style.height = maxH + 'px';
-      void shell.offsetHeight;
+    } else {
+      shell.style.top = '';
+      shell.style.bottom = '';
       shell.style.height = '';
-      _snapRootScroll(true);
-      requestAnimationFrame(() => {
-        scrollers.forEach((el, idx) => { el.scrollTop = savedScrolls[idx]; });
-      });
+    }
+
+    requestAnimationFrame(() => {
+      scrollers.forEach((el, idx) => { el.scrollTop = savedScrolls[idx]; });
+    });
+    _recordVpHeight();
+  } else if (gap <= 4) {
+    // Viewport is healthy: ensure no leftover inline height overrides remain
+    if (shell.style.height) {
+      shell.style.top = '';
+      shell.style.bottom = '';
+      shell.style.height = '';
     }
     _recordVpHeight();
   }
 }
 
-function scheduleViewportHeal(forceAfterKeyboard) {
+function scheduleViewportHeal(includeResumeDelays) {
   _healTimers.forEach(t => clearTimeout(t));
-  _healTimers = [
-    setTimeout(() => _performViewportHeal(false), 80),
-    setTimeout(() => _performViewportHeal(!!forceAfterKeyboard), 260),
-    setTimeout(() => _performViewportHeal(false), 550)
-  ];
+  const delays = includeResumeDelays ? [150, 450, 850, 1300] : [120, 350, 700];
+  _healTimers = delays.map(ms => setTimeout(_performViewportHeal, ms));
 }
 
-// Keep modal layout in sync right when opened
 const _origOpenModal = openModal;
 openModal = function(id) {
   _origOpenModal(id);
-  _syncVisualViewportLayout();
+  _syncModalKeyboardLayout();
 };
 
 window.addEventListener('scroll', () => {
   if (!_isTextInputFocused()) _snapRootScroll(false);
-  else _syncVisualViewportLayout();
+  else _syncModalKeyboardLayout();
 }, { passive: true });
 
 window.addEventListener('resize', () => {
   _recordVpHeight();
-  _syncVisualViewportLayout();
+  _syncModalKeyboardLayout();
   if (!_isTextInputFocused()) scheduleViewportHeal(false);
 });
 window.addEventListener('orientationchange', () => {
-  setTimeout(() => { _recordVpHeight(); _performViewportHeal(true); }, 250);
+  setTimeout(() => { _recordVpHeight(); _performViewportHeal(); }, 300);
 });
-document.addEventListener('focusin', () => {
-  setTimeout(_syncVisualViewportLayout, 60);
-  setTimeout(_syncVisualViewportLayout, 280);
-}, true);
-document.addEventListener('focusout', () => {
+window.addEventListener('focus', () => {
   scheduleViewportHeal(true);
-}, true);
+});
+window.addEventListener('pageshow', () => {
+  scheduleViewportHeal(true);
+});
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
-    _recordVpHeight();
     scheduleViewportHeal(true);
   }
 });
+document.addEventListener('focusin', () => {
+  setTimeout(_syncModalKeyboardLayout, 80);
+  setTimeout(_syncModalKeyboardLayout, 300);
+}, true);
+document.addEventListener('focusout', () => {
+  scheduleViewportHeal(false);
+}, true);
 if (window.visualViewport) {
   window.visualViewport.addEventListener('resize', () => {
-    _syncVisualViewportLayout();
-    if (!_isTextInputFocused()) scheduleViewportHeal(true);
+    _syncModalKeyboardLayout();
+    if (!_isTextInputFocused()) scheduleViewportHeal(false);
   });
   window.visualViewport.addEventListener('scroll', () => {
-    _syncVisualViewportLayout();
+    _syncModalKeyboardLayout();
     if (!_isTextInputFocused()) _snapRootScroll(false);
   });
 }
