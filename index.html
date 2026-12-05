@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v21</title>
+<title>烟酒往来账 v22</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -456,6 +456,78 @@ html.is-standalone .app-shell { height: 100vh; }
 }
 .cat-col-margin.empty { color: #cbd5e1; font-weight: 500; }
 .cat-col-act { text-align: right; }
+.cat-log-pill {
+  font-size: 10px; font-weight: 600; padding: 1px 5px; border-radius: 4px;
+  background: #eff6ff; color: #2563eb; flex-shrink: 0; white-space: nowrap;
+}
+.ord-top-checks {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.ord-check-lbl {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-2);
+  cursor: pointer; white-space: nowrap; user-select: none;
+}
+.ord-check-lbl input { width: 15px; height: 15px; margin: 0; accent-color: var(--primary); }
+.ord-check-lbl.sync-hl { color: var(--primary); font-weight: 600; }
+
+/* Catalog Price Change Timeline (v22) */
+.pl-section {
+  margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
+}
+.pl-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;
+}
+.pl-title { font-size: 12.5px; font-weight: 700; color: var(--text); }
+.pl-tabs {
+  display: inline-flex; background: #e2e8f0; padding: 2px; border-radius: 7px; gap: 2px;
+}
+.pl-tab {
+  padding: 2px 8px; border-radius: 5px; font-size: 11px; font-weight: 500; color: var(--text-2);
+}
+.pl-tab.active {
+  background: #fff; color: var(--primary); font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+}
+.pl-list {
+  position: relative; padding-left: 16px; display: flex; flex-direction: column; gap: 7px;
+  max-height: 210px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 2px;
+}
+.pl-list::before {
+  content: ''; position: absolute; left: 4px; top: 8px; bottom: 8px;
+  width: 2px; background: #e2e8f0;
+}
+.pl-item {
+  position: relative; background: #f8fafc; border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 9px; display: flex; flex-direction: column; gap: 3px;
+}
+.pl-dot {
+  position: absolute; left: -16px; top: 10px; width: 10px; height: 10px;
+  border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbd5e1;
+  background: #2563eb;
+}
+.pl-dot.cost { background: #d97706; }
+.pl-row-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+}
+.pl-left-meta { display: inline-flex; align-items: center; gap: 5px; }
+.pl-kind {
+  font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px;
+  background: #eff6ff; color: #1d4ed8;
+}
+.pl-kind.cost { background: #fff7ed; color: #b45309; }
+.pl-date { font-size: 11.5px; font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.pl-price-grp {
+  display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums;
+}
+.pl-prev { font-size: 11.5px; color: #94a3b8; text-decoration: line-through; }
+.pl-cur { font-size: 13px; font-weight: 800; color: var(--text); }
+.pl-cur.cost { color: #b45309; }
+.pl-cur.price { color: var(--primary); }
+.pl-diff {
+  font-size: 10.5px; font-weight: 700; padding: 1px 5px; border-radius: 4px;
+}
+.pl-diff.up { background: #fef2f2; color: #dc2626; }
+.pl-diff.down { background: #ecfdf5; color: #059669; }
+.pl-src { font-size: 11px; color: var(--text-3); }
 
 /* Mobile Bottom TabBar */
 .bottom-bar {
@@ -1423,7 +1495,7 @@ html.is-standalone .app-shell { height: 100vh; }
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v21</span></div>
+        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v22</span></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -1570,9 +1642,14 @@ html.is-standalone .app-shell { height: 100vh; }
         <input id="ordDate" class="entry-date" type="date">
         <button class="btn btn-outline btn-xs entry-date-quick" onclick="setInputDate('ordDate',0)">今天</button>
         <button class="btn btn-outline btn-xs entry-date-quick" onclick="setInputDate('ordDate',-1)">昨天</button>
-        <label id="mergeSameDayWrap" style="margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--text-2);cursor:pointer;">
-          <input id="ordMergeSameDay" type="checkbox" checked style="width:15px;height:15px;"> 同日合并
-        </label>
+        <div class="ord-top-checks">
+          <label id="syncCatalogWrap" class="ord-check-lbl sync-hl">
+            <input id="ordSyncCatalog" type="checkbox"> <span id="ordSyncCatalogLabel">同步进价</span>
+          </label>
+          <label id="mergeSameDayWrap" class="ord-check-lbl">
+            <input id="ordMergeSameDay" type="checkbox" checked> 同日合并
+          </label>
+        </div>
       </div>
       <div class="ord-mobile-actions">
         <button type="button" class="btn btn-primary btn-sm" onclick="openMobileCatalogPicker()">📦 选库存烟酒</button>
@@ -1737,7 +1814,17 @@ html.is-standalone .app-shell { height: 100vh; }
           <input id="catCostDate" class="input" type="date">
         </div>
       </div>
-
+      <div id="catPriceLogSection" class="pl-section hidden">
+        <div class="pl-head">
+          <span class="pl-title" id="catPriceLogTitle">价格变动时间线</span>
+          <div class="pl-tabs">
+            <button type="button" class="pl-tab active" id="plTabAll" onclick="setCatLogFilter('all')">全部</button>
+            <button type="button" class="pl-tab" id="plTabCost" onclick="setCatLogFilter('cost')">进价</button>
+            <button type="button" class="pl-tab" id="plTabPrice" onclick="setCatLogFilter('price')">客户价</button>
+          </div>
+        </div>
+        <div id="catPriceLogList" class="pl-list"></div>
+      </div>
     </div>
     <div class="modal-foot">
       <button id="catDelBtn" class="btn btn-danger-soft btn-sm hidden" onclick="deleteCatalogItem()">删除</button>
@@ -2239,6 +2326,7 @@ let state = {
   editingCatId: null,
   editingInvId: null,
   catManageFilter: 'all',
+  catLogFilter: 'all',
   payMethod: '微信',
   stmtFilter: 'sinceZero', // 'sinceZero' | 'all' | 'custom'
   syncStatus: 'local' // 'local' | 'synced' | 'syncing' | 'offline' | 'error'
@@ -2929,6 +3017,7 @@ function renderManageCatalog() {
         <div class="cat-col-name">
           <span class="cat-item-name">${esc(c.name)}</span>
           <span class="cat-unit-pill">${esc(c.unit || '箱')}</span>
+          ${(Array.isArray(c.priceLogs) && c.priceLogs.length) ? `<span class="cat-log-pill">🕒 ${c.priceLogs.length}</span>` : ''}
         </div>
         <div class="cat-mob-prices">
           <div class="cat-col-price">
@@ -3112,6 +3201,10 @@ function openOrderModal(txId, forceUnlock) {
   document.getElementById('ordNote').value = tx ? (tx.note || '') : '';
   document.getElementById('ordMergeSameDay').checked = true;
   document.getElementById('mergeSameDayWrap').classList.toggle('hidden', !!tx);
+  const syncCb = document.getElementById('ordSyncCatalog');
+  const syncLbl = document.getElementById('ordSyncCatalogLabel');
+  if (syncCb) syncCb.checked = isSup && !tx;
+  if (syncLbl) syncLbl.textContent = isSup ? '同步最新进价' : '改价同步烟酒库';
   const searchEl = document.getElementById('ordPickerSearch');
   if (searchEl) searchEl.value = '';
   document.getElementById('orderModalBox').classList.remove('picker-open');
@@ -3462,19 +3555,42 @@ function saveOrder(keepOpen) {
     }
   }
 
+  // Sync changed prices into Catalog & record Price Change Timeline when checked
+  let syncedPriceCount = 0;
+  const syncCb = document.getElementById('ordSyncCatalog');
+  if (syncCb && syncCb.checked) {
+    const kind = isSup ? 'cost' : 'price';
+    const srcLabel = (isSup ? '拿货 · ' : '出货 · ') + ent.name;
+    const latestByCatId = new Map();
+    cleanItems.forEach(it => {
+      if (isPriceMissing(it.price) || !(Number(it.price) > 0)) return;
+      const cat = (db.catalog || []).find(c => (c.name || '').trim() === it.name);
+      if (cat) latestByCatId.set(cat.id, { cat, price: Number(it.price) });
+    });
+    latestByCatId.forEach(({ cat, price }) => {
+      if (recordCatalogPriceLog(cat, kind, price, date, srcLabel, nowTs)) {
+        syncedPriceCount++;
+      }
+    });
+  }
+
   saveDB();
   renderAll();
+  const syncToastPart = syncedPriceCount > 0
+    ? ('，已同步 ' + syncedPriceCount + ' 款最新' + (isSup ? '进价' : '客户价'))
+    : '';
   if (keepOpen) {
     posItems = [];
     document.getElementById('ordNote').value = '';
     const searchEl = document.getElementById('ordPickerSearch');
     if (searchEl) searchEl.value = '';
+    if (syncCb) syncCb.checked = isSup;
     renderPosRows();
     renderOrderCatalogGrid();
-    showToast('已保存，继续记下一笔');
+    showToast('已保存' + syncToastPart + '，继续记下一笔');
   } else {
     closeModal('orderModal');
-    showToast('订单已保存');
+    showToast('订单已保存' + syncToastPart);
   }
 }
 
@@ -3582,11 +3698,134 @@ function deleteCurrentTx() {
   showToast('记录已删除');
 }
 
-// ========== CATALOG CRUD (with Price Dates) ==========
+// ========== CATALOG CRUD & PRICE HISTORY TIMELINE (v22) ==========
+function recordCatalogPriceLog(catItem, kind, newPrice, newDate, source, nowTs) {
+  const np = Math.round((Number(newPrice) || 0) * 100) / 100;
+  if (!catItem || !(np > 0)) return false;
+  const ts = nowTs || Date.now();
+  const dateStr = newDate || todayStr(0);
+  const priceKey = kind === 'cost' ? 'cost' : 'price';
+  const dateKey = kind === 'cost' ? 'costDate' : 'priceDate';
+  const oldPrice = Math.round((Number(catItem[priceKey]) || 0) * 100) / 100;
+  const oldDate = catItem[dateKey] || '';
+
+  if (!Array.isArray(catItem.priceLogs)) catItem.priceLogs = [];
+  const hasPriorOfKind = catItem.priceLogs.some(l => l.kind === kind);
+  const priceChanged = Math.abs(np - oldPrice) > 0.005;
+
+  if (priceChanged) {
+    // Seed original reference price on first price change so timeline shows before -> after clearly
+    if (!hasPriorOfKind && oldPrice > 0) {
+      catItem.priceLogs.push({
+        id: uid('pl'),
+        kind,
+        date: oldDate || '',
+        price: oldPrice,
+        prevPrice: null,
+        source: '原参考价',
+        time: ts - 1
+      });
+    }
+    catItem.priceLogs.push({
+      id: uid('pl'),
+      kind,
+      date: dateStr,
+      price: np,
+      prevPrice: oldPrice > 0 ? oldPrice : null,
+      source: source || '烟酒库调价',
+      time: ts
+    });
+    // Only overwrite current reference price if new date is >= existing date (or no date yet)
+    if (!oldDate || dateStr >= oldDate) {
+      catItem[priceKey] = np;
+      catItem[dateKey] = dateStr;
+    }
+    return true;
+  } else if (!oldDate && dateStr) {
+    // Same price, just stamp missing date cleanly
+    catItem[dateKey] = dateStr;
+  }
+  return false;
+}
+
+function setCatLogFilter(f) {
+  state.catLogFilter = f;
+  const allBtn = document.getElementById('plTabAll');
+  const costBtn = document.getElementById('plTabCost');
+  const priceBtn = document.getElementById('plTabPrice');
+  if (allBtn) allBtn.classList.toggle('active', f === 'all');
+  if (costBtn) costBtn.classList.toggle('active', f === 'cost');
+  if (priceBtn) priceBtn.classList.toggle('active', f === 'price');
+  const c = state.editingCatId ? db.catalog.find(x => x.id === state.editingCatId) : null;
+  renderCatalogPriceTimeline(c);
+}
+
+function renderCatalogPriceTimeline(c) {
+  const sec = document.getElementById('catPriceLogSection');
+  const listEl = document.getElementById('catPriceLogList');
+  const titleEl = document.getElementById('catPriceLogTitle');
+  if (!sec || !listEl) return;
+  const logs = c && Array.isArray(c.priceLogs) ? c.priceLogs : [];
+  if (!c || !logs.length) {
+    sec.classList.add('hidden');
+    listEl.innerHTML = '';
+    return;
+  }
+  sec.classList.remove('hidden');
+  if (titleEl) titleEl.textContent = '价格变动时间线（' + logs.length + '条）';
+
+  const filtered = logs
+    .filter(l => state.catLogFilter === 'all' || l.kind === state.catLogFilter)
+    .sort((a, b) => {
+      const da = a.date || '';
+      const dbStr = b.date || '';
+      if (da !== dbStr) return da < dbStr ? 1 : -1;
+      return (b.time || 0) - (a.time || 0);
+    });
+
+  if (!filtered.length) {
+    listEl.innerHTML = `<div style="font-size:12px;color:var(--text-3);padding:10px 4px;">该分类暂无调价记录</div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(l => {
+    const isCost = l.kind === 'cost';
+    const hasPrev = l.prevPrice !== null && l.prevPrice !== undefined && Number(l.prevPrice) > 0;
+    const diff = hasPrev ? Math.round((Number(l.price) - Number(l.prevPrice)) * 100) / 100 : 0;
+    let diffHtml = '';
+    if (hasPrev && Math.abs(diff) > 0.005) {
+      diffHtml = diff > 0
+        ? `<span class="pl-diff up">↑+${fmtPlain(diff)}</span>`
+        : `<span class="pl-diff down">↓${fmtPlain(diff)}</span>`;
+    }
+    const prevHtml = hasPrev ? `<span class="pl-prev">¥${fmtPlain(l.prevPrice)}</span>` : '';
+    const dateLabel = l.date || '原记录';
+    const timeTail = (l.time && l.source !== '原参考价') ? (' · ' + fmtShortDT(l.time)) : '';
+    return `
+      <div class="pl-item">
+        <span class="pl-dot ${isCost ? 'cost' : ''}"></span>
+        <div class="pl-row-top">
+          <span class="pl-left-meta">
+            <span class="pl-kind ${isCost ? 'cost' : ''}">${isCost ? '进价' : '客户价'}</span>
+            <span class="pl-date">${esc(dateLabel)}</span>
+          </span>
+          <span class="pl-price-grp">
+            ${prevHtml}
+            <span class="pl-cur ${isCost ? 'cost' : 'price'}">¥${fmtPlain(l.price)}</span>
+            ${diffHtml}
+          </span>
+        </div>
+        <div class="pl-src">${esc(l.source || '调价')}${timeTail}</div>
+      </div>
+    `;
+  }).join('');
+}
+
 function openCatalogModal(id) {
   state.editingCatId = id || null;
+  state.catLogFilter = 'all';
   const c = id ? db.catalog.find(x => x.id === id) : null;
-  document.getElementById('catModalTitle').textContent = c ? '编辑常用烟酒' : '添加常用烟酒';
+  document.getElementById('catModalTitle').textContent = c ? '调价与历史 · ' + c.name : '添加常用烟酒';
   document.getElementById('catName').value = c ? c.name : '';
   document.getElementById('catUnit').value = c ? (c.unit || '箱') : '箱';
   const pEl = document.getElementById('catPrice');
@@ -3598,6 +3837,14 @@ function openCatalogModal(id) {
   document.getElementById('catPriceDate').value = c ? (c.priceDate || '') : todayStr(0);
   document.getElementById('catCostDate').value = c ? (c.costDate || '') : '';
   document.getElementById('catDelBtn').classList.toggle('hidden', !c);
+
+  const allBtn = document.getElementById('plTabAll');
+  const costBtn = document.getElementById('plTabCost');
+  const priceBtn = document.getElementById('plTabPrice');
+  if (allBtn) allBtn.classList.add('active');
+  if (costBtn) costBtn.classList.remove('active');
+  if (priceBtn) priceBtn.classList.remove('active');
+  renderCatalogPriceTimeline(c);
   openModal('catalogModal');
 }
 function onCatalogPriceInput(kind) {
@@ -3619,18 +3866,40 @@ function saveCatalogItem() {
   const name = document.getElementById('catName').value.trim();
   if (!name) return showToast('请输入品名');
   const unit = document.getElementById('catUnit').value;
-  const price = Number(document.getElementById('catPrice').value) || 0;
-  const cost = Number(document.getElementById('catCost').value) || 0;
+  const price = Math.round((Number(document.getElementById('catPrice').value) || 0) * 100) / 100;
+  const cost = Math.round((Number(document.getElementById('catCost').value) || 0) * 100) / 100;
   const priceDate = document.getElementById('catPriceDate').value || (price > 0 ? todayStr(0) : '');
   const costDate = document.getElementById('catCostDate').value || (cost > 0 ? todayStr(0) : '');
+  const nowTs = Date.now();
+
   if (state.editingCatId) {
     const c = db.catalog.find(x => x.id === state.editingCatId);
     if (c) {
-      c.name = name; c.unit = unit; c.price = price; c.cost = cost;
-      c.priceDate = priceDate; c.costDate = costDate;
+      c.name = name;
+      c.unit = unit;
+      if (price > 0) {
+        const loggedP = recordCatalogPriceLog(c, 'price', price, priceDate, '烟酒库调价', nowTs);
+        // Manual edit always honors user-entered price and date directly
+        c.price = price;
+        c.priceDate = priceDate;
+      } else {
+        c.price = 0;
+        c.priceDate = priceDate;
+      }
+      if (cost > 0) {
+        const loggedC = recordCatalogPriceLog(c, 'cost', cost, costDate, '烟酒库调价', nowTs);
+        c.cost = cost;
+        c.costDate = costDate;
+      } else {
+        c.cost = 0;
+        c.costDate = costDate;
+      }
     }
   } else {
-    db.catalog.push({ id: uid('cat'), name, unit, price, priceDate, cost, costDate });
+    const initLogs = [];
+    if (price > 0) initLogs.push({ id: uid('pl'), kind: 'price', date: priceDate, price, prevPrice: null, source: '首次建档', time: nowTs });
+    if (cost > 0) initLogs.push({ id: uid('pl'), kind: 'cost', date: costDate, price: cost, prevPrice: null, source: '首次建档', time: nowTs });
+    db.catalog.push({ id: uid('cat'), name, unit, price, priceDate, cost, costDate, priceLogs: initLogs });
   }
   saveDB();
   closeModal('catalogModal');
