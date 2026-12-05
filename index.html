@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v18</title>
+<title>烟酒往来账 v19</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -1304,7 +1304,7 @@ html.is-standalone .app-shell { height: 100vh; }
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v18</span></div>
+        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v19</span></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -1626,7 +1626,7 @@ html.is-standalone .app-shell { height: 100vh; }
     </div>
     <div class="modal-body">
       <div style="font-size:12px;color:#4338ca;background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;padding:7px 10px;margin-bottom:9px;line-height:1.45;">
-        按金额记录已开票情况（可只开部分金额），<strong>不会扣减尚欠余额</strong>；款项未到账前会同步提醒在发给客户的对账单上，后续记回款后自动冲抵核销。
+        登记开票<strong>不会扣减尚欠余额</strong>；钱实际到账后，点下方绿色<strong>「记到账」</strong>（或点主界面「记回款」），保存后自动扣减欠款并标记为<strong>已到账</strong>。
       </div>
       <div class="entry-top-row">
         <input id="invDate" class="entry-date" type="date">
@@ -2630,7 +2630,10 @@ function renderDetail() {
       invBanner.classList.remove('hidden');
       invBanner.innerHTML = `
         <div style="min-width:0;">🧾 <strong>${isSup ? '已收票待付款' : '已开票待到账'} ${fmtMoney(m.pendingInvoiceAmt)}</strong><span style="opacity:0.85;">（${invDatesStr}${dayTxt}）</span></div>
-        <button class="btn btn-xs" style="background:#4f46e5;color:#fff;flex-shrink:0;" onclick="openInvoiceModal()">管理开票</button>
+        <div style="display:flex;gap:5px;flex-shrink:0;">
+          <button class="btn btn-xs" style="background:#059669;color:#fff;" onclick="payAllPendingInvoices()">${isSup ? '记付款' : '记到账'}</button>
+          <button class="btn btn-xs" style="background:#4f46e5;color:#fff;" onclick="openInvoiceModal()">管理</button>
+        </div>
       `;
     } else {
       invBanner.classList.add('hidden');
@@ -3284,7 +3287,7 @@ function unlockPaymentModal() {
   showToast('已解锁，现在可以修改');
 }
 
-function openPaymentModal(txId) {
+function openPaymentModal(txId, prefillAmt, prefillNote) {
   const ent = getSelectedEntity();
   if (!ent) return showToast('请先选择往来对象');
   state.editingTxId = txId || null;
@@ -3296,8 +3299,8 @@ function openPaymentModal(txId) {
     ? ('查看' + (isSup ? '付款' : '回款') + ' · ' + ent.name)
     : ('记' + (isSup ? '付款' : '回款') + ' · ' + ent.name);
   document.getElementById('payDate').value = tx ? tx.date : todayStr(0);
-  document.getElementById('payAmount').value = tx ? tx.amount : '';
-  document.getElementById('payNote').value = tx ? (tx.note || '') : '';
+  document.getElementById('payAmount').value = tx ? tx.amount : (prefillAmt ? prefillAmt : '');
+  document.getElementById('payNote').value = tx ? (tx.note || '') : (prefillNote ? prefillNote : '');
   selectPayMethod(tx ? (tx.method || '微信') : '微信');
   renderAuditBox('payAuditBox', tx);
   setPaymentModalLocked(shouldLock);
@@ -3505,16 +3508,46 @@ function saveInvoice() {
   renderInvoiceModalList();
   renderAll();
 }
+function settleInvoiceAsPayment(invId) {
+  const ent = getSelectedEntity();
+  if (!ent) return;
+  const m = calcEntityMetrics(ent);
+  const inv = m.invoiceDetails.find(i => i.id === invId);
+  if (!inv || inv.settled) return showToast('该开票已结清');
+  const isSup = state.mode === 'supplier';
+  const payAmt = Math.min(inv.remaining, Math.max(0, m.balance)) || inv.remaining;
+  const noteStr = inv.date + (isSup ? ' 收票付款' : ' 开票到账');
+  closeModal('invoiceModal');
+  setTimeout(() => openPaymentModal(null, payAmt, noteStr), 30);
+}
+function payAllPendingInvoices() {
+  const ent = getSelectedEntity();
+  if (!ent) return;
+  const m = calcEntityMetrics(ent);
+  if (!m.hasPendingInvoice) return showToast('当前无待到账开票');
+  const isSup = state.mode === 'supplier';
+  const noteStr = isSup ? '已收票付款' : '已开票到账';
+  openPaymentModal(null, m.pendingInvoiceAmt, noteStr);
+}
 function toggleInvoiceClosed(invId) {
   const ent = getSelectedEntity();
   if (!ent || !Array.isArray(ent.invoices)) return;
   const inv = ent.invoices.find(i => i.id === invId);
   if (!inv) return;
+  const isSup = state.mode === 'supplier';
+  if (!inv.closed) {
+    const ok = confirm(
+      '「关提醒」只会取消对账单上的开票提醒，不会扣减欠款、也不会记流水。\n' +
+      '（如果钱已经' + (isSup ? '付了，请点绿色「记付款」' : '到账，请点绿色「记到账」') + '）\n\n' +
+      '确定仅关闭这条提醒吗？'
+    );
+    if (!ok) return;
+  }
   inv.closed = !inv.closed;
   saveDB();
   renderInvoiceModalList();
   renderAll();
-  showToast(inv.closed ? '已手动标记核销' : '已恢复待到账提醒');
+  showToast(inv.closed ? '已关闭该条开票提醒（未扣减欠款）' : '已恢复待到账提醒');
 }
 function deleteInvoiceRecord(invId) {
   const ent = getSelectedEntity();
@@ -3549,24 +3582,43 @@ function renderInvoiceModalList() {
   sec.classList.remove('hidden');
   listEl.innerHTML = [...m.invoiceDetails].reverse().map(inv => {
     const partial = !inv.settled && inv.remaining < inv.amount - 0.005;
-    const statusBadge = inv.settled
-      ? `<span class="badge badge-green">${inv.closed ? '已手动核销' : '已到账核销'}</span>`
-      : `<span class="badge badge-indigo">${isSup ? '待付' : '待到账'} ${fmtMoney(inv.remaining)}${inv.days > 0 ? (' · ' + inv.days + '天') : ''}</span>`;
+    let statusBadge = '';
+    if (inv.settled) {
+      statusBadge = inv.closed
+        ? `<span class="badge badge-gray">已关提醒(未记账)</span>`
+        : `<span class="badge badge-green">${isSup ? '已付款' : '已到账'}</span>`;
+    } else {
+      statusBadge = `<span class="badge badge-indigo">${isSup ? '待付' : '待到账'} ${fmtMoney(inv.remaining)}${inv.days > 0 ? (' · ' + inv.days + '天') : ''}</span>`;
+    }
+    const btnsHtml = !inv.settled
+      ? `
+          <button type="button" class="btn btn-xs" style="background:#059669;color:#fff;" onclick="settleInvoiceAsPayment('${inv.id}')">${isSup ? '记付款' : '记到账'}</button>
+          <button type="button" class="btn btn-outline btn-xs" onclick="editInvoiceRecord('${inv.id}')">改</button>
+          <button type="button" class="btn btn-soft btn-xs" onclick="toggleInvoiceClosed('${inv.id}')">关提醒</button>
+          <button type="button" class="btn btn-danger-soft btn-xs" onclick="deleteInvoiceRecord('${inv.id}')">删</button>
+        `
+      : (inv.closed
+          ? `
+              <button type="button" class="btn btn-soft btn-xs" onclick="toggleInvoiceClosed('${inv.id}')">恢复提醒</button>
+              <button type="button" class="btn btn-danger-soft btn-xs" onclick="deleteInvoiceRecord('${inv.id}')">删</button>
+            `
+          : `
+              <button type="button" class="btn btn-outline btn-xs" onclick="editInvoiceRecord('${inv.id}')">改</button>
+              <button type="button" class="btn btn-danger-soft btn-xs" onclick="deleteInvoiceRecord('${inv.id}')">删</button>
+            `);
     return `
-      <div class="inv-rec-row ${inv.settled ? 'settled' : 'pending'}">
-        <div style="min-width:0;flex:1;">
+      <div class="inv-rec-row ${inv.settled ? 'settled' : 'pending'}" style="flex-wrap:wrap;">
+        <div style="min-width:160px;flex:1;">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <strong style="font-size:13px;font-variant-numeric:tabular-nums;">${inv.date}</strong>
-            <span style="font-size:13px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;">开票 ${fmtMoney(inv.amount)}</span>
+            <span style="font-size:13px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;">${isSup ? '收票' : '开票'} ${fmtMoney(inv.amount)}</span>
             ${statusBadge}
           </div>
           ${partial ? `<div style="font-size:11px;color:#059669;margin-top:2px;">开票后已回款冲抵 ${fmtMoney(inv.amount - inv.remaining)}</div>` : ''}
           ${inv.note ? `<div style="font-size:11.5px;color:var(--text-2);margin-top:2px;">备注：${esc(inv.note)}</div>` : ''}
         </div>
         <div style="display:flex;gap:4px;flex-shrink:0;">
-          <button type="button" class="btn btn-outline btn-xs" onclick="editInvoiceRecord('${inv.id}')">改</button>
-          <button type="button" class="btn btn-soft btn-xs" onclick="toggleInvoiceClosed('${inv.id}')">${inv.closed ? '恢复' : '核销'}</button>
-          <button type="button" class="btn btn-danger-soft btn-xs" onclick="deleteInvoiceRecord('${inv.id}')">删</button>
+          ${btnsHtml}
         </div>
       </div>
     `;
@@ -3733,7 +3785,6 @@ function buildStatementInvoiceText(data) {
   if (!m.hasPendingInvoice || closingBal <= 0.005) return null;
   const invAmt = Math.min(m.pendingInvoiceAmt, closingBal);
   if (invAmt <= 0.005) return null;
-  const restAmt = Math.max(0, Math.round((closingBal - invAmt) * 100) / 100);
   const tag = isSup ? '已收票 · 待付款' : '已开票 · 待到账';
   const pendList = m.pendingInvoices || [];
   let datePart = '';
@@ -3744,12 +3795,11 @@ function buildStatementInvoiceText(data) {
   }
   let body = '';
   if (isSup) {
-    body = `已收到发票 ${datePart}${fmtMoney(invAmt)}（尚未付款）` + (restAmt > 0.005 ? `，其余 ${fmtMoney(restAmt)} 暂未收票。` : '。');
+    body = `已收到发票 ${datePart}${fmtMoney(invAmt)}（尚未付款）`;
   } else {
-    body = `已于 ${datePart}开具发票 ${fmtMoney(invAmt)}（款项尚未到账）` + (restAmt > 0.005 ? `，其余 ${fmtMoney(restAmt)} 暂未开票。` : '，请核对后安排付款。');
-    if (pendList.length > 1) {
-      body = `已开具发票（${datePart}${fmtMoney(invAmt)}，款项尚未到账）` + (restAmt > 0.005 ? `，其余 ${fmtMoney(restAmt)} 暂未开票。` : '，请核对后安排付款。');
-    }
+    body = pendList.length > 1
+      ? `已开具发票（${datePart}${fmtMoney(invAmt)}，款项尚未到账）`
+      : `已于 ${datePart}开具发票 ${fmtMoney(invAmt)}（款项尚未到账）`;
   }
   return { tag, body };
 }
