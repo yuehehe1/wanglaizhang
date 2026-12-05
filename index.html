@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v24</title>
+<title>烟酒往来账 v25</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -1541,7 +1541,7 @@ html.is-standalone .app-shell { height: 100vh; }
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v24 正式版</span></div>
+        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v25 正式版</span></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -1612,9 +1612,8 @@ html.is-standalone .app-shell { height: 100vh; }
                 <input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)">
               </div>
             </div>
-            <div style="border-top:1px dashed var(--border);padding-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-              <span style="font-size:11.5px;color:var(--text-3);">如需重新开账，可先导出备份后再清空</span>
-              <button class="btn btn-danger-soft btn-xs" onclick="resetAllData()">清空全部数据</button>
+            <div style="border-top:1px dashed var(--border);padding-top:10px;font-size:11.5px;color:var(--text-3);line-height:1.5;">
+              已隐藏整库清空入口，所有账目长期留存防误删；如需局部调整，可进入对应客户或流水逐笔修改。
             </div>
           </div>
         </div>
@@ -5191,7 +5190,7 @@ async function pullFromGist() {
   }
 }
 
-// ========== LOCAL JSON BACKUP & DEMO CLEAN ==========
+// ========== LOCAL JSON BACKUP ==========
 function exportBackupJSON() {
   const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -5226,17 +5225,6 @@ function importBackupJSON(e) {
     e.target.value = '';
   };
   reader.readAsText(file);
-}
-
-function resetAllData() {
-  if (!confirm('确定要清空全部客户、上家、流水与烟酒库，重置为全新空白账本吗？\n（建议先点上方「导出备份文件」留底）')) return;
-  if (!confirm('再次确认：清空后当前手机上的所有本地账目将无法恢复，确定清空吗？')) return;
-  db = buildDefaultData();
-  state.selectedId = null;
-  state.mobileDetail = false;
-  saveDB(true);
-  renderAll();
-  showToast('已重置为全新空白账本');
 }
 
 // ========== SERVICE WORKER & OFFLINE STATUS ==========
