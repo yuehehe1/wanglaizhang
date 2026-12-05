@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v26</title>
+<title>烟酒往来账 v27</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -1541,7 +1541,7 @@ html.is-standalone .app-shell { height: 100vh; }
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v26 正式版</span></div>
+        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v27 正式版</span></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -4247,17 +4247,24 @@ function buildStatementData() {
   const closingBal = periodTxs.length ? periodTxs[periodTxs.length - 1].afterBal : openingBal;
   const orderCountInPeriod = periodTxs.filter(t => t.type === 'out').length;
 
-  const periodRange = periodTxs.length
-    ? (periodTxs[0].date + ' 至 ' + periodTxs[periodTxs.length - 1].date)
-    : todayStr(0);
-
-  const docNo = 'DZ' + todayStr(0).replace(/-/g, '') + '-' + ent.id.slice(-4).toUpperCase();
+  const issueDate = todayStr(0);
+  let periodMetaText = '';
+  if (state.stmtFilter === 'custom') {
+    const s = document.getElementById('stmtStart').value || (periodTxs.length ? periodTxs[0].date : issueDate);
+    const e = document.getElementById('stmtEnd').value || issueDate;
+    periodMetaText = `对账周期：${s} 至 ${e} · 出单：${issueDate}`;
+  } else {
+    const startDate = periodTxs.length ? periodTxs[0].date : issueDate;
+    periodMetaText = startDate === issueDate
+      ? `对账周期：${issueDate}`
+      : `对账周期：${startDate} 至 ${issueDate}`;
+  }
 
   return {
     ent, isSup, m, periodTxs, periodPayTxs, openingBal, periodPaid,
-    closingBal, orderCountInPeriod, periodRange, docNo,
+    closingBal, orderCountInPeriod, periodMetaText,
     shopName: db.shopName || '名烟名酒往来账务',
-    issueDate: todayStr(0)
+    issueDate
   };
 }
 
@@ -4288,9 +4295,7 @@ function buildStatementInvoiceText(data) {
 function renderStatement() {
   const data = buildStatementData();
   if (!data) return;
-  const { ent, isSup, m, periodTxs, periodPayTxs, openingBal, periodPaid, closingBal, orderCountInPeriod, periodRange, docNo, shopName, issueDate } = data;
-
-  let orderNo = 0;
+  const { ent, isSup, m, periodTxs, periodPayTxs, openingBal, periodPaid, closingBal, orderCountInPeriod, periodMetaText, shopName, issueDate } = data;
   const rowsHtml = periodTxs.map(tx => {
     if (tx.type === 'pay') {
       return `
@@ -4305,7 +4310,6 @@ function renderStatement() {
         </tr>
       `;
     } else {
-      orderNo++;
       const multi = (tx.items || []).length > 1;
       const itemLines = (tx.items || []).map(it => {
         const sub = (Number(it.qty) || 0) * (Number(it.price) || 0);
@@ -4316,10 +4320,7 @@ function renderStatement() {
       }).join('');
       return `
         <tr>
-          <td style="white-space:nowrap;">
-            <div>${tx.date}</div>
-            <div style="font-size:10px;color:#94a3b8;">第${orderNo}笔</div>
-          </td>
+          <td style="white-space:nowrap;">${tx.date}</td>
           <td>
             ${itemLines}
           </td>
@@ -4377,10 +4378,10 @@ function renderStatement() {
         <div>
           <div class="stmt-party-name" style="font-size:20px;">${esc(ent.name)}</div>
           ${ent.phone ? `<div class="stmt-party-sub">${esc(ent.phone)}</div>` : ''}
-          <div class="stmt-party-meta">账期：${periodRange} · 出单：${issueDate}</div>
+          <div class="stmt-party-meta">${periodMetaText}</div>
         </div>
         <div class="stmt-due-box">
-          <div class="stmt-due-label">${isSup ? '当前应付余额' : '当前尚欠余额'}${closingBal > 0 ? '（未结 ' + orderCountInPeriod + ' 笔）' : ''}</div>
+          <div class="stmt-due-label">${isSup ? '累计应付' : '累计欠款'}${closingBal > 0 ? '（未结 ' + orderCountInPeriod + ' 笔）' : ''}</div>
           <div class="stmt-due-val ${closingBal <= 0 ? 'zero' : ''}">${fmtMoney(closingBal)}</div>
           <div class="stmt-due-cn">${amountToChinese(closingBal)}</div>
           ${lastPayHtml}
@@ -4397,16 +4398,16 @@ function renderStatement() {
         <thead>
           <tr>
             <th style="width:94px;">日期</th>
-            <th>商品明细与说明</th>
+            <th>商品明细</th>
             <th class="num" style="width:92px;">本笔订单</th>
-            <th class="num" style="width:88px;">本次付款</th>
+            <th class="num" style="width:88px;">${isSup ? '付款金额' : '回款金额'}</th>
             <th class="num" style="width:96px;">${isSup ? '累计应付' : '累计结余'}</th>
           </tr>
         </thead>
         <tbody>
           ${rowsHtml || '<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:20px;">该周期内暂无往来记录</td></tr>'}
           <tr class="total-row">
-            <td colspan="2" style="text-align:right;">${isSup ? '本期合计 / 当前应付：' : '本期合计 / 当前尚欠：'}</td>
+            <td colspan="2" style="text-align:right;">${isSup ? '本期合计 / 累计应付：' : '本期合计 / 累计欠款：'}</td>
             <td class="num" style="color:#94a3b8;">-</td>
             <td class="num" style="color:#059669;">${fmtMoney(periodPaid)}</td>
             <td class="num" style="color:${closingBal > 0 ? '#dc2626' : '#059669'};">${fmtMoney(closingBal)}</td>
@@ -4416,7 +4417,6 @@ function renderStatement() {
       ${payFootnote}
       <div class="stmt-footer">
         <span>以上账目明细请核对确认，如有疑问请随时联系。</span>
-        <span>单号：${docNo}</span>
       </div>
     </div>
   `;
@@ -4453,7 +4453,7 @@ function closeImgPreview() {
 }
 
 function buildStatementCanvas(data) {
-  const { ent, isSup, m, periodTxs, periodPayTxs, openingBal, periodPaid, closingBal, orderCountInPeriod, periodRange, docNo, shopName, issueDate } = data;
+  const { ent, isSup, m, periodTxs, periodPayTxs, openingBal, periodPaid, closingBal, orderCountInPeriod, periodMetaText, shopName, issueDate } = data;
 
   const W = 820;
   const PAD = 34;
@@ -4471,17 +4471,13 @@ function buildStatementCanvas(data) {
   const tmpCanvas = document.createElement('canvas');
   const ctx0 = tmpCanvas.getContext('2d');
 
-  let orderNo = 0;
   const laidRows = periodTxs.map(tx => {
     const lines = [];
-    let subLabel = '';
     if (tx.type === 'pay') {
       ctx0.font = 'bold 13px ' + fontBase;
       const txt = `[${isSup ? '付款' : '回款'}] ${tx.method || '微信'}`;
       wrapCanvasText(ctx0, txt, colW[1] - 16).forEach(l => lines.push({ name: l, spec: '', right: '', color: '#059669', bold: true }));
     } else {
-      orderNo++;
-      subLabel = '第' + orderNo + '笔';
       const multi = (tx.items || []).length > 1;
       (tx.items || []).forEach(it => {
         const sub = (Number(it.qty) || 0) * (Number(it.price) || 0);
@@ -4507,7 +4503,7 @@ function buildStatementCanvas(data) {
       });
     }
     const rowH = Math.max(42, lines.length * 22 + 16);
-    return { tx, subLabel, lines, rowH };
+    return { tx, lines, rowH };
   });
 
   const extraParts = [];
@@ -4576,13 +4572,13 @@ function buildStatementCanvas(data) {
   }
   ctx.fillStyle = '#94a3b8';
   ctx.font = '11.5px ' + fontBase;
-  ctx.fillText(`账期：${periodRange}  ·  出单：${issueDate}`, PAD, leftY);
+  ctx.fillText(periodMetaText, PAD, leftY);
 
   // Right side: Due Label, Balance, small subtle Uppercase RMB (no "大写："), Last Payment tags
   ctx.textAlign = 'right';
   ctx.fillStyle = '#64748b';
   ctx.font = '11.5px ' + fontBase;
-  const dueLabel = (isSup ? '当前应付余额' : '当前尚欠余额') + (closingBal > 0 ? `（未结 ${orderCountInPeriod} 笔）` : '');
+  const dueLabel = (isSup ? '累计应付' : '累计欠款') + (closingBal > 0 ? `（未结 ${orderCountInPeriod} 笔）` : '');
   ctx.fillText(dueLabel, W - PAD, y + 12);
   ctx.fillStyle = closingBal > 0 ? primaryCol : '#059669';
   ctx.font = 'bold 28px ' + fontBase;
@@ -4706,10 +4702,10 @@ function buildStatementCanvas(data) {
   ctx.font = 'bold 12.5px ' + fontBase;
   ctx.textAlign = 'left';
   ctx.fillText('日期', colX[0] + 10, y + 23);
-  ctx.fillText('商品明细与说明', colX[1] + 8, y + 23);
+  ctx.fillText('商品明细', colX[1] + 8, y + 23);
   ctx.textAlign = 'right';
   ctx.fillText('本笔订单', colX[2] + colW[2] - 8, y + 23);
-  ctx.fillText('本次付款', colX[3] + colW[3] - 8, y + 23);
+  ctx.fillText(isSup ? '付款金额' : '回款金额', colX[3] + colW[3] - 8, y + 23);
   ctx.fillText(isSup ? '累计应付' : '累计结余', colX[4] + colW[4] - 10, y + 23);
   y += thH;
   rowBreaks.push(y);
@@ -4724,7 +4720,7 @@ function buildStatementCanvas(data) {
     rowBreaks.push(y);
   } else {
     laidRows.forEach(r => {
-      const { tx, subLabel, lines, rowH } = r;
+      const { tx, lines, rowH } = r;
       if (tx.type === 'pay') {
         ctx.fillStyle = '#ecfdf5';
         ctx.fillRect(PAD, y, CW, rowH);
@@ -4735,11 +4731,6 @@ function buildStatementCanvas(data) {
       ctx.fillStyle = '#0f172a';
       ctx.font = '12.5px ' + fontBase;
       ctx.fillText(tx.date, colX[0] + 10, y + 22);
-      if (subLabel) {
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '11px ' + fontBase;
-        ctx.fillText(subLabel, colX[0] + 10, y + 38);
-      }
       lines.forEach((ln, li) => {
         const ly = y + 22 + li * 22;
         let curX = colX[1] + 8;
@@ -4802,7 +4793,7 @@ function buildStatementCanvas(data) {
   ctx.textAlign = 'right';
   ctx.fillStyle = '#0f172a';
   ctx.font = 'bold 13px ' + fontBase;
-  ctx.fillText(isSup ? '本期合计 / 当前应付：' : '本期合计 / 当前尚欠：', colX[1] + colW[1] - 8, y + 25);
+  ctx.fillText(isSup ? '本期合计 / 累计应付：' : '本期合计 / 累计欠款：', colX[1] + colW[1] - 8, y + 25);
   ctx.fillStyle = '#94a3b8';
   ctx.fillText('-', colX[2] + colW[2] - 8, y + 25);
   ctx.fillStyle = '#059669';
@@ -4832,8 +4823,6 @@ function buildStatementCanvas(data) {
   ctx.fillStyle = '#94a3b8';
   ctx.font = '11.5px ' + fontBase;
   ctx.fillText('以上账目明细请核对确认，如有疑问请随时联系。', PAD, y);
-  ctx.textAlign = 'right';
-  ctx.fillText('单号：' + docNo, W - PAD, y);
 
   return { canvas, rowBreaks, width: W, height: H, scale };
 }
