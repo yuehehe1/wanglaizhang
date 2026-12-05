@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v17</title>
+<title>烟酒往来账 v18</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -209,6 +209,38 @@ html.is-standalone .app-shell { height: 100vh; }
 .badge-amber { background: var(--amber-bg); color: var(--amber); }
 .badge-red { background: var(--red-bg); color: var(--red); }
 .badge-blue { background: var(--primary-soft); color: var(--primary); }
+.badge-indigo { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; }
+.invoice-banner {
+  background: #eef2ff; border: 1px solid #c7d2fe; border-left: 4px solid #4f46e5;
+  border-radius: 10px; padding: 9px 12px; margin-bottom: 10px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-size: 12.5px; color: #312e81;
+}
+.invoice-banner strong { color: #3730a3; }
+.stmt-invoice-bar {
+  margin-bottom: 10px; padding: 8px 11px; border-radius: 6px;
+  background: #fffbeb; border: 1px solid #fcd34d; border-left: 3px solid #d97706;
+  font-size: 11.5px; color: #78350f; line-height: 1.5; font-variant-numeric: tabular-nums;
+  display: flex; align-items: flex-start; gap: 7px;
+}
+.stmt-invoice-tag {
+  flex-shrink: 0; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 4px;
+  background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; margin-top: 1px;
+}
+.inv-rec-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.inv-rec-row {
+  background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.inv-rec-row.pending { background: #eef2ff; border-color: #c7d2fe; }
+.inv-rec-row.settled { opacity: 0.72; }
+.cat-tile-foot {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 4px; width: 100%;
+}
+.cat-tile-date {
+  font-size: 10px; color: #94a3b8; font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0;
+}
+.cat-tile-date.stale { color: #d97706; font-weight: 600; }
 .rank-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 .rank-amt-box { text-align: right; }
 .rank-amt { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
@@ -279,8 +311,8 @@ html.is-standalone .app-shell { height: 100vh; }
 .internal-box strong { display: block; font-size: 14px; margin-top: 2px; font-variant-numeric: tabular-nums; }
 
 /* Detail Action Row */
-.action-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-.action-row .btn { padding: 10px 8px; font-size: 13px; }
+.action-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 12px; }
+.action-row .btn { padding: 10px 4px; font-size: 12.5px; }
 
 /* Transaction Cards */
 .tx-list { display: flex; flex-direction: column; gap: 8px; }
@@ -1057,10 +1089,10 @@ html.is-standalone .app-shell { height: 100vh; }
   /* Full-width balanced segmented controls on Stats page */
   #viewStats .toolbar { gap: 6px; margin-bottom: 8px; }
   #viewStats .toolbar .seg-group {
-    width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); padding: 2px;
+    width: 100%; display: flex; padding: 2px;
   }
   #viewStats .toolbar .seg-btn {
-    padding: 5px 2px; font-size: 11.5px; text-align: center;
+    flex: 1; min-width: 0; padding: 5px 2px; font-size: 11px; text-align: center;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
 
@@ -1070,8 +1102,8 @@ html.is-standalone .app-shell { height: 100vh; }
   .hero-pill { font-size: 10.5px; padding: 2px 7px; }
   .internal-box { gap: 6px; font-size: 10.5px; }
   .internal-box strong { font-size: 12.5px; }
-  .action-row { gap: 6px; margin-bottom: 10px; }
-  .action-row .btn { padding: 9px 4px; font-size: 12.5px; }
+  .action-row { gap: 5px; margin-bottom: 10px; }
+  .action-row .btn { padding: 8px 2px; font-size: 11.5px; gap: 2px; }
   .tx-card { padding: 9px 11px; }
   .tx-amt { font-size: 15px; }
   .tx-items { font-size: 12.5px; }
@@ -1122,7 +1154,7 @@ html.is-standalone .app-shell { height: 100vh; }
   }
   #statementModal .modal-body { padding: 0 !important; overflow: visible !important; }
   .stmt-paper { border: none !important; box-shadow: none !important; }
-  .stmt-accent, .stmt-infostrip, .stmt-table th, .stmt-table tr.pay-row td, .stmt-pay-footnote {
+  .stmt-accent, .stmt-infostrip, .stmt-invoice-bar, .stmt-invoice-tag, .stmt-table th, .stmt-table tr.pay-row td, .stmt-pay-footnote {
     -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
   }
   .stmt-table tr { break-inside: avoid; page-break-inside: avoid; }
@@ -1187,6 +1219,7 @@ html.is-standalone .app-shell { height: 100vh; }
           </div>
           <div class="seg-group">
             <button class="seg-btn active" id="filterUnpaidBtn" onclick="setStatsFilter('unpaid')">仅未结清</button>
+            <button class="seg-btn" id="filterInvoicedBtn" onclick="setStatsFilter('invoiced')">已开票</button>
             <button class="seg-btn" id="filterPendingBtn" onclick="setStatsFilter('pending')">缺价待补</button>
             <button class="seg-btn" id="filterAllBtn" onclick="setStatsFilter('all')">全部</button>
           </div>
@@ -1245,9 +1278,11 @@ html.is-standalone .app-shell { height: 100vh; }
             </div>
 
             <div id="detailPendingBanner" class="pending-banner hidden"></div>
+            <div id="detailInvoiceBanner" class="invoice-banner hidden"></div>
             <div class="action-row">
-              <button class="btn btn-primary" onclick="openOrderModal()">+ <span id="btnOrderText">记出货</span></button>
-              <button class="btn btn-green" onclick="openPaymentModal()">¥ <span id="btnPayText">记回款</span></button>
+              <button class="btn btn-primary" onclick="openOrderModal()">+<span class="hide-xs"> </span><span id="btnOrderText">记出货</span></button>
+              <button class="btn btn-green" onclick="openPaymentModal()">¥<span class="hide-xs"> </span><span id="btnPayText">记回款</span></button>
+              <button class="btn btn-outline" style="border-color:#c7d2fe;color:#4338ca;background:#eef2ff;" onclick="openInvoiceModal()"><span id="btnInvText">记开票</span></button>
               <button class="btn btn-outline" onclick="openStatementModal()">对账单</button>
             </div>
 
@@ -1269,7 +1304,7 @@ html.is-standalone .app-shell { height: 100vh; }
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v17</span></div>
+        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v18</span></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -1529,7 +1564,7 @@ html.is-standalone .app-shell { height: 100vh; }
   </div>
 </div>
 
-<!-- MODAL: Catalog Add/Edit -->
+<!-- MODAL: Catalog Add/Edit (v18: with priceDate & costDate) -->
 <div id="catalogModal" class="modal-mask hidden" onclick="maskClose(event,'catalogModal')">
   <div class="modal-box">
     <div class="modal-head">
@@ -1537,11 +1572,11 @@ html.is-standalone .app-shell { height: 100vh; }
       <button class="btn btn-outline btn-xs" onclick="closeModal('catalogModal')">关闭</button>
     </div>
     <div class="modal-body">
-      <div class="field">
-        <label>品名 *</label>
-        <input id="catName" class="input" type="text" placeholder="如：青花25年、软中华">
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+      <div style="display:grid;grid-template-columns:1fr 90px;gap:8px;">
+        <div class="field">
+          <label>品名 *</label>
+          <input id="catName" class="input" type="text" placeholder="如：青花25年、软中华">
+        </div>
         <div class="field">
           <label>常用单位</label>
           <select id="catUnit" class="input">
@@ -1549,15 +1584,28 @@ html.is-standalone .app-shell { height: 100vh; }
             <option value="条">条</option><option value="盒">盒</option><option value="笔">笔</option>
           </select>
         </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <div class="field">
           <label>客户单价 (¥)</label>
-          <input id="catPrice" class="input" type="number" step="0.01" inputmode="decimal" placeholder="0">
+          <input id="catPrice" class="input" type="number" step="0.01" inputmode="decimal" placeholder="0" oninput="onCatalogPriceInput('price')">
         </div>
         <div class="field">
-          <label>上家进价 (¥)</label>
-          <input id="catCost" class="input" type="number" step="0.01" inputmode="decimal" placeholder="选填">
+          <label>客户价日期</label>
+          <input id="catPriceDate" class="input" type="date">
         </div>
       </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="field" style="margin-bottom:4px;">
+          <label>上家进价 (¥)</label>
+          <input id="catCost" class="input" type="number" step="0.01" inputmode="decimal" placeholder="选填" oninput="onCatalogPriceInput('cost')">
+        </div>
+        <div class="field" style="margin-bottom:4px;">
+          <label>进价日期</label>
+          <input id="catCostDate" class="input" type="date">
+        </div>
+      </div>
+      <div style="font-size:11.5px;color:var(--text-3);margin-top:4px;">改动价格时会自动把对应日期更新为今天，也可手动改选历史日期；选酒时会直接显示价格日期，方便参考浮动行情。</div>
     </div>
     <div class="modal-foot">
       <button id="catDelBtn" class="btn btn-danger-soft btn-sm hidden" onclick="deleteCatalogItem()">删除</button>
@@ -1565,6 +1613,50 @@ html.is-standalone .app-shell { height: 100vh; }
         <button class="btn btn-outline btn-sm" onclick="closeModal('catalogModal')">取消</button>
         <button class="btn btn-primary btn-sm" onclick="saveCatalogItem()">保存</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Invoice (已开票待到账 - 按金额登记) -->
+<div id="invoiceModal" class="modal-mask hidden" onclick="maskClose(event,'invoiceModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title" id="invModalTitle">记开票（待到账）</div>
+      <button class="btn btn-outline btn-xs" onclick="closeModal('invoiceModal')">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:12px;color:#4338ca;background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;padding:7px 10px;margin-bottom:9px;line-height:1.45;">
+        按金额记录已开票情况（可只开部分金额），<strong>不会扣减尚欠余额</strong>；款项未到账前会同步提醒在发给客户的对账单上，后续记回款后自动冲抵核销。
+      </div>
+      <div class="entry-top-row">
+        <input id="invDate" class="entry-date" type="date">
+        <button class="btn btn-outline btn-xs" onclick="setInputDate('invDate',0)">今天</button>
+        <button class="btn btn-outline btn-xs" onclick="setInputDate('invDate',-1)">昨天</button>
+        <span id="invEditingHint" class="badge badge-amber hidden" style="margin-left:auto;">正在修改开票记录</span>
+      </div>
+      <div class="field">
+        <label style="display:flex;justify-content:space-between;align-items:center;">
+          <span>开票金额 (元) *</span>
+          <button type="button" class="btn btn-soft btn-xs" onclick="fillInvoiceBalance()">一键填全部尚欠</button>
+        </label>
+        <input id="invAmount" class="input" type="number" step="0.01" inputmode="decimal" placeholder="如：欠8万先开5万，就填50000" style="font-size:18px;font-weight:700;height:40px;">
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <label>内部备注 <span style="font-weight:400;color:var(--text-3);">（选填，如专票/普票、抬头，仅自己可见）</span></label>
+        <input id="invNote" class="input" type="text" placeholder="如：电子专票已发微信、等财务打款">
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <button id="invCancelEditBtn" type="button" class="btn btn-outline btn-sm hidden" onclick="resetInvoiceForm()">取消修改</button>
+        <button id="invSaveBtn" type="button" class="btn btn-primary btn-sm" style="background:#4f46e5;flex:1;" onclick="saveInvoice()">登记已开票（待到账）</button>
+      </div>
+      <div id="invListSection" class="hidden" style="border-top:1px dashed var(--border);padding-top:9px;">
+        <div style="font-size:12px;font-weight:700;color:var(--text-2);margin-bottom:4px;">该对象开票记录</div>
+        <div id="invRecordList" class="inv-rec-list"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span id="invFootSummary" style="font-size:12px;color:var(--text-2);font-variant-numeric:tabular-nums;"></span>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('invoiceModal')">关闭</button>
     </div>
   </div>
 </div>
@@ -1692,6 +1784,17 @@ function daysSince(dateStr) {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   return Math.max(0, Math.round((today - d) / 86400000));
+}
+function fmtShortPriceDate(dateStr) {
+  if (!dateStr) return '';
+  const parts = String(dateStr).split('-');
+  if (parts.length !== 3) return dateStr;
+  const curYear = String(new Date().getFullYear());
+  return parts[0] === curYear ? (parts[1] + '-' + parts[2]) : (parts[0].slice(2) + '-' + parts[1] + '-' + parts[2]);
+}
+function isPriceStale(dateStr) {
+  if (!dateStr) return false;
+  return daysSince(dateStr) >= 30;
 }
 function fmtDateTime(ts) {
   if (!ts) return '';
@@ -1845,13 +1948,13 @@ function buildDefaultData() {
     shopName: '名烟名酒往来账务',
     updatedAt: new Date().toISOString(),
     catalog: [
-      { id: 'cat_1', name: '青花25年', unit: '箱', price: 2010, cost: 1850 },
-      { id: 'cat_2', name: '青花20汾酒', unit: '箱', price: 2880, cost: 2650 },
-      { id: 'cat_3', name: '剑南春水晶剑', unit: '箱', price: 2760, cost: 2580 },
-      { id: 'cat_4', name: '五粮液普五', unit: '箱', price: 6200, cost: 5850 },
-      { id: 'cat_5', name: '软中华', unit: '条', price: 680, cost: 630 },
-      { id: 'cat_6', name: '巴拿马', unit: '箱', price: 1380, cost: 1240 },
-      { id: 'cat_7', name: '老白汾', unit: '箱', price: 880, cost: 790 }
+      { id: 'cat_1', name: '青花25年', unit: '箱', price: 2010, priceDate: '2026-12-05', cost: 1850, costDate: '2026-12-05' },
+      { id: 'cat_2', name: '青花20汾酒', unit: '箱', price: 2880, priceDate: '2026-12-05', cost: 2650, costDate: '2026-12-05' },
+      { id: 'cat_3', name: '剑南春水晶剑', unit: '箱', price: 2760, priceDate: '2026-12-05', cost: 2580, costDate: '2026-12-05' },
+      { id: 'cat_4', name: '五粮液普五', unit: '箱', price: 6200, priceDate: '2026-12-05', cost: 5850, costDate: '2026-12-05' },
+      { id: 'cat_5', name: '软中华', unit: '条', price: 680, priceDate: '2026-12-05', cost: 630, costDate: '2026-12-05' },
+      { id: 'cat_6', name: '巴拿马', unit: '箱', price: 1380, priceDate: '2026-12-05', cost: 1240, costDate: '2026-12-05' },
+      { id: 'cat_7', name: '老白汾', unit: '箱', price: 880, priceDate: '2026-12-05', cost: 790, costDate: '2026-12-05' }
     ],
     entities: [
       {
@@ -2005,6 +2108,7 @@ let state = {
   editingEntityId: null,
   editingTxId: null,
   editingCatId: null,
+  editingInvId: null,
   payMethod: '微信',
   stmtFilter: 'sinceZero', // 'sinceZero' | 'all' | 'custom'
   syncStatus: 'local' // 'local' | 'synced' | 'syncing' | 'offline' | 'error'
@@ -2133,6 +2237,48 @@ function calcEntityMetrics(ent) {
     if (tx.updatedAt && tx.updatedAt > lastActivityTime) lastActivityTime = tx.updatedAt;
   });
 
+  // Pending Invoices (按金额开票待到账，自动被开票日及之后的回款冲抵，不扣减尚欠余额)
+  const rawInvoices = Array.isArray(ent.invoices) ? ent.invoices : [];
+  const sortedInvs = [...rawInvoices].sort((a, b) => {
+    if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+    return (a.createdAt || 0) - (b.createdAt || 0);
+  });
+  const payPool = enriched
+    .filter(t => t.type === 'pay')
+    .map(t => ({ date: t.date, createdAt: t.createdAt || 0, avail: Number(t.amount) || 0 }));
+
+  const invoiceDetails = sortedInvs.map(inv => {
+    const origAmt = Math.round((Number(inv.amount) || 0) * 100) / 100;
+    let remaining = inv.closed ? 0 : origAmt;
+    if (!inv.closed && remaining > 0) {
+      for (let i = 0; i < payPool.length && remaining > 0.005; i++) {
+        const p = payPool[i];
+        if (p.avail <= 0.005) continue;
+        const isAfterOrSame = p.date > inv.date || (p.date === inv.date && p.createdAt >= (inv.createdAt || 0));
+        if (!isAfterOrSame) continue;
+        const use = Math.min(remaining, p.avail);
+        remaining = Math.round((remaining - use) * 100) / 100;
+        p.avail = Math.round((p.avail - use) * 100) / 100;
+      }
+    }
+    if (bal <= 0.005) remaining = 0;
+    return {
+      ...inv,
+      amount: origAmt,
+      remaining,
+      settled: inv.closed || remaining <= 0.005,
+      days: daysSince(inv.date)
+    };
+  });
+
+  const pendingInvoices = invoiceDetails.filter(i => !i.settled);
+  const rawPendingInvAmt = Math.round(pendingInvoices.reduce((s, i) => s + i.remaining, 0) * 100) / 100;
+  const pendingInvoiceAmt = bal > 0.005 ? Math.min(rawPendingInvAmt, bal) : 0;
+  const hasPendingInvoice = pendingInvoiceAmt > 0.005;
+  const earliestPendingInv = pendingInvoices.length ? pendingInvoices[0] : null;
+  const pendingInvoiceDays = earliestPendingInv ? earliestPendingInv.days : 0;
+  const uninvoicedBal = Math.max(0, Math.round((bal - pendingInvoiceAmt) * 100) / 100);
+
   return {
     balance: bal,
     totalOut,
@@ -2148,6 +2294,12 @@ function calcEntityMetrics(ent) {
     pendingPriceTxCount: pendingPriceTxs.length,
     pendingPriceItemCount,
     pendingPriceTxs,
+    invoiceDetails,
+    pendingInvoices,
+    pendingInvoiceAmt,
+    hasPendingInvoice,
+    pendingInvoiceDays,
+    uninvoicedBal,
     lastActivityTime,
     enriched
   };
@@ -2176,6 +2328,7 @@ function setWorkspaceMode(mode) {
   document.getElementById('miniTotalLabel').textContent = isSup ? '上家应付总计' : '客户应收总计';
   document.getElementById('btnOrderText').textContent = isSup ? '记拿货' : '记出货';
   document.getElementById('btnPayText').textContent = isSup ? '记付款' : '记回款';
+  const invBtnEl = document.getElementById('btnInvText'); if (invBtnEl) invBtnEl.textContent = isSup ? '记收票' : '记开票';
   document.getElementById('txfOutLabel').textContent = isSup ? '拿货' : '出货';
   document.getElementById('txfPayLabel').textContent = isSup ? '付款' : '回款';
   document.querySelectorAll('.entity-word').forEach(el => el.textContent = isSup ? '新建上家' : '新建客户');
@@ -2223,6 +2376,7 @@ function setSort(by) {
 function setStatsFilter(f) {
   state.statsFilter = f;
   document.getElementById('filterUnpaidBtn').classList.toggle('active', f === 'unpaid');
+  document.getElementById('filterInvoicedBtn').classList.toggle('active', f === 'invoiced');
   document.getElementById('filterPendingBtn').classList.toggle('active', f === 'pending');
   document.getElementById('filterAllBtn').classList.toggle('active', f === 'all');
   renderStats();
@@ -2232,6 +2386,7 @@ function getSortedStatsRows() {
   const rows = getCurrentEntities().map(ent => ({ ent, m: calcEntityMetrics(ent) }));
   let filtered = rows;
   if (state.statsFilter === 'unpaid') filtered = rows.filter(r => r.m.balance > 0 || r.m.hasPendingPrice);
+  else if (state.statsFilter === 'invoiced') filtered = rows.filter(r => r.m.hasPendingInvoice);
   else if (state.statsFilter === 'pending') filtered = rows.filter(r => r.m.hasPendingPrice);
   const dir = state.sortDir === 'desc' ? -1 : 1;
   filtered.sort((a, b) => {
@@ -2264,8 +2419,11 @@ function renderStats() {
   } else {
     gBanner.classList.add('hidden');
   }
+  const invoicedEnts = allRows.filter(r => r.m.hasPendingInvoice);
+  const fInvBtn = document.getElementById('filterInvoicedBtn');
+  if (fInvBtn) fInvBtn.textContent = invoicedEnts.length > 0 ? ((isSup ? '已收票(' : '已开票(') + invoicedEnts.length + ')') : (isSup ? '已收票' : '已开票');
   const fPendingBtn = document.getElementById('filterPendingBtn');
-  if (fPendingBtn) fPendingBtn.textContent = totalPendingTxs > 0 ? ('缺价待补(' + pendingEnts.length + ')') : '缺价待补';
+  if (fPendingBtn) fPendingBtn.textContent = totalPendingTxs > 0 ? ('缺价(' + pendingEnts.length + ')') : '缺价待补';
 
   document.getElementById('statsSummaryCards').innerHTML = `
     <div class="stat-card hero">
@@ -2316,6 +2474,9 @@ function renderStats() {
     const pendingBadge = m.hasPendingPrice
       ? `<span class="badge badge-amber" style="border:1px solid #f59e0b;">缺价待补 ${m.pendingPriceTxCount}笔</span>`
       : '';
+    const invBadge = m.hasPendingInvoice
+      ? `<span class="badge badge-indigo">${isSup ? '已收票待付' : '已开票待到账'} ${fmtCompactMoney(m.pendingInvoiceAmt)}${m.pendingInvoiceDays > 0 ? (' · ' + m.pendingInvoiceDays + '天') : ''}</span>`
+      : '';
     const lastPayInfo = m.lastPay
       ? `上次付款 ${m.lastPay.date} (${fmtMoney(m.lastPay.amount)})`
       : ((m.balance > 0 || m.hasPendingPrice) ? '暂未付款记录' : '无挂账');
@@ -2331,12 +2492,14 @@ function renderStats() {
               <span class="rank-idx ${idxCls}">${i + 1}</span>
               <span class="rank-name">${esc(ent.name)}</span>
               ${ent.isDemo ? '<span class="demo-tag">示例</span>' : ''}
+              <span class="hide-mobile">${invBadge}</span>
               <span class="hide-mobile">${pendingBadge}</span>
               <span class="hide-mobile">${dayBadge}</span>
             </div>
             <div class="rank-amt-inline ${(m.balance <= 0 && !m.hasPendingPrice) ? 'zero' : ''}">${fmtMoney(m.balance)}</div>
           </div>
           <div class="rank-badges-mobile">
+            ${invBadge}
             ${pendingBadge}
             ${dayBadge}
             <span class="badge badge-gray">${ordersBrief}</span>
@@ -2384,7 +2547,7 @@ function renderLedgerList() {
   listEl.innerHTML = items.map(({ ent, m }) => `
     <div class="entity-item ${ent.id === state.selectedId ? 'active' : ''}" onclick="selectEntity('${ent.id}')">
       <div class="entity-top">
-        <div class="entity-name">${esc(ent.name)}${ent.isDemo ? ' <span class="demo-tag">示例</span>' : ''}${m.hasPendingPrice ? ' <span class="badge badge-amber" style="padding:1px 5px;font-size:10px;">缺价</span>' : ''}</div>
+        <div class="entity-name">${esc(ent.name)}${ent.isDemo ? ' <span class="demo-tag">示例</span>' : ''}${m.hasPendingInvoice ? ' <span class="badge badge-indigo" style="padding:1px 5px;font-size:10px;">已开票</span>' : ''}${m.hasPendingPrice ? ' <span class="badge badge-amber" style="padding:1px 5px;font-size:10px;">缺价</span>' : ''}</div>
         <div class="entity-bal ${(m.balance <= 0 && !m.hasPendingPrice) ? 'zero' : ''}">${fmtMoney(m.balance)}</div>
       </div>
       <div class="entity-sub">
@@ -2438,6 +2601,7 @@ function renderDetail() {
   document.getElementById('heroBalVal').textContent = fmtMoney(m.balance);
 
   const pills = [];
+  if (m.hasPendingInvoice) pills.push(`<span class="hero-pill" style="background:rgba(255,255,255,0.24);font-weight:700;">🧾 ${isSup ? '已收票待付' : '已开票待到账'} ${fmtCompactMoney(m.pendingInvoiceAmt)}</span>`);
   if (m.hasPendingPrice) pills.push(`<span class="hero-pill" style="background:#f59e0b;color:#fff;font-weight:700;">⚠️ ${m.pendingPriceTxCount} 笔缺价待补</span>`);
   if (m.balance > 0 || m.hasPendingPrice) pills.push(`<span class="hero-pill">未结 ${m.unsettledOrderCount} 笔</span>`);
   else pills.push(`<span class="hero-pill">已结清</span>`);
@@ -2456,6 +2620,21 @@ function renderDetail() {
     `;
   } else {
     dBanner.classList.add('hidden');
+  }
+
+  const invBanner = document.getElementById('detailInvoiceBanner');
+  if (invBanner) {
+    if (m.hasPendingInvoice) {
+      const invDatesStr = m.pendingInvoices.map(i => i.date + ' ' + fmtCompactMoney(i.remaining)).join('、');
+      const dayTxt = m.pendingInvoiceDays > 0 ? (' · 已等 ' + m.pendingInvoiceDays + ' 天') : ' · 今日开票';
+      invBanner.classList.remove('hidden');
+      invBanner.innerHTML = `
+        <div style="min-width:0;">🧾 <strong>${isSup ? '已收票待付款' : '已开票待到账'} ${fmtMoney(m.pendingInvoiceAmt)}</strong><span style="opacity:0.85;">（${invDatesStr}${dayTxt}）</span></div>
+        <button class="btn btn-xs" style="background:#4f46e5;color:#fff;flex-shrink:0;" onclick="openInvoiceModal()">管理开票</button>
+      `;
+    } else {
+      invBanner.classList.add('hidden');
+    }
   }
 
   const txfPending = document.getElementById('txfPendingLabel');
@@ -2553,7 +2732,7 @@ function renderManage() {
       <div class="cat-row">
         <div>
           <strong>${esc(c.name)}</strong> <span style="color:var(--text-3);font-size:12px;">(${esc(c.unit)})</span>
-          <div style="font-size:11px;color:var(--text-2);">客户价 ¥${fmtPlain(c.price)}${c.cost ? ' · 进价 ¥' + fmtPlain(c.cost) : ''}</div>
+          <div style="font-size:11px;color:var(--text-2);">客户价 ¥${fmtPlain(c.price)}${c.priceDate ? ' <span style="color:#94a3b8;">(' + fmtShortPriceDate(c.priceDate) + ')</span>' : ''}${c.cost ? ' · 进价 ¥' + fmtPlain(c.cost) + (c.costDate ? ' <span style="color:#94a3b8;">(' + fmtShortPriceDate(c.costDate) + ')</span>' : '') : ''}</div>
         </div>
         <button class="btn btn-outline btn-xs" onclick="openCatalogModal('${c.id}')">编辑</button>
       </div>
@@ -2760,14 +2939,24 @@ function renderOrderCatalogGrid() {
   }
 
   gridEl.innerHTML = filtered.map(c => {
-    const p = isSup ? (c.cost || c.price) : c.price;
-    const priceLabel = isSup && c.cost ? '进价 ' : '';
+    const useCost = isSup && !!c.cost;
+    const p = useCost ? c.cost : c.price;
+    const pDate = useCost ? (c.costDate || '') : (c.priceDate || '');
+    const priceLabel = useCost ? '进价 ' : '';
     const cnt = qtyByName[c.name] || 0;
+    const dateStr = fmtShortPriceDate(pDate);
+    const staleCls = isPriceStale(pDate) ? ' stale' : '';
+    const dateHtml = dateStr
+      ? `<span class="cat-tile-date${staleCls}">${dateStr}价</span>`
+      : `<span class="cat-tile-date">未标日期</span>`;
     return `
       <button type="button" class="cat-tile ${cnt > 0 ? 'in-order' : ''}" onclick="quickAddCatalog('${c.id}')">
         ${cnt > 0 ? `<span class="cat-tile-badge">×${fmtPlain(cnt)}</span>` : ''}
         <div class="cat-tile-name">${esc(c.name)}</div>
-        <div class="cat-tile-price">${priceLabel}<strong>¥${fmtPlain(p)}</strong> / ${esc(c.unit || '箱')}</div>
+        <div class="cat-tile-foot">
+          <div class="cat-tile-price">${priceLabel}<strong>¥${fmtPlain(p)}</strong>/${esc(c.unit || '箱')}</div>
+          ${dateHtml}
+        </div>
       </button>
     `;
   }).join('');
@@ -3176,17 +3365,38 @@ function deleteCurrentTx() {
   showToast('记录已删除');
 }
 
-// ========== CATALOG CRUD ==========
+// ========== CATALOG CRUD (with Price Dates) ==========
 function openCatalogModal(id) {
   state.editingCatId = id || null;
   const c = id ? db.catalog.find(x => x.id === id) : null;
   document.getElementById('catModalTitle').textContent = c ? '编辑常用烟酒' : '添加常用烟酒';
   document.getElementById('catName').value = c ? c.name : '';
   document.getElementById('catUnit').value = c ? (c.unit || '箱') : '箱';
-  document.getElementById('catPrice').value = c ? (c.price || '') : '';
-  document.getElementById('catCost').value = c ? (c.cost || '') : '';
+  const pEl = document.getElementById('catPrice');
+  const cEl = document.getElementById('catCost');
+  pEl.value = c && c.price !== undefined && c.price !== null ? c.price : '';
+  cEl.value = c && c.cost ? c.cost : '';
+  pEl.dataset.origVal = String(pEl.value);
+  cEl.dataset.origVal = String(cEl.value);
+  document.getElementById('catPriceDate').value = c ? (c.priceDate || '') : todayStr(0);
+  document.getElementById('catCostDate').value = c ? (c.costDate || '') : '';
   document.getElementById('catDelBtn').classList.toggle('hidden', !c);
   openModal('catalogModal');
+}
+function onCatalogPriceInput(kind) {
+  if (kind === 'price') {
+    const pEl = document.getElementById('catPrice');
+    const dEl = document.getElementById('catPriceDate');
+    if (String(pEl.value) !== pEl.dataset.origVal && String(pEl.value).trim() !== '') {
+      dEl.value = todayStr(0);
+    }
+  } else {
+    const cEl = document.getElementById('catCost');
+    const dEl = document.getElementById('catCostDate');
+    if (String(cEl.value) !== cEl.dataset.origVal && String(cEl.value).trim() !== '') {
+      dEl.value = todayStr(0);
+    }
+  }
 }
 function saveCatalogItem() {
   const name = document.getElementById('catName').value.trim();
@@ -3194,15 +3404,21 @@ function saveCatalogItem() {
   const unit = document.getElementById('catUnit').value;
   const price = Number(document.getElementById('catPrice').value) || 0;
   const cost = Number(document.getElementById('catCost').value) || 0;
+  const priceDate = document.getElementById('catPriceDate').value || (price > 0 ? todayStr(0) : '');
+  const costDate = document.getElementById('catCostDate').value || (cost > 0 ? todayStr(0) : '');
   if (state.editingCatId) {
     const c = db.catalog.find(x => x.id === state.editingCatId);
-    if (c) { c.name = name; c.unit = unit; c.price = price; c.cost = cost; }
+    if (c) {
+      c.name = name; c.unit = unit; c.price = price; c.cost = cost;
+      c.priceDate = priceDate; c.costDate = costDate;
+    }
   } else {
-    db.catalog.push({ id: uid('cat'), name, unit, price, cost });
+    db.catalog.push({ id: uid('cat'), name, unit, price, priceDate, cost, costDate });
   }
   saveDB();
   closeModal('catalogModal');
   renderManage();
+  renderOrderCatalogGrid();
   showToast('常用烟酒库已更新');
 }
 function deleteCatalogItem() {
@@ -3211,7 +3427,150 @@ function deleteCatalogItem() {
   saveDB();
   closeModal('catalogModal');
   renderManage();
+  renderOrderCatalogGrid();
   showToast('已删除');
+}
+
+// ========== INVOICE CRUD (按金额记开票，待到账提醒) ==========
+function openInvoiceModal() {
+  const ent = getSelectedEntity();
+  if (!ent) return showToast('请先选择往来对象');
+  const isSup = state.mode === 'supplier';
+  document.getElementById('invModalTitle').textContent = (isSup ? '记收票（待付款）· ' : '记开票（待到账）· ') + ent.name;
+  resetInvoiceForm();
+  renderInvoiceModalList();
+  openModal('invoiceModal');
+}
+function resetInvoiceForm() {
+  state.editingInvId = null;
+  const isSup = state.mode === 'supplier';
+  document.getElementById('invDate').value = todayStr(0);
+  document.getElementById('invAmount').value = '';
+  document.getElementById('invNote').value = '';
+  document.getElementById('invEditingHint').classList.add('hidden');
+  document.getElementById('invCancelEditBtn').classList.add('hidden');
+  document.getElementById('invSaveBtn').textContent = isSup ? '登记已收票（待付款）' : '登记已开票（待到账）';
+}
+function fillInvoiceBalance() {
+  const ent = getSelectedEntity();
+  if (!ent) return;
+  const m = calcEntityMetrics(ent);
+  if (m.balance <= 0) return showToast('当前已结清，无欠款');
+  const suggest = m.uninvoicedBal > 0 ? m.uninvoicedBal : m.balance;
+  document.getElementById('invAmount').value = suggest;
+}
+function editInvoiceRecord(invId) {
+  const ent = getSelectedEntity();
+  if (!ent || !Array.isArray(ent.invoices)) return;
+  const inv = ent.invoices.find(i => i.id === invId);
+  if (!inv) return;
+  state.editingInvId = inv.id;
+  document.getElementById('invDate').value = inv.date || todayStr(0);
+  document.getElementById('invAmount').value = inv.amount || '';
+  document.getElementById('invNote').value = inv.note || '';
+  document.getElementById('invEditingHint').classList.remove('hidden');
+  document.getElementById('invCancelEditBtn').classList.remove('hidden');
+  document.getElementById('invSaveBtn').textContent = '保存修改';
+  document.getElementById('invAmount').focus();
+}
+function saveInvoice() {
+  const ent = getSelectedEntity();
+  if (!ent) return;
+  const date = document.getElementById('invDate').value || todayStr(0);
+  const amount = Math.round((Number(document.getElementById('invAmount').value) || 0) * 100) / 100;
+  const note = document.getElementById('invNote').value.trim();
+  if (amount <= 0) return showToast('请填写大于 0 的开票金额');
+  if (!Array.isArray(ent.invoices)) ent.invoices = [];
+
+  if (state.editingInvId) {
+    const inv = ent.invoices.find(i => i.id === state.editingInvId);
+    if (inv) {
+      inv.date = date; inv.amount = amount; inv.note = note;
+      inv.closed = false;
+    }
+    showToast('开票记录已更新');
+  } else {
+    ent.invoices.push({
+      id: uid('inv'),
+      date,
+      amount,
+      note,
+      closed: false,
+      createdAt: Date.now()
+    });
+    showToast('已登记开票，未到账前将显示在对账单上');
+  }
+  saveDB();
+  resetInvoiceForm();
+  renderInvoiceModalList();
+  renderAll();
+}
+function toggleInvoiceClosed(invId) {
+  const ent = getSelectedEntity();
+  if (!ent || !Array.isArray(ent.invoices)) return;
+  const inv = ent.invoices.find(i => i.id === invId);
+  if (!inv) return;
+  inv.closed = !inv.closed;
+  saveDB();
+  renderInvoiceModalList();
+  renderAll();
+  showToast(inv.closed ? '已手动标记核销' : '已恢复待到账提醒');
+}
+function deleteInvoiceRecord(invId) {
+  const ent = getSelectedEntity();
+  if (!ent || !Array.isArray(ent.invoices)) return;
+  if (!confirm('确定删除这条开票记录吗？（不影响账面欠款金额）')) return;
+  ent.invoices = ent.invoices.filter(i => i.id !== invId);
+  if (state.editingInvId === invId) resetInvoiceForm();
+  saveDB();
+  renderInvoiceModalList();
+  renderAll();
+  showToast('开票记录已删除');
+}
+function renderInvoiceModalList() {
+  const ent = getSelectedEntity();
+  if (!ent) return;
+  const isSup = state.mode === 'supplier';
+  const m = calcEntityMetrics(ent);
+  const sec = document.getElementById('invListSection');
+  const listEl = document.getElementById('invRecordList');
+  const footEl = document.getElementById('invFootSummary');
+
+  if (footEl) {
+    footEl.textContent = m.hasPendingInvoice
+      ? ((isSup ? '当前待付已收票：' : '当前已开票待到账：') + fmtMoney(m.pendingInvoiceAmt))
+      : '当前无待到账开票';
+  }
+  if (!m.invoiceDetails.length) {
+    sec.classList.add('hidden');
+    listEl.innerHTML = '';
+    return;
+  }
+  sec.classList.remove('hidden');
+  listEl.innerHTML = [...m.invoiceDetails].reverse().map(inv => {
+    const partial = !inv.settled && inv.remaining < inv.amount - 0.005;
+    const statusBadge = inv.settled
+      ? `<span class="badge badge-green">${inv.closed ? '已手动核销' : '已到账核销'}</span>`
+      : `<span class="badge badge-indigo">${isSup ? '待付' : '待到账'} ${fmtMoney(inv.remaining)}${inv.days > 0 ? (' · ' + inv.days + '天') : ''}</span>`;
+    return `
+      <div class="inv-rec-row ${inv.settled ? 'settled' : 'pending'}">
+        <div style="min-width:0;flex:1;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <strong style="font-size:13px;font-variant-numeric:tabular-nums;">${inv.date}</strong>
+            <span style="font-size:13px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;">开票 ${fmtMoney(inv.amount)}</span>
+            ${statusBadge}
+          </div>
+          ${partial ? `<div style="font-size:11px;color:#059669;margin-top:2px;">开票后已回款冲抵 ${fmtMoney(inv.amount - inv.remaining)}</div>` : ''}
+          ${inv.note ? `<div style="font-size:11.5px;color:var(--text-2);margin-top:2px;">备注：${esc(inv.note)}</div>` : ''}
+        </div>
+        <div style="display:flex;gap:4px;flex-shrink:0;">
+          <button type="button" class="btn btn-outline btn-xs" onclick="editInvoiceRecord('${inv.id}')">改</button>
+          <button type="button" class="btn btn-soft btn-xs" onclick="toggleInvoiceClosed('${inv.id}')">${inv.closed ? '恢复' : '核销'}</button>
+          <button type="button" class="btn btn-danger-soft btn-xs" onclick="deleteInvoiceRecord('${inv.id}')">删</button>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
 
@@ -3369,6 +3728,32 @@ function buildStatementData() {
   };
 }
 
+function buildStatementInvoiceText(data) {
+  const { isSup, m, closingBal } = data;
+  if (!m.hasPendingInvoice || closingBal <= 0.005) return null;
+  const invAmt = Math.min(m.pendingInvoiceAmt, closingBal);
+  if (invAmt <= 0.005) return null;
+  const restAmt = Math.max(0, Math.round((closingBal - invAmt) * 100) / 100);
+  const tag = isSup ? '已收票 · 待付款' : '已开票 · 待到账';
+  const pendList = m.pendingInvoices || [];
+  let datePart = '';
+  if (pendList.length === 1) {
+    datePart = pendList[0].date + ' ';
+  } else if (pendList.length > 1) {
+    datePart = pendList.map(i => i.date + ' ' + fmtCompactMoney(i.remaining)).join('、') + '，合计 ';
+  }
+  let body = '';
+  if (isSup) {
+    body = `已收到发票 ${datePart}${fmtMoney(invAmt)}（尚未付款）` + (restAmt > 0.005 ? `，其余 ${fmtMoney(restAmt)} 暂未收票。` : '。');
+  } else {
+    body = `已于 ${datePart}开具发票 ${fmtMoney(invAmt)}（款项尚未到账）` + (restAmt > 0.005 ? `，其余 ${fmtMoney(restAmt)} 暂未开票。` : '，请核对后安排付款。');
+    if (pendList.length > 1) {
+      body = `已开具发票（${datePart}${fmtMoney(invAmt)}，款项尚未到账）` + (restAmt > 0.005 ? `，其余 ${fmtMoney(restAmt)} 暂未开票。` : '，请核对后安排付款。');
+    }
+  }
+  return { tag, body };
+}
+
 function renderStatement() {
   const data = buildStatementData();
   if (!data) return;
@@ -3464,6 +3849,11 @@ function renderStatement() {
           ${extraHtml}
         </div>
       </div>
+
+      ${(() => {
+        const invInfo = buildStatementInvoiceText(data);
+        return invInfo ? `<div class="stmt-invoice-bar"><span class="stmt-invoice-tag">${invInfo.tag}</span><span>${esc(invInfo.body)}</span></div>` : '';
+      })()}
 
       <div class="stmt-table-wrap"><table class="stmt-table">
         <thead>
@@ -3598,13 +3988,23 @@ function buildStatementCanvas(data) {
     footH = footLines.length * 18 + 20;
   }
 
+  // Optional invoiced-awaiting-payment callout bar (shown on customer statement when pending invoice exists)
+  const invInfo = buildStatementInvoiceText(data);
+  let invLines = [];
+  let invBoxH = 0;
+  if (invInfo) {
+    ctx0.font = '12px ' + fontBase;
+    invLines = wrapCanvasText(ctx0, `[${invInfo.tag}] ` + invInfo.body, CW - 26);
+    invBoxH = invLines.length * 18 + 18;
+  }
+
   // Compact unified 2-column header (no shop name, no big title, smaller uppercase RMB without "大写：")
   const partyH = 82 + (hasLastPay ? 26 : 0) + (hasExtra ? 18 : 0);
   const thH = 36;
   const rowsTotalH = laidRows.length ? laidRows.reduce((s, r) => s + r.rowH, 0) : 52;
   const totalRowH = 40;
   const footerH = 46;
-  const H = 6 + PAD + partyH + 10 + thH + rowsTotalH + totalRowH + (footH ? footH + 12 : 0) + footerH + 10;
+  const H = 6 + PAD + partyH + (invBoxH ? invBoxH + 12 : 0) + 10 + thH + rowsTotalH + totalRowH + (footH ? footH + 12 : 0) + footerH + 10;
 
   const canvas = document.createElement('canvas');
   canvas.width = W * scale;
@@ -3731,7 +4131,24 @@ function buildStatementCanvas(data) {
     ctx.fillText(extraParts.join(' · '), W - PAD, tagY + 12);
   }
 
-  y += partyH + 10;
+  y += partyH + 6;
+
+  if (invInfo && invLines.length) {
+    ctx.fillStyle = '#fffbeb';
+    ctx.strokeStyle = '#fcd34d';
+    ctx.lineWidth = 1;
+    ctx.fillRect(PAD, y, CW, invBoxH);
+    ctx.strokeRect(PAD, y, CW, invBoxH);
+    ctx.fillStyle = '#d97706';
+    ctx.fillRect(PAD, y, 4, invBoxH);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#78350f';
+    ctx.font = '600 12px ' + fontBase;
+    invLines.forEach((il, i) => ctx.fillText(il, PAD + 14, y + 20 + i * 18));
+    y += invBoxH + 12;
+  } else {
+    y += 4;
+  }
 
   // Track safe Y break positions for clean multi-page PDF pagination
   const rowBreaks = [y];
