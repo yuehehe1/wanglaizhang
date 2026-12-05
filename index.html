@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v10</title>
+<title>烟酒往来账 v11</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -46,7 +46,7 @@ body.supplier-mode {
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
-  margin: 0; padding: 0; position: fixed; inset: 0; width: 100%; height: 100%;
+  margin: 0; padding: 0; width: 100%; height: 100%;
   overflow: hidden; overscroll-behavior: none; background: var(--bg); color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   font-size: 14px; line-height: 1.45;
@@ -337,8 +337,9 @@ button:active { opacity: 0.85; }
 
 /* Modals */
 .modal-mask {
-  position: fixed; inset: 0; background: rgba(15,23,42,0.58); z-index: 1000;
-  display: flex; align-items: center; justify-content: center; padding: 14px;
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(15,23,42,0.58); z-index: 1000;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: calc(14px + var(--safe-top)) 14px 14px;
 }
 .modal-mask.hidden { display: none !important; pointer-events: none !important; }
 .modal-box {
@@ -721,8 +722,8 @@ button:active { opacity: 0.85; }
   .list-pane { width: 100%; border-right: none; }
   .split-view.mobile-detail .list-pane { display: none; }
   .split-view:not(.mobile-detail) .detail-pane { display: none; }
-  .modal-mask { padding: 6px; align-items: flex-end; }
-  .modal-box { max-height: 92%; border-radius: 14px 14px 8px 8px; }
+  .modal-mask { padding: calc(8px + var(--safe-top)) 6px 6px; align-items: flex-start; }
+  .modal-box { max-height: 92%; border-radius: 14px; }
 }
 
 @media (max-width: 599px) {
@@ -794,7 +795,7 @@ button:active { opacity: 0.85; }
   .pending-banner { padding: 8px 10px; font-size: 12px; gap: 8px; }
 
   /* Compact Modals for narrow outer screen */
-  .modal-mask { padding: 4px; }
+  .modal-mask { padding: calc(6px + var(--safe-top)) 4px 4px; }
   .modal-head { padding: 9px 11px; }
   .modal-title { font-size: 14px; }
   .modal-body { padding: 10px; }
@@ -984,7 +985,7 @@ button:active { opacity: 0.85; }
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全</div>
+        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v11</span></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -3861,7 +3862,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 
 
-// ========== iOS PWA KEYBOARD DISMISS AUTO-HEAL (v10) ==========
+// ========== iOS PWA KEYBOARD & VIEWPORT PINNING (v11) ==========
 const _vpMaxHeightByWidth = {};
 function _recordVpHeight() {
   const w = window.innerWidth || 0;
@@ -3880,42 +3881,96 @@ function _isTextInputFocused() {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
 }
 
-function _snapRootScroll() {
+function _snapRootScroll(twoStep) {
   try {
-    window.scrollTo(0, 0);
-    if (document.documentElement) document.documentElement.scrollTop = 0;
-    if (document.body) document.body.scrollTop = 0;
+    if (twoStep) {
+      window.scrollTo(0, 1);
+      requestAnimationFrame(() => {
+        try {
+          window.scrollTo(0, 0);
+          if (document.documentElement) document.documentElement.scrollTop = 0;
+          if (document.body) document.body.scrollTop = 0;
+        } catch (e) {}
+      });
+    } else {
+      window.scrollTo(0, 0);
+      if (document.documentElement) document.documentElement.scrollTop = 0;
+      if (document.body) document.body.scrollTop = 0;
+    }
   } catch (e) {}
+}
+
+function _syncVisualViewportLayout() {
+  const vv = window.visualViewport;
+  const shell = document.querySelector('.app-shell');
+  const openMasks = Array.from(document.querySelectorAll('.modal-mask:not(.hidden)'));
+  const w = window.innerWidth || 0;
+  const maxH = _vpMaxHeightByWidth[w] || window.innerHeight || 0;
+
+  if (!vv) return;
+  const kbOpen = (maxH - vv.height) > 90 || _isTextInputFocused();
+
+  if (kbOpen) {
+    // Keep app-shell anchored to current visual viewport offset so background doesn't jump away
+    if (shell) {
+      shell.style.top = Math.max(0, Math.round(vv.offsetTop)) + 'px';
+      shell.style.height = Math.round(vv.height) + 'px';
+      shell.style.bottom = 'auto';
+    }
+    openMasks.forEach(mask => {
+      mask.style.top = Math.max(0, Math.round(vv.offsetTop)) + 'px';
+      mask.style.height = Math.round(vv.height) + 'px';
+      mask.style.bottom = 'auto';
+      const box = mask.querySelector('.modal-box');
+      if (box) box.style.maxHeight = Math.max(180, Math.round(vv.height) - 18) + 'px';
+    });
+  } else {
+    if (shell) {
+      shell.style.top = '0px';
+      shell.style.bottom = '0px';
+      shell.style.height = '';
+    }
+    document.querySelectorAll('.modal-mask').forEach(mask => {
+      mask.style.top = '';
+      mask.style.height = '';
+      mask.style.bottom = '';
+      const box = mask.querySelector('.modal-box');
+      if (box) box.style.maxHeight = '';
+    });
+  }
 }
 
 let _healTimers = [];
 function _performViewportHeal(forceReflow) {
-  if (_isTextInputFocused()) return;
-  _snapRootScroll();
+  if (_isTextInputFocused()) {
+    _syncVisualViewportLayout();
+    return;
+  }
+  _syncVisualViewportLayout();
+  _snapRootScroll(true);
 
   const w = window.innerWidth || 0;
   const h = window.innerHeight || 0;
   const maxH = _vpMaxHeightByWidth[w] || h;
   const vv = window.visualViewport;
-  const winScrolled = (window.scrollY || window.pageYOffset || 0) !== 0;
   const vvShifted = vv && (Math.abs(vv.offsetTop || 0) > 1 || (maxH - vv.height > 6));
   const heightStuck = (maxH - h) > 4;
 
-  if (forceReflow || winScrolled || heightStuck || vvShifted) {
+  if (forceReflow || heightStuck || vvShifted) {
     const shell = document.querySelector('.app-shell');
-    if (!shell) return;
-    const scrollers = Array.from(document.querySelectorAll('.view-scroll, .entity-list, .detail-body, .modal-body'));
-    const savedScrolls = scrollers.map(el => el.scrollTop);
-    shell.style.bottom = '0px';
-    shell.style.height = maxH + 'px';
-    void shell.offsetHeight;
-    shell.style.height = '';
-    shell.style.bottom = '';
-    _snapRootScroll();
-    requestAnimationFrame(() => {
-      _snapRootScroll();
-      scrollers.forEach((el, idx) => { el.scrollTop = savedScrolls[idx]; });
-    });
+    if (shell) {
+      const scrollers = Array.from(document.querySelectorAll('.view-scroll, .entity-list, .detail-body, .modal-body'));
+      const savedScrolls = scrollers.map(el => el.scrollTop);
+      shell.style.top = '0px';
+      shell.style.bottom = '0px';
+      shell.style.height = maxH + 'px';
+      void shell.offsetHeight;
+      shell.style.height = '';
+      _snapRootScroll(true);
+      requestAnimationFrame(() => {
+        scrollers.forEach((el, idx) => { el.scrollTop = savedScrolls[idx]; });
+      });
+    }
     _recordVpHeight();
   }
 }
@@ -3925,21 +3980,34 @@ function scheduleViewportHeal(forceAfterKeyboard) {
   _healTimers = [
     setTimeout(() => _performViewportHeal(false), 80),
     setTimeout(() => _performViewportHeal(!!forceAfterKeyboard), 260),
-    setTimeout(() => _performViewportHeal(false), 520)
+    setTimeout(() => _performViewportHeal(false), 550)
   ];
 }
 
+// Keep modal layout in sync right when opened
+const _origOpenModal = openModal;
+openModal = function(id) {
+  _origOpenModal(id);
+  _syncVisualViewportLayout();
+};
+
 window.addEventListener('scroll', () => {
-  if (!_isTextInputFocused()) _snapRootScroll();
+  if (!_isTextInputFocused()) _snapRootScroll(false);
+  else _syncVisualViewportLayout();
 }, { passive: true });
 
 window.addEventListener('resize', () => {
   _recordVpHeight();
+  _syncVisualViewportLayout();
   if (!_isTextInputFocused()) scheduleViewportHeal(false);
 });
 window.addEventListener('orientationchange', () => {
   setTimeout(() => { _recordVpHeight(); _performViewportHeal(true); }, 250);
 });
+document.addEventListener('focusin', () => {
+  setTimeout(_syncVisualViewportLayout, 60);
+  setTimeout(_syncVisualViewportLayout, 280);
+}, true);
 document.addEventListener('focusout', () => {
   scheduleViewportHeal(true);
 }, true);
@@ -3951,10 +4019,12 @@ document.addEventListener('visibilitychange', () => {
 });
 if (window.visualViewport) {
   window.visualViewport.addEventListener('resize', () => {
+    _syncVisualViewportLayout();
     if (!_isTextInputFocused()) scheduleViewportHeal(true);
   });
   window.visualViewport.addEventListener('scroll', () => {
-    if (!_isTextInputFocused()) _snapRootScroll();
+    _syncVisualViewportLayout();
+    if (!_isTextInputFocused()) _snapRootScroll(false);
   });
 }
 

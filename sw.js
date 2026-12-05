@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yanjiu-ledger-offline-v10';
+const CACHE_NAME = 'yanjiu-ledger-offline-v11';
 const ASSETS = [
   './',
   './index.html',
@@ -30,19 +30,18 @@ self.addEventListener('fetch', (event) => {
   // Never intercept GitHub API sync calls
   if (url.hostname === 'api.github.com') return;
 
-  // For navigation and local app shell: cache-first with background update, fallback to index.html
   if (url.origin === self.location.origin) {
+    // Network-first with fast offline fallback so updates take effect immediately when online
     event.respondWith(
-      caches.match(req).then((cached) => {
-        const fetchPromise = fetch(req).then((networkRes) => {
-          if (networkRes && networkRes.status === 200) {
-            const copy = networkRes.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          }
-          return networkRes;
-        }).catch(() => cached || caches.match('./index.html'));
-        return cached || fetchPromise;
-      })
+      fetch(req).then((networkRes) => {
+        if (networkRes && networkRes.status === 200) {
+          const copy = networkRes.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        }
+        return networkRes;
+      }).catch(() =>
+        caches.match(req).then((cached) => cached || caches.match('./index.html'))
+      )
     );
   }
 });
