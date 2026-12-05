@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v25</title>
+<title>烟酒往来账 v26</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -1541,7 +1541,7 @@ html.is-standalone .app-shell { height: 100vh; }
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v25 正式版</span></div>
+        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v26 正式版</span></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -1754,7 +1754,7 @@ html.is-standalone .app-shell { height: 100vh; }
 
     <div class="modal-foot">
       <div class="entry-total-wrap">
-        <button id="ordDelBtn" class="btn btn-danger-soft btn-xs hidden" onclick="deleteCurrentTx()">删除</button>
+        <button id="ordDelBtn" class="btn btn-danger-soft btn-xs hidden" onclick="deleteCurrentTx()">删除整单</button>
         <span class="entry-total-label">本单合计</span>
         <span id="ordTotalNum" class="entry-total-num">¥0.00</span>
         <span id="ordPendingBadge" class="badge badge-amber hidden">含待定价</span>
@@ -1945,6 +1945,10 @@ html.is-standalone .app-shell { height: 100vh; }
           <span style="font-size:12px;color:var(--text-3);">至</span>
           <input id="stmtEnd" class="entry-date" type="date" onchange="renderStatement()">
         </div>
+        <label class="ord-check-lbl" style="margin-left:auto;">
+          <input id="stmtShowTermToggle" type="checkbox" onchange="toggleStmtShowTerm(this.checked)">
+          <span id="stmtShowTermLabel">显示回款/账期</span>
+        </label>
       </div>
       <div id="stmtPaper" class="stmt-paper"></div>
     </div>
@@ -2237,6 +2241,7 @@ let state = {
   catLogFilter: 'all',
   payMethod: '微信',
   stmtFilter: 'sinceZero', // 'sinceZero' | 'all' | 'custom'
+  stmtShowTerm: false,
   syncStatus: 'local' // 'local' | 'synced' | 'syncing' | 'offline' | 'error'
 };
 
@@ -2840,7 +2845,7 @@ function renderDetail() {
           </div>
           <div class="tx-pay-sub">
             ${payNoteHtml}
-            <span class="tx-after" style="flex-shrink:0;">当笔后${isSup ? '应付' : '尚欠'}：${fmtMoney(tx.afterBal)}</span>
+            <span class="tx-after" style="flex-shrink:0;">${isSup ? '累计应付' : '累计结余'}：${fmtMoney(tx.afterBal)}</span>
           </div>
         </div>
       `;
@@ -2870,7 +2875,7 @@ function renderDetail() {
           ${noteBlock}
           <div class="tx-foot">
             ${timeMeta}
-            <span class="tx-after">当笔后${isSup ? '应付' : '尚欠'}：${fmtMoney(tx.afterBal)}${tx.hasPendingPrice ? ' (未含待定价)' : ''}</span>
+            <span class="tx-after">${isSup ? '累计应付' : '累计结余'}：${fmtMoney(tx.afterBal)}${tx.hasPendingPrice ? ' (未含待定价)' : ''}</span>
           </div>
         </div>
       `;
@@ -3190,7 +3195,7 @@ function renderOrderCatalogGrid() {
       : `<span class="cat-tile-date empty">未标日期</span>`;
     return `
       <button type="button" class="cat-tile ${cnt > 0 ? 'in-order' : ''}" onclick="quickAddCatalog('${c.id}')">
-        ${cnt > 0 ? `<span class="cat-tile-badge">×${fmtPlain(cnt)}</span>` : ''}
+        ${cnt > 0 ? `<span class="cat-tile-badge">共${fmtPlain(cnt)}</span>` : ''}
         <div class="cat-tile-name">${esc(c.name)}</div>
         <div class="cat-tile-foot">
           <div class="cat-tile-price">${priceLabel}<strong>¥${fmtPlain(p)}</strong>/${esc(c.unit || '箱')}</div>
@@ -3432,7 +3437,19 @@ function saveOrder(keepOpen) {
       price: isPriceMissing(it.price) ? null : (Number(it.price) || 0)
     }));
 
-  if (!cleanItems.length) return showToast('请至少添加一项商品明细');
+  if (!cleanItems.length) {
+    if (state.editingTxId) {
+      if (confirm('当前订单明细已清空，确定直接删除这笔订单吗？')) {
+        ent.txs = ent.txs.filter(t => t.id !== state.editingTxId);
+        saveDB();
+        closeModal('orderModal');
+        renderAll();
+        showToast('订单已删除');
+      }
+      return;
+    }
+    return showToast('请至少添加一项商品明细');
+  }
   const hasPending = cleanItems.some(it => isPriceMissing(it.price));
   const amount = Math.round(cleanItems.reduce((s, it) => s + (isPriceMissing(it.price) ? 0 : it.qty * it.price), 0) * 100) / 100;
   if (!hasPending && amount <= 0) return showToast('订单金额必须大于 0（若暂不知价格请留空）');
@@ -4164,10 +4181,19 @@ function openStatementModal() {
     return;
   }
   state.stmtFilter = 'sinceZero';
+  state.stmtShowTerm = !!m.lastPay;
+  const termCb = document.getElementById('stmtShowTermToggle');
+  if (termCb) termCb.checked = state.stmtShowTerm;
+  const termLbl = document.getElementById('stmtShowTermLabel');
+  if (termLbl) termLbl.textContent = m.lastPay ? (state.mode === 'supplier' ? '显示上次付款' : '显示上次回款') : '显示账期天数';
   document.querySelectorAll('[data-sf]').forEach(b => b.classList.toggle('active', b.dataset.sf === 'sinceZero'));
   document.getElementById('stmtCustomRange').classList.add('hidden');
   renderStatement();
   openModal('statementModal');
+}
+function toggleStmtShowTerm(checked) {
+  state.stmtShowTerm = !!checked;
+  renderStatement();
 }
 function updateShopName(val) {
   db.shopName = val.trim() || '名烟名酒往来账务';
@@ -4305,25 +4331,32 @@ function renderStatement() {
     }
   }).join('');
 
-  // Reference-style small last-payment tags directly under the balance
+  // Reference-style small last-payment / term tags directly under the balance (toggleable)
   let lastPayHtml = '';
-  if (m.lastPay) {
-    const d = daysSince(m.lastPay.date);
-    const dayStr = d === 0 ? '今天' : (d + ' 天前');
-    lastPayHtml = `
-      <div class="stmt-lastpay-row">
-        <span class="lp-tag-date">${isSup ? '上次付款于' : '上次到账于'} ${m.lastPay.date}</span>
-        <span class="lp-tag-days">${dayStr}</span>
-        <span class="lp-tag-amt">${isSup ? '付款' : '回款'} ${fmtCompactMoney(m.lastPay.amount)}</span>
-      </div>
-    `;
-  } else if (closingBal > 0 && m.daysLabel) {
-    lastPayHtml = `
-      <div class="stmt-lastpay-row">
-        <span class="lp-tag-date">暂无回款记录</span>
-        <span class="lp-tag-days">${esc(m.daysLabel)}</span>
-      </div>
-    `;
+  if (state.stmtShowTerm) {
+    if (m.lastPay) {
+      const d = daysSince(m.lastPay.date);
+      const dayStr = d === 0 ? '今天' : (d + ' 天前');
+      lastPayHtml = `
+        <div class="stmt-lastpay-row">
+          <span class="lp-tag-date">${isSup ? '上次付款于' : '上次到账于'} ${m.lastPay.date}</span>
+          <span class="lp-tag-days">${dayStr}</span>
+          <span class="lp-tag-amt">${isSup ? '付款' : '回款'} ${fmtCompactMoney(m.lastPay.amount)}</span>
+        </div>
+      `;
+    } else if (closingBal > 0) {
+      const startRef = m.firstUnsettledDate || (periodTxs.length ? periodTxs[0].date : '');
+      if (startRef) {
+        const d = daysSince(startRef);
+        const dayStr = d === 0 ? (isSup ? '今日拿货' : '今日出货') : ('距今 ' + d + ' 天');
+        lastPayHtml = `
+          <div class="stmt-lastpay-row">
+            <span class="lp-tag-date">${isSup ? '最早拿货于' : '最早出货于'} ${startRef}</span>
+            <span class="lp-tag-days">${dayStr}</span>
+          </div>
+        `;
+      }
+    }
   }
 
   const extraParts = [];
@@ -4367,7 +4400,7 @@ function renderStatement() {
             <th>商品明细与说明</th>
             <th class="num" style="width:92px;">本笔订单</th>
             <th class="num" style="width:88px;">本次付款</th>
-            <th class="num" style="width:96px;">${isSup ? '当笔后应付' : '当笔后尚欠'}</th>
+            <th class="num" style="width:96px;">${isSup ? '累计应付' : '累计结余'}</th>
           </tr>
         </thead>
         <tbody>
@@ -4481,7 +4514,8 @@ function buildStatementCanvas(data) {
   if (openingBal > 0) extraParts.push('期初结余 ' + fmtCompactMoney(openingBal));
   if (periodPaid > 0) extraParts.push('本期已还 ' + fmtCompactMoney(periodPaid));
   const hasExtra = extraParts.length > 0;
-  const hasLastPay = !!m.lastPay || (closingBal > 0 && !!m.daysLabel);
+  const noPayStartRef = m.firstUnsettledDate || (periodTxs.length ? periodTxs[0].date : '');
+  const hasLastPay = !!state.stmtShowTerm && (!!m.lastPay || (closingBal > 0 && !!noPayStartRef));
 
   let footLines = [];
   let footH = 0;
@@ -4560,73 +4594,76 @@ function buildStatementCanvas(data) {
   ctx.fillText(amountToChinese(closingBal), W - PAD, y + 63);
 
   let tagY = y + 73;
-  if (m.lastPay) {
-    const d = daysSince(m.lastPay.date);
-    const tDate = `${isSup ? '上次付款于' : '上次到账于'} ${m.lastPay.date}`;
-    const tDays = d === 0 ? '今天' : (d + ' 天前');
-    const tAmt = `${isSup ? '付款' : '回款'} ${fmtCompactMoney(m.lastPay.amount)}`;
+  if (hasLastPay) {
+    if (m.lastPay) {
+      const d = daysSince(m.lastPay.date);
+      const tDate = `${isSup ? '上次付款于' : '上次到账于'} ${m.lastPay.date}`;
+      const tDays = d === 0 ? '今天' : (d + ' 天前');
+      const tAmt = `${isSup ? '付款' : '回款'} ${fmtCompactMoney(m.lastPay.amount)}`;
 
-    ctx.font = '11.5px ' + fontBase;
-    const wAmt = ctx.measureText(tAmt).width;
-    ctx.font = '600 11.5px ' + fontBase;
-    const wDays = ctx.measureText(tDays).width + 12;
-    ctx.font = '11.5px ' + fontBase;
-    const wDate = ctx.measureText(tDate).width + 12;
+      ctx.font = '11.5px ' + fontBase;
+      const wAmt = ctx.measureText(tAmt).width;
+      ctx.font = '600 11.5px ' + fontBase;
+      const wDays = ctx.measureText(tDays).width + 12;
+      ctx.font = '11.5px ' + fontBase;
+      const wDate = ctx.measureText(tDate).width + 12;
 
-    let rx = W - PAD;
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#64748b';
-    ctx.font = '11.5px ' + fontBase;
-    ctx.fillText(tAmt, rx, tagY + 14);
-    rx -= (wAmt + 7);
+      let rx = W - PAD;
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#64748b';
+      ctx.font = '11.5px ' + fontBase;
+      ctx.fillText(tAmt, rx, tagY + 14);
+      rx -= (wAmt + 7);
 
-    ctx.fillStyle = '#f1f5f9';
-    ctx.fillRect(rx - wDays, tagY, wDays, 20);
-    ctx.strokeStyle = '#94a3b8';
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(rx - wDays, tagY + 20); ctx.lineTo(rx, tagY + 20); ctx.stroke();
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#334155';
-    ctx.font = '600 11.5px ' + fontBase;
-    ctx.fillText(tDays, rx - wDays / 2, tagY + 14);
-    rx -= (wDays + 7);
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(rx - wDays, tagY, wDays, 20);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(rx - wDays, tagY + 20); ctx.lineTo(rx, tagY + 20); ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#334155';
+      ctx.font = '600 11.5px ' + fontBase;
+      ctx.fillText(tDays, rx - wDays / 2, tagY + 14);
+      rx -= (wDays + 7);
 
-    ctx.fillStyle = '#f7f5f2';
-    ctx.fillRect(rx - wDate, tagY, wDate, 20);
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#78716c';
-    ctx.font = '11.5px ' + fontBase;
-    ctx.fillText(tDate, rx - wDate / 2, tagY + 14);
+      ctx.fillStyle = '#f7f5f2';
+      ctx.fillRect(rx - wDate, tagY, wDate, 20);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#78716c';
+      ctx.font = '11.5px ' + fontBase;
+      ctx.fillText(tDate, rx - wDate / 2, tagY + 14);
 
-    tagY += 24;
-  } else if (closingBal > 0 && m.daysLabel) {
-    const tDate = '暂无回款记录';
-    const tDays = m.daysLabel;
-    ctx.font = '600 11.5px ' + fontBase;
-    const wDays = ctx.measureText(tDays).width + 12;
-    ctx.font = '11.5px ' + fontBase;
-    const wDate = ctx.measureText(tDate).width + 12;
+      tagY += 24;
+    } else if (closingBal > 0 && noPayStartRef) {
+      const d = daysSince(noPayStartRef);
+      const tDate = `${isSup ? '最早拿货于' : '最早出货于'} ${noPayStartRef}`;
+      const tDays = d === 0 ? (isSup ? '今日拿货' : '今日出货') : ('距今 ' + d + ' 天');
+      ctx.font = '600 11.5px ' + fontBase;
+      const wDays = ctx.measureText(tDays).width + 12;
+      ctx.font = '11.5px ' + fontBase;
+      const wDate = ctx.measureText(tDate).width + 12;
 
-    let rx = W - PAD;
-    ctx.fillStyle = '#f1f5f9';
-    ctx.fillRect(rx - wDays, tagY, wDays, 20);
-    ctx.strokeStyle = '#94a3b8';
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(rx - wDays, tagY + 20); ctx.lineTo(rx, tagY + 20); ctx.stroke();
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#334155';
-    ctx.font = '600 11.5px ' + fontBase;
-    ctx.fillText(tDays, rx - wDays / 2, tagY + 14);
-    rx -= (wDays + 7);
+      let rx = W - PAD;
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(rx - wDays, tagY, wDays, 20);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(rx - wDays, tagY + 20); ctx.lineTo(rx, tagY + 20); ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#334155';
+      ctx.font = '600 11.5px ' + fontBase;
+      ctx.fillText(tDays, rx - wDays / 2, tagY + 14);
+      rx -= (wDays + 7);
 
-    ctx.fillStyle = '#f7f5f2';
-    ctx.fillRect(rx - wDate, tagY, wDate, 20);
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#78716c';
-    ctx.font = '11.5px ' + fontBase;
-    ctx.fillText(tDate, rx - wDate / 2, tagY + 14);
+      ctx.fillStyle = '#f7f5f2';
+      ctx.fillRect(rx - wDate, tagY, wDate, 20);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#78716c';
+      ctx.font = '11.5px ' + fontBase;
+      ctx.fillText(tDate, rx - wDate / 2, tagY + 14);
 
-    tagY += 24;
+      tagY += 24;
+    }
   }
 
   if (hasExtra) {
@@ -4673,7 +4710,7 @@ function buildStatementCanvas(data) {
   ctx.textAlign = 'right';
   ctx.fillText('本笔订单', colX[2] + colW[2] - 8, y + 23);
   ctx.fillText('本次付款', colX[3] + colW[3] - 8, y + 23);
-  ctx.fillText(isSup ? '当笔后应付' : '当笔后尚欠', colX[4] + colW[4] - 10, y + 23);
+  ctx.fillText(isSup ? '累计应付' : '累计结余', colX[4] + colW[4] - 10, y + 23);
   y += thH;
   rowBreaks.push(y);
 
