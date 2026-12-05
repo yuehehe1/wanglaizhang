@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账</title>
+<title>烟酒往来账 v7</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -650,6 +650,14 @@ button:active { opacity: 0.85; }
 
 
 /* v5 Statement Reference Tags & Scheme 1 Item Formatting */
+
+.stmt-due-cn {
+  margin-top: 1px; font-size: 10px; color: #94a3b8; font-weight: 400;
+  letter-spacing: 0.3px; text-align: right;
+}
+.stmt-party-meta {
+  font-size: 11px; color: #94a3b8; margin-top: 6px; font-variant-numeric: tabular-nums;
+}
 .stmt-lastpay-row {
   margin-top: 6px; display: flex; flex-wrap: wrap; justify-content: flex-end;
   align-items: center; gap: 5px; font-size: 11px; font-variant-numeric: tabular-nums;
@@ -1153,7 +1161,7 @@ button:active { opacity: 0.85; }
     </div>
     <div class="modal-body">
       <div class="stmt-controls">
-        <input id="stmtShopInput" class="pos-input" style="max-width:190px;" placeholder="抬头店名" oninput="updateShopName(this.value)">
+        
         <div class="seg-group">
           <button class="seg-btn active" data-sf="sinceZero" onclick="setStmtFilter('sinceZero')">结清后</button>
           <button class="seg-btn" data-sf="all" onclick="setStmtFilter('all')">全部</button>
@@ -1171,7 +1179,7 @@ button:active { opacity: 0.85; }
       <span style="font-size:12px;color:var(--text-3);">纯本地高清生成，离线可用</span>
       <div style="display:flex;gap:8px;">
         <button class="btn btn-primary btn-sm" onclick="exportStatementPNG()">导出高清图片 (PNG)</button>
-        <button class="btn btn-outline btn-sm" onclick="exportStatementPDF()">导出 / 打印 A4 PDF</button>
+        <button class="btn btn-outline btn-sm" onclick="exportStatementPDF()">导出 A4 PDF</button>
       </div>
     </div>
   </div>
@@ -1342,6 +1350,54 @@ function fmtCompactMoney(n) {
     return '¥' + Math.round(num).toLocaleString('zh-CN');
   }
   return '¥' + num.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function amountToChinese(n) {
+  let num = Number(n);
+  if (!isFinite(num)) return '零元整';
+  let prefix = '';
+  if (num < 0) { prefix = '负'; num = Math.abs(num); }
+  const totalFen = Math.round(num * 100);
+  if (totalFen === 0) return '零元整';
+  const digits = ['零', '壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖'];
+  const radices = ['', '拾', '佰', '仟'];
+  const bigRadices = ['', '万', '亿', '兆'];
+  const intPart = Math.floor(totalFen / 100);
+  const jiao = Math.floor((totalFen % 100) / 10);
+  const fen = totalFen % 10;
+
+  let res = '';
+  if (intPart > 0) {
+    const intStr = String(intPart);
+    let zeroCount = 0;
+    for (let i = 0; i < intStr.length; i++) {
+      const p = intStr.length - 1 - i;
+      const d = intStr.charCodeAt(i) - 48;
+      const q = Math.floor(p / 4);
+      const m = p % 4;
+      if (d === 0) {
+        zeroCount++;
+      } else {
+        if (zeroCount > 0) res += digits[0];
+        zeroCount = 0;
+        res += digits[d] + radices[m];
+      }
+      if (m === 0 && zeroCount < 4) {
+        res += bigRadices[q];
+        zeroCount = 0;
+      }
+    }
+    res += '元';
+  }
+  if (jiao === 0 && fen === 0) {
+    res += '整';
+  } else {
+    if (jiao > 0) res += digits[jiao] + '角';
+    else if (intPart > 0) res += '零';
+    if (fen > 0) res += digits[fen] + '分';
+    else res += '整';
+  }
+  return prefix + res;
 }
 function isSimpleFeeItem(it) {
   const q = Number(it.qty) || 0;
@@ -2629,7 +2685,6 @@ function openStatementModal() {
     showPendingBlockModal(ent, m);
     return;
   }
-  document.getElementById('stmtShopInput').value = db.shopName || '名烟名酒往来账务';
   state.stmtFilter = 'sinceZero';
   document.querySelectorAll('[data-sf]').forEach(b => b.classList.toggle('active', b.dataset.sf === 'sinceZero'));
   document.getElementById('stmtCustomRange').classList.add('hidden');
@@ -2783,26 +2838,16 @@ function renderStatement() {
   document.getElementById('stmtPaper').innerHTML = `
     <div class="stmt-accent"></div>
     <div class="stmt-inner">
-      <div class="stmt-header">
+      <div class="stmt-party" style="padding: 4px 0 14px; align-items: flex-start;">
         <div>
-          <div class="stmt-shop">${esc(shopName)}</div>
-          <div class="stmt-title">${isSup ? '上家进货对账单' : '客户往来对账单'}</div>
-        </div>
-        <div class="stmt-meta">
-          <div>单号：${docNo}</div>
-          <div>出单日期：${issueDate}</div>
-          <div>对账周期：${periodRange}</div>
-        </div>
-      </div>
-
-      <div class="stmt-party">
-        <div>
-          <div class="stmt-party-name">${esc(ent.name)}</div>
+          <div class="stmt-party-name" style="font-size:20px;">${esc(ent.name)}</div>
           ${ent.phone ? `<div class="stmt-party-sub">${esc(ent.phone)}</div>` : ''}
+          <div class="stmt-party-meta">账期：${periodRange} · 出单：${issueDate}</div>
         </div>
         <div class="stmt-due-box">
           <div class="stmt-due-label">${isSup ? '当前应付余额' : '当前尚欠余额'}${closingBal > 0 ? '（未结 ' + orderCountInPeriod + ' 笔）' : ''}</div>
           <div class="stmt-due-val ${closingBal <= 0 ? 'zero' : ''}">${fmtMoney(closingBal)}</div>
+          <div class="stmt-due-cn">${amountToChinese(closingBal)}</div>
           ${lastPayHtml}
           ${extraHtml}
         </div>
@@ -2831,7 +2876,7 @@ function renderStatement() {
       ${payFootnote}
       <div class="stmt-footer">
         <span>以上账目明细请核对确认，如有疑问请随时联系。</span>
-        <span>${shopName}</span>
+        <span>单号：${docNo}</span>
       </div>
     </div>
   `;
@@ -2867,10 +2912,7 @@ function closeImgPreview() {
   document.getElementById('imgPreviewOverlay').classList.add('hidden');
 }
 
-function exportStatementPNG() {
-  const data = buildStatementData();
-  if (!data) return;
-  if (data.m.hasPendingPrice) { closeModal('statementModal'); showPendingBlockModal(data.ent, data.m); return; }
+function buildStatementCanvas(data) {
   const { ent, isSup, m, periodTxs, periodPayTxs, openingBal, periodPaid, closingBal, orderCountInPeriod, periodRange, docNo, shopName, issueDate } = data;
 
   const W = 820;
@@ -2928,14 +2970,12 @@ function exportStatementPNG() {
     return { tx, subLabel, lines, rowH };
   });
 
-  // Extra line under last-pay tags (only if periodPaid > 0 or openingBal > 0)
   const extraParts = [];
   if (openingBal > 0) extraParts.push('期初结余 ' + fmtCompactMoney(openingBal));
   if (periodPaid > 0) extraParts.push('本期已还 ' + fmtCompactMoney(periodPaid));
   const hasExtra = extraParts.length > 0;
   const hasLastPay = !!m.lastPay || (closingBal > 0 && !!m.daysLabel);
 
-  // Footnote if >=2 payments
   let footLines = [];
   let footH = 0;
   if (periodPayTxs.length >= 2) {
@@ -2946,13 +2986,13 @@ function exportStatementPNG() {
     footH = footLines.length * 18 + 20;
   }
 
-  const headerH = 82;
-  const partyH = 66 + (hasLastPay ? 26 : 0) + (hasExtra ? 18 : 0);
+  // Compact unified 2-column header (no shop name, no big title, smaller uppercase RMB without "大写：")
+  const partyH = 82 + (hasLastPay ? 26 : 0) + (hasExtra ? 18 : 0);
   const thH = 36;
   const rowsTotalH = laidRows.length ? laidRows.reduce((s, r) => s + r.rowH, 0) : 52;
   const totalRowH = 40;
   const footerH = 46;
-  const H = 6 + PAD + headerH + partyH + 10 + thH + rowsTotalH + totalRowH + (footH ? footH + 12 : 0) + footerH + 10;
+  const H = 6 + PAD + partyH + 10 + thH + rowsTotalH + totalRowH + (footH ? footH + 12 : 0) + footerH + 10;
 
   const canvas = document.createElement('canvas');
   canvas.width = W * scale;
@@ -2970,51 +3010,39 @@ function exportStatementPNG() {
 
   let y = 6 + PAD;
 
-  // Header
-  ctx.fillStyle = '#64748b';
-  ctx.font = '12px ' + fontBase;
+  // Left side: Party Name, optional Phone, Period & Issue Date
   ctx.textAlign = 'left';
-  ctx.fillText(shopName, PAD, y + 12);
-
   ctx.fillStyle = '#0f172a';
   ctx.font = 'bold 24px ' + fontBase;
-  ctx.fillText(isSup ? '上家进货对账单' : '客户往来对账单', PAD, y + 44);
-
-  ctx.textAlign = 'right';
-  ctx.fillStyle = '#64748b';
-  ctx.font = '12px ' + fontBase;
-  ctx.fillText('单号：' + docNo, W - PAD, y + 12);
-  ctx.fillText('出单日期：' + issueDate, W - PAD, y + 31);
-  ctx.fillText('对账周期：' + periodRange, W - PAD, y + 50);
-
-  y += headerH - 12;
-  ctx.strokeStyle = '#e2e8f0';
-  ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke();
-  y += 12;
-
-  // Party + Current Due + Reference-style small last-payment tags right below balance
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#0f172a';
-  ctx.font = 'bold 22px ' + fontBase;
-  ctx.fillText(ent.name, PAD, y + 28);
+  ctx.fillText(ent.name, PAD, y + 26);
+  let leftY = y + 48;
   const subParty = ent.phone || '';
   if (subParty) {
     ctx.fillStyle = '#64748b';
     ctx.font = '12.5px ' + fontBase;
-    ctx.fillText(subParty, PAD, y + 50);
+    ctx.fillText(subParty, PAD, leftY);
+    leftY += 20;
   }
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '11.5px ' + fontBase;
+  ctx.fillText(`账期：${periodRange}  ·  出单：${issueDate}`, PAD, leftY);
 
+  // Right side: Due Label, Balance, small subtle Uppercase RMB (no "大写："), Last Payment tags
   ctx.textAlign = 'right';
   ctx.fillStyle = '#64748b';
-  ctx.font = '12px ' + fontBase;
+  ctx.font = '11.5px ' + fontBase;
   const dueLabel = (isSup ? '当前应付余额' : '当前尚欠余额') + (closingBal > 0 ? `（未结 ${orderCountInPeriod} 笔）` : '');
-  ctx.fillText(dueLabel, W - PAD, y + 14);
+  ctx.fillText(dueLabel, W - PAD, y + 12);
   ctx.fillStyle = closingBal > 0 ? primaryCol : '#059669';
   ctx.font = 'bold 28px ' + fontBase;
-  ctx.fillText(fmtMoney(closingBal), W - PAD, y + 48);
+  ctx.fillText(fmtMoney(closingBal), W - PAD, y + 46);
 
-  let tagY = y + 58;
+  // Smaller subtle Uppercase RMB right-aligned directly underneath balance
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '10.5px ' + fontBase;
+  ctx.fillText(amountToChinese(closingBal), W - PAD, y + 63);
+
+  let tagY = y + 73;
   if (m.lastPay) {
     const d = daysSince(m.lastPay.date);
     const tDate = `${isSup ? '上次付款于' : '上次到账于'} ${m.lastPay.date}`;
@@ -3029,14 +3057,12 @@ function exportStatementPNG() {
     const wDate = ctx.measureText(tDate).width + 12;
 
     let rx = W - PAD;
-    // Draw Amount text on far right
     ctx.textAlign = 'right';
     ctx.fillStyle = '#64748b';
     ctx.font = '11.5px ' + fontBase;
     ctx.fillText(tAmt, rx, tagY + 14);
     rx -= (wAmt + 7);
 
-    // Draw Days pill with subtle bottom underline
     ctx.fillStyle = '#f1f5f9';
     ctx.fillRect(rx - wDays, tagY, wDays, 20);
     ctx.strokeStyle = '#94a3b8';
@@ -3048,7 +3074,6 @@ function exportStatementPNG() {
     ctx.fillText(tDays, rx - wDays / 2, tagY + 14);
     rx -= (wDays + 7);
 
-    // Draw Date pill
     ctx.fillStyle = '#f7f5f2';
     ctx.fillRect(rx - wDate, tagY, wDate, 20);
     ctx.textAlign = 'center';
@@ -3096,6 +3121,9 @@ function exportStatementPNG() {
 
   y += partyH + 10;
 
+  // Track safe Y break positions for clean multi-page PDF pagination
+  const rowBreaks = [y];
+
   // Table Header
   ctx.fillStyle = '#f8fafc';
   ctx.fillRect(PAD, y, CW, thH);
@@ -3113,6 +3141,7 @@ function exportStatementPNG() {
   ctx.fillText('本次付款', colX[3] + colW[3] - 8, y + 23);
   ctx.fillText('当笔后尚欠', colX[4] + colW[4] - 10, y + 23);
   y += thH;
+  rowBreaks.push(y);
 
   // Table Rows
   if (!laidRows.length) {
@@ -3121,6 +3150,7 @@ function exportStatementPNG() {
     ctx.font = '13px ' + fontBase;
     ctx.fillText('该周期内暂无往来记录', W / 2, y + 32);
     y += 52;
+    rowBreaks.push(y);
   } else {
     laidRows.forEach(r => {
       const { tx, subLabel, lines, rowH } = r;
@@ -3130,7 +3160,6 @@ function exportStatementPNG() {
         ctx.fillStyle = '#10b981';
         ctx.fillRect(PAD, y, 4, rowH);
       }
-      // Date
       ctx.textAlign = 'left';
       ctx.fillStyle = '#0f172a';
       ctx.font = '12.5px ' + fontBase;
@@ -3140,7 +3169,6 @@ function exportStatementPNG() {
         ctx.font = '11px ' + fontBase;
         ctx.fillText(subLabel, colX[0] + 10, y + 38);
       }
-      // Items (Scheme 1: bold name + muted spec)
       lines.forEach((ln, li) => {
         const ly = y + 22 + li * 22;
         let curX = colX[1] + 8;
@@ -3163,7 +3191,6 @@ function exportStatementPNG() {
           ctx.fillText(ln.right, colX[1] + colW[1] - 8, ly);
         }
       });
-      // Numbers
       ctx.textAlign = 'right';
       if (tx.type === 'out') {
         ctx.fillStyle = '#0f172a';
@@ -3187,6 +3214,7 @@ function exportStatementPNG() {
       y += rowH;
       ctx.strokeStyle = '#e2e8f0';
       ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke();
+      rowBreaks.push(y);
     });
   }
 
@@ -3211,6 +3239,7 @@ function exportStatementPNG() {
   ctx.fillStyle = closingBal > 0 ? '#dc2626' : '#059669';
   ctx.fillText(fmtMoney(closingBal), colX[4] + colW[4] - 10, y + 25);
   y += totalRowH;
+  rowBreaks.push(y);
 
   // Footnote
   if (footLines.length) {
@@ -3233,18 +3262,178 @@ function exportStatementPNG() {
   ctx.font = '11.5px ' + fontBase;
   ctx.fillText('以上账目明细请核对确认，如有疑问请随时联系。', PAD, y);
   ctx.textAlign = 'right';
-  ctx.fillText(shopName, W - PAD, y);
+  ctx.fillText('单号：' + docNo, W - PAD, y);
 
-  showCanvasPreview(canvas, `${ent.name}_对账单_${issueDate}.png`);
+  return { canvas, rowBreaks, width: W, height: H, scale };
 }
 
-function exportStatementPDF() {
-  const ent = getSelectedEntity();
-  if (ent) {
-    const m = calcEntityMetrics(ent);
-    if (m.hasPendingPrice) { closeModal('statementModal'); showPendingBlockModal(ent, m); return; }
+function exportStatementPNG() {
+  const data = buildStatementData();
+  if (!data) return;
+  if (data.m.hasPendingPrice) { closeModal('statementModal'); showPendingBlockModal(data.ent, data.m); return; }
+  const { canvas } = buildStatementCanvas(data);
+  showCanvasPreview(canvas, `${data.ent.name}_对账单_${data.issueDate}.png`);
+}
+
+// Pure Native JS Binary A4 PDF 1.4 Generator (100% offline, works on iOS PWA / Safari / Desktop)
+function base64ToBytes(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+function buildA4PdfFromCanvas(srcCanvas, rowBreaks, scale) {
+  const pageW = 595.28;
+  const pageH = 841.89;
+  const margin = 16;
+  const drawW = pageW - margin * 2;
+  const drawH = pageH - margin * 2;
+
+  const logicalW = srcCanvas.width / scale;
+  const logicalH = srcCanvas.height / scale;
+  const maxSliceLogicalH = logicalW * (drawH / drawW);
+
+  // Split logicalH into clean page slices along rowBreaks so rows are never cut in half
+  const slices = [];
+  let curY = 0;
+  while (curY < logicalH - 1) {
+    let targetEnd = curY + maxSliceLogicalH;
+    if (targetEnd >= logicalH) {
+      slices.push({ y0: curY, y1: logicalH });
+      break;
+    }
+    let bestBreak = null;
+    for (let i = 0; i < rowBreaks.length; i++) {
+      const b = rowBreaks[i];
+      if (b > curY + 80 && b <= targetEnd) bestBreak = b;
+    }
+    const endY = bestBreak || targetEnd;
+    slices.push({ y0: curY, y1: endY });
+    curY = endY;
   }
-  window.print();
+
+  // Render each slice to JPEG bytes
+  const pageImgs = slices.map(sl => {
+    const sy = Math.round(sl.y0 * scale);
+    const sh = Math.max(2, Math.round((sl.y1 - sl.y0) * scale));
+    const sw = srcCanvas.width;
+    const c = document.createElement('canvas');
+    c.width = sw;
+    c.height = sh;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, sw, sh);
+    ctx.drawImage(srcCanvas, 0, sy, sw, sh, 0, 0, sw, sh);
+    const dataUrl = c.toDataURL('image/jpeg', 0.92);
+    const jpegBytes = base64ToBytes(dataUrl.split(',')[1]);
+    return { width: sw, height: sh, bytes: jpegBytes, logicalH: sl.y1 - sl.y0 };
+  });
+
+  const enc = new TextEncoder();
+  const chunks = [];
+  let byteLen = 0;
+  const pushStr = s => { const b = enc.encode(s); chunks.push(b); byteLen += b.length; };
+  const pushBytes = b => { chunks.push(b); byteLen += b.length; };
+
+  pushStr('%PDF-1.4\n%\xFF\xFF\xFF\xFF\n');
+
+  // Object numbering:
+  // 1: Catalog, 2: Pages
+  // For each page i (0..N-1): imgObj = 3 + i*3, contentObj = 4 + i*3, pageObj = 5 + i*3
+  const N = pageImgs.length;
+  const totalObjs = 2 + N * 3;
+  const offsets = new Array(totalObjs + 1).fill(0);
+
+  // Obj 1: Catalog
+  offsets[1] = byteLen;
+  pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+  // Obj 2: Pages
+  const kids = [];
+  for (let i = 0; i < N; i++) kids.push((5 + i * 3) + ' 0 R');
+  offsets[2] = byteLen;
+  pushStr(`2 0 obj\n<< /Type /Pages /Count ${N} /Kids [ ${kids.join(' ')} ] >>\nendobj\n`);
+
+  for (let i = 0; i < N; i++) {
+    const img = pageImgs[i];
+    const imgObj = 3 + i * 3;
+    const contentObj = 4 + i * 3;
+    const pageObj = 5 + i * 3;
+    const imgName = 'Im' + (i + 1);
+
+    // Image XObject
+    offsets[imgObj] = byteLen;
+    pushStr(`${imgObj} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${img.width} /Height ${img.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.bytes.length} >>\nstream\n`);
+    pushBytes(img.bytes);
+    pushStr('\nendstream\nendobj\n');
+
+    // Content Stream (align top of A4 page)
+    const placedH = drawW * (img.height / img.width);
+    const posY = (pageH - margin - placedH).toFixed(2);
+    const contentStr = `q\n${drawW.toFixed(2)} 0 0 ${placedH.toFixed(2)} ${margin.toFixed(2)} ${posY} cm\n/${imgName} Do\nQ\n`;
+    const contentBytes = enc.encode(contentStr);
+    offsets[contentObj] = byteLen;
+    pushStr(`${contentObj} 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n`);
+    pushBytes(contentBytes);
+    pushStr('endstream\nendobj\n');
+
+    // Page Object
+    offsets[pageObj] = byteLen;
+    pushStr(`${pageObj} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW.toFixed(2)} ${pageH.toFixed(2)}] /Resources << /XObject << /${imgName} ${imgObj} 0 R >> >> /Contents ${contentObj} 0 R >>\nendobj\n`);
+  }
+
+  // Xref table
+  const xrefStart = byteLen;
+  pushStr(`xref\n0 ${totalObjs + 1}\n`);
+  pushStr('0000000000 65535 f \n');
+  for (let id = 1; id <= totalObjs; id++) {
+    pushStr(String(offsets[id]).padStart(10, '0') + ' 00000 n \n');
+  }
+  pushStr(`trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+
+  return new Blob(chunks, { type: 'application/pdf' });
+}
+
+async function exportStatementPDF() {
+  const data = buildStatementData();
+  if (!data) return;
+  if (data.m.hasPendingPrice) { closeModal('statementModal'); showPendingBlockModal(data.ent, data.m); return; }
+
+  try {
+    showToast('正在生成 A4 PDF...');
+    const { canvas, rowBreaks, scale } = buildStatementCanvas(data);
+    const pdfBlob = buildA4PdfFromCanvas(canvas, rowBreaks, scale);
+    const filename = `${data.ent.name}_对账单_${data.issueDate}.pdf`;
+
+    // On mobile (iOS Safari / PWA / Android), try native Share Sheet first so user can send directly to WeChat or Save to Files
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    if (isMobile && navigator.share && typeof File !== 'undefined') {
+      try {
+        const pdfFile = new File([pdfBlob], filename, { type: 'application/pdf' });
+        if (!navigator.canShare || navigator.canShare({ files: [pdfFile] })) {
+          await navigator.share({ files: [pdfFile], title: filename });
+          return;
+        }
+      } catch (shareErr) {
+        if (shareErr && shareErr.name === 'AbortError') return;
+      }
+    }
+
+    // Standard direct file download (works on Desktop & browsers)
+    const url = URL.createObjectURL(pdfBlob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    showToast('A4 PDF 已导出：' + filename);
+  } catch (err) {
+    showToast('PDF 导出失败，尝试调用系统打印');
+    try { window.print(); } catch (e) {}
+  }
 }
 
 // ========== EXPORT GLOBAL STATS PNG ==========
