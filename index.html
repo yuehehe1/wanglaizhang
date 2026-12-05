@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v15</title>
+<title>烟酒往来账 v16</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -371,57 +371,72 @@ html.is-standalone .app-shell { height: 100vh; }
 .modal-body .input { height: 34px; }
 #paymentModal #payAmount { height: 38px !important; font-size: 18px !important; }
 #paymentModal .pm-btn { padding: 5px 4px; }
-/* v15 Order Modal: Split Picker (Wide >=720px) + Grid Drawer (Outer <720px) with Pinned Header & Footer */
+/* v16 Order Modal: Centered Wide Layout + Ultra-Compact Detail & Locked View (anti-float untouched) */
 #orderModalBox {
-  max-width: 900px;
-  height: min(600px, calc(100vh - 20px - var(--safe-top)));
+  max-width: 800px;
+  height: min(560px, calc(100vh - 44px - var(--safe-top)));
 }
 #orderModalBox.is-locked {
-  max-width: 660px;
+  max-width: 520px;
   height: auto;
-  max-height: calc(100vh - 20px - var(--safe-top));
+  max-height: calc(100vh - 44px - var(--safe-top));
+}
+@media (min-width: 720px) {
+  #orderModal {
+    padding: calc(18px + var(--safe-top)) 24px 18px;
+  }
+  #orderModalBox {
+    margin: auto;
+  }
 }
 .ord-top-bar {
-  padding: 8px 14px; border-bottom: 1px solid var(--border); background: #fff;
+  padding: 7px 14px; border-bottom: 1px solid var(--border); background: #fff;
   flex-shrink: 0; display: flex; flex-direction: column; gap: 6px;
 }
 .ord-top-bar .entry-top-row { margin-bottom: 0; }
-.ord-top-bar .entry-date { height: 30px; }
-.ord-top-bar .lock-banner { margin-bottom: 0; }
+.ord-top-bar .entry-date { height: 29px; }
+.ord-locked-meta {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 12.5px; color: var(--text-2); font-variant-numeric: tabular-nums;
+}
+.ord-locked-pill {
+  font-size: 11px; padding: 2px 8px; border-radius: 99px;
+  background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; white-space: nowrap;
+}
 .ord-mobile-actions {
   display: none; grid-template-columns: 1.55fr 1fr 1fr; gap: 6px;
 }
-.ord-mobile-actions .btn { padding: 7px 6px; font-size: 12.5px; }
+.ord-mobile-actions .btn { padding: 6px 6px; font-size: 12.5px; }
 
 .ord-workspace {
   flex: 1; min-height: 0; display: flex; overflow: hidden; position: relative; background: #fff;
 }
 .ord-picker-pane {
-  width: 318px; flex-shrink: 0; border-right: 1px solid var(--border); background: #f8fafc;
+  width: 296px; flex-shrink: 0; border-right: 1px solid var(--border); background: #f8fafc;
   display: flex; flex-direction: column; min-height: 0; overflow: hidden;
 }
 .ord-picker-head {
-  padding: 8px 10px; border-bottom: 1px solid var(--border); background: #f8fafc;
-  flex-shrink: 0; display: flex; flex-direction: column; gap: 6px;
+  padding: 7px 9px; border-bottom: 1px solid var(--border); background: #f8fafc;
+  flex-shrink: 0; display: flex; flex-direction: column; gap: 5px;
 }
 .ord-picker-mobile-bar {
   display: none; align-items: center; justify-content: space-between; gap: 8px;
 }
 .ord-picker-search-wrap { position: relative; display: flex; align-items: center; }
 .ord-picker-search {
-  width: 100%; height: 32px; border: 1px solid var(--border); border-radius: 7px;
-  padding: 0 28px 0 9px; background: #fff; color: var(--text); font-size: 13px; outline: none;
+  width: 100%; height: 30px; border: 1px solid var(--border); border-radius: 7px;
+  padding: 0 26px 0 8px; background: #fff; color: var(--text); font-size: 13px; outline: none;
 }
 .ord-picker-search:focus { border-color: var(--accent); }
 .ord-picker-clear {
-  position: absolute; right: 4px; width: 22px; height: 22px; border-radius: 50%;
+  position: absolute; right: 4px; width: 20px; height: 20px; border-radius: 50%;
   background: #e2e8f0; color: #475569; font-size: 12px; display: flex; align-items: center; justify-content: center;
 }
 .ord-picker-quick-row {
   display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 5px;
 }
 .ord-quick-btn {
-  padding: 5px 4px; border-radius: 7px; font-size: 11.5px; font-weight: 600; text-align: center;
+  padding: 4px 4px; border-radius: 6px; font-size: 11.5px; font-weight: 600; text-align: center;
   border: 1px solid var(--border); background: #fff; color: var(--text-2); white-space: nowrap;
 }
 .ord-quick-btn.freight { background: #fffbeb; color: #92400e; border-color: #fcd34d; }
@@ -429,38 +444,38 @@ html.is-standalone .app-shell { height: 100vh; }
 
 .ord-picker-grid {
   flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
-  padding: 8px 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px; align-content: start;
+  padding: 7px 9px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px; align-content: start;
 }
 .cat-tile {
-  position: relative; text-align: left; padding: 8px 9px; border-radius: 9px;
+  position: relative; text-align: left; padding: 6px 8px; border-radius: 8px;
   background: #fff; border: 1px solid var(--border); box-shadow: 0 1px 2px rgba(15,23,42,0.03);
-  display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
-  min-height: 58px; transition: border-color 0.12s, transform 0.08s;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 3px;
+  min-height: 50px; transition: border-color 0.12s, transform 0.08s;
 }
 .cat-tile:active { transform: scale(0.97); }
 .cat-tile.in-order {
   border-color: var(--primary); background: var(--primary-soft);
 }
 .cat-tile-name {
-  font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.3;
+  font-size: 12.5px; font-weight: 700; color: var(--text); line-height: 1.25;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-  padding-right: 18px;
+  padding-right: 16px;
 }
 .cat-tile-price {
-  font-size: 11.5px; color: var(--text-2); font-variant-numeric: tabular-nums;
+  font-size: 11px; color: var(--text-2); font-variant-numeric: tabular-nums;
 }
 .cat-tile-price strong { color: var(--primary); font-weight: 700; }
 .cat-tile-badge {
-  position: absolute; top: 5px; right: 5px; min-width: 20px; height: 18px; padding: 0 5px;
-  border-radius: 99px; background: var(--primary); color: #fff; font-size: 10.5px; font-weight: 700;
+  position: absolute; top: 4px; right: 4px; min-width: 18px; height: 17px; padding: 0 4px;
+  border-radius: 99px; background: var(--primary); color: #fff; font-size: 10px; font-weight: 700;
   display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums;
 }
 .ord-picker-empty {
-  grid-column: 1 / -1; text-align: center; padding: 20px 8px; color: var(--text-3); font-size: 12px;
+  grid-column: 1 / -1; text-align: center; padding: 18px 8px; color: var(--text-3); font-size: 12px;
 }
 .ord-picker-done-bar {
-  display: none; padding: 8px 10px; border-top: 1px solid var(--border); background: #fff;
+  display: none; padding: 7px 10px; border-top: 1px solid var(--border); background: #fff;
   align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
 }
 
@@ -468,22 +483,24 @@ html.is-standalone .app-shell { height: 100vh; }
   flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: #fff;
 }
 .ord-detail-subhead {
-  padding: 6px 12px; border-bottom: 1px solid var(--border-light); background: #fcfcfd;
+  padding: 5px 12px; border-bottom: 1px solid var(--border-light); background: #fcfcfd;
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   font-size: 11.5px; color: var(--text-2); flex-shrink: 0;
 }
 .ord-rows-scroll {
   flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
-  padding: 8px 12px; display: flex; flex-direction: column; gap: 7px;
+  padding: 6px 12px; display: flex; flex-direction: column; gap: 5px;
 }
 .ord-empty-state {
-  border: 1.5px dashed #cbd5e1; border-radius: 10px; padding: 24px 14px; text-align: center;
+  border: 1.5px dashed #cbd5e1; border-radius: 10px; padding: 22px 14px; text-align: center;
   color: var(--text-3); background: #f8fafc; font-size: 12.5px; line-height: 1.6;
 }
 .ord-empty-state strong { color: var(--text-2); display: block; margin-bottom: 4px; font-size: 13.5px; }
+
+/* Compact Editable Item Card */
 .ord-line-card {
-  background: #f8fafc; border: 1px solid var(--border); border-radius: 9px;
-  padding: 7px 8px; display: flex; flex-direction: column; gap: 5px;
+  background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
+  padding: 5px 7px; display: flex; flex-direction: column; gap: 4px;
   transition: border-color 0.15s, background 0.15s;
 }
 .ord-line-card.pending {
@@ -493,34 +510,61 @@ html.is-standalone .app-shell { height: 100vh; }
   border-color: var(--primary); background: var(--primary-soft);
 }
 .ord-line-top {
-  display: flex; align-items: center; gap: 6px;
+  display: flex; align-items: center; gap: 5px;
 }
 .ord-line-top .pos-name-input {
-  flex: 1; min-width: 0; height: 30px; font-weight: 600;
+  flex: 1; min-width: 0; height: 28px; font-weight: 600; font-size: 13px;
 }
 .ord-line-top .pos-sub {
-  flex-shrink: 0; min-width: 68px; text-align: right; font-size: 12.5px; font-weight: 700; color: var(--text);
+  flex-shrink: 0; min-width: 64px; text-align: right; font-size: 12.5px; font-weight: 700; color: var(--text);
 }
 .ord-line-top .pos-del {
-  flex-shrink: 0; width: 26px; height: 26px;
+  flex-shrink: 0; width: 24px; height: 24px; font-size: 14px;
 }
 .ord-line-bot {
-  display: grid; grid-template-columns: 88px 54px auto minmax(78px, 1fr); gap: 5px; align-items: center;
+  display: grid; grid-template-columns: 84px 52px auto minmax(74px, 1fr); gap: 5px; align-items: center;
 }
-.ord-line-bot .qty-wrap { height: 30px; }
-.ord-line-bot .pos-input { height: 30px; }
+.ord-line-bot .qty-wrap { height: 27px; }
+.ord-line-bot .pos-input { height: 27px; font-size: 12.5px; }
 .ord-line-bot .pos-price-input.missing {
   border-color: #f59e0b; background: #fff;
 }
 .ord-line-mul {
-  font-size: 12px; color: var(--text-3); text-align: center; user-select: none;
+  font-size: 11.5px; color: var(--text-3); text-align: center; user-select: none;
 }
+
+/* Ultra-Compact Read-Only Locked Receipt List (both Inner & Outer screens) */
+.ord-view-list {
+  display: flex; flex-direction: column;
+}
+.ord-view-row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  padding: 7px 2px; border-bottom: 1px solid #f1f5f9;
+}
+.ord-view-row:last-child { border-bottom: none; }
+.ord-view-left {
+  min-width: 0; flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px;
+}
+.ord-view-name {
+  font-size: 13.5px; font-weight: 600; color: var(--text);
+}
+.ord-view-spec {
+  font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums;
+}
+.ord-view-amt {
+  flex-shrink: 0; font-size: 13.5px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums;
+}
+.ord-view-note {
+  margin-top: 6px; padding: 6px 8px; background: #f8fafc; border: 1px dashed #cbd5e1;
+  border-radius: 7px; font-size: 12px; color: #475569; display: flex; align-items: flex-start; gap: 6px;
+}
+
 .ord-note-dock {
-  padding: 7px 12px 8px; border-top: 1px solid var(--border); background: #fcfcfd;
+  padding: 6px 12px 7px; border-top: 1px solid var(--border); background: #fcfcfd;
   flex-shrink: 0;
 }
-.ord-note-dock .note-quick-row { margin-top: 0; margin-bottom: 4px; }
-.ord-note-dock .pos-input { height: 30px; }
+.ord-note-dock .note-quick-row { margin-top: 0; margin-bottom: 3px; }
+.ord-note-dock .pos-input { height: 29px; }
 
 /* High-Density POS Order Entry */
 .entry-top-row {
@@ -780,6 +824,9 @@ html.is-standalone .app-shell { height: 100vh; }
 .modal-box.is-locked .ord-picker-pane,
 .modal-box.is-locked .ord-mobile-actions,
 .modal-box.is-locked .ord-manual-inline-btn,
+.modal-box.is-locked .ord-edit-date-row,
+.modal-box.is-locked .ord-detail-subhead,
+.modal-box.is-locked .ord-note-dock,
 .modal-box.is-locked .add-line-btn,
 .modal-box.is-locked .pos-del,
 .modal-box.is-locked .qty-btn,
@@ -893,6 +940,7 @@ html.is-standalone .app-shell { height: 100vh; }
   .modal-mask { padding: calc(8px + var(--safe-top)) 6px 6px; align-items: flex-start; }
   .modal-box { max-height: 92%; border-radius: 14px; }
   #orderModalBox { height: min(86vh, calc(100vh - 20px - var(--safe-top))); }
+  #orderModalBox.is-locked { height: auto; max-height: calc(100vh - 24px - var(--safe-top)); }
   .ord-mobile-actions { display: grid; }
   .ord-picker-pane {
     display: none; position: absolute; inset: 0; width: 100%; border-right: none; z-index: 15;
@@ -976,11 +1024,11 @@ html.is-standalone .app-shell { height: 100vh; }
   .modal-title { font-size: 14px; }
   .modal-body { padding: 10px; }
   .modal-foot { padding: 9px 10px; gap: 6px; }
-  #orderModal .modal-foot { flex-direction: column; align-items: stretch; gap: 7px; }
-  #orderModal .entry-total-wrap { width: 100%; justify-content: flex-start; flex-wrap: wrap; align-items: center; gap: 6px; }
+  #orderModalBox:not(.is-locked) .modal-foot { flex-direction: column; align-items: stretch; gap: 7px; }
+  #orderModalBox:not(.is-locked) .entry-total-wrap { width: 100%; justify-content: flex-start; flex-wrap: wrap; align-items: center; gap: 6px; }
+  #orderModalBox:not(.is-locked) .modal-foot > div:last-child { width: 100%; }
+  #orderModalBox:not(.is-locked) .modal-foot > div:last-child .btn { flex: 1; padding: 9px 6px; }
   #orderModal .entry-total-num { font-size: 17px; }
-  #orderModal .modal-foot > div:last-child { width: 100%; }
-  #orderModal .modal-foot > div:last-child .btn { flex: 1; padding: 9px 6px; }
   #statementModal .modal-foot > span { display: none; }
   #statementModal .modal-foot > div { width: 100%; }
   #statementModal .modal-foot > div .btn { flex: 1; padding: 9px 6px; font-size: 12px; }
@@ -1161,7 +1209,7 @@ html.is-standalone .app-shell { height: 100vh; }
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v15</span></div>
+        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v16</span></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -1287,10 +1335,11 @@ html.is-standalone .app-shell { height: 100vh; }
 
     <!-- Pinned Top Date & Mobile Quick Bar (never scrolls off screen) -->
     <div class="ord-top-bar">
-      <div id="ordLockBanner" class="lock-banner hidden">
-        <span>🔒 <strong>已锁定防误触</strong>（只读查看，点下方「解锁修改」后方可改动）</span>
+      <div id="ordLockBanner" class="ord-locked-meta hidden">
+        <span id="ordLockedDateText">📅 2026-12-05</span>
+        <span class="ord-locked-pill">🔒 已锁定 · 防误触</span>
       </div>
-      <div class="entry-top-row">
+      <div class="entry-top-row ord-edit-date-row">
         <input id="ordDate" class="entry-date" type="date">
         <button class="btn btn-outline btn-xs entry-date-quick" onclick="setInputDate('ordDate',0)">今天</button>
         <button class="btn btn-outline btn-xs entry-date-quick" onclick="setInputDate('ordDate',-1)">昨天</button>
@@ -1336,7 +1385,8 @@ html.is-standalone .app-shell { height: 100vh; }
           <button type="button" class="btn btn-soft btn-xs ord-manual-inline-btn hide-xs" onclick="addPosRow(false)">+ 手输一行</button>
         </div>
         <div id="ordRowsScroll" class="ord-rows-scroll">
-          <div id="posRows" class="pos-rows" style="gap:7px;"></div>
+          <div id="posRows" class="pos-rows" style="gap:5px;"></div>
+          <div id="ordViewNoteBox" class="ord-view-note hidden"></div>
           <div id="ordAuditBox" class="audit-box hidden"></div>
         </div>
         <div class="ord-note-dock">
@@ -2519,6 +2569,7 @@ function deleteEntity() {
 // ========== HIGH-DENSITY POS ORDER ENTRY (v15 Option 2) ==========
 let posItems = [];
 let _lastFlashIdx = -1;
+let _orderModalLocked = false;
 
 function openMobileCatalogPicker() {
   if (document.activeElement && typeof document.activeElement.blur === 'function') {
@@ -2545,18 +2596,36 @@ function clearOrderPickerSearch() {
 }
 
 function setOrderModalLocked(locked) {
+  _orderModalLocked = !!locked;
   const box = document.getElementById('orderModalBox');
   const isEdit = !!state.editingTxId;
-  box.classList.toggle('is-locked', locked);
-  if (locked) box.classList.remove('picker-open');
-  document.getElementById('ordLockBanner').classList.toggle('hidden', !locked);
-  document.getElementById('ordUnlockBtn').classList.toggle('hidden', !locked);
-  document.getElementById('ordSaveBtn').classList.toggle('hidden', locked);
-  document.getElementById('ordSaveNextBtn').classList.toggle('hidden', locked || isEdit);
-  document.getElementById('ordDelBtn').classList.toggle('hidden', locked || !isEdit);
-  document.getElementById('ordDate').disabled = locked;
-  document.getElementById('ordNote').readOnly = locked;
-  document.querySelectorAll('#posRows input, #posRows select').forEach(el => { el.disabled = locked; });
+  box.classList.toggle('is-locked', _orderModalLocked);
+  if (_orderModalLocked) box.classList.remove('picker-open');
+  document.getElementById('ordLockBanner').classList.toggle('hidden', !_orderModalLocked);
+  document.getElementById('ordUnlockBtn').classList.toggle('hidden', !_orderModalLocked);
+  document.getElementById('ordSaveBtn').classList.toggle('hidden', _orderModalLocked);
+  document.getElementById('ordSaveNextBtn').classList.toggle('hidden', _orderModalLocked || isEdit);
+  document.getElementById('ordDelBtn').classList.toggle('hidden', _orderModalLocked || !isEdit);
+  document.getElementById('ordDate').disabled = _orderModalLocked;
+  document.getElementById('ordNote').readOnly = _orderModalLocked;
+
+  // Sync compact locked date & read-only note display
+  const dateVal = document.getElementById('ordDate').value || todayStr(0);
+  const lockedDateEl = document.getElementById('ordLockedDateText');
+  if (lockedDateEl) lockedDateEl.textContent = dateVal + ' · 共 ' + posItems.length + ' 项';
+
+  const noteVal = (document.getElementById('ordNote').value || '').trim();
+  const viewNoteEl = document.getElementById('ordViewNoteBox');
+  if (viewNoteEl) {
+    if (_orderModalLocked && noteVal) {
+      viewNoteEl.classList.remove('hidden');
+      viewNoteEl.innerHTML = `<span class="internal-tag">内部备注</span><span>${esc(noteVal)}</span>`;
+    } else {
+      viewNoteEl.classList.add('hidden');
+      viewNoteEl.innerHTML = '';
+    }
+  }
+  renderPosRows();
 }
 
 function unlockOrderModal() {
@@ -2594,10 +2663,9 @@ function openOrderModal(txId, forceUnlock) {
     ? tx.items.map(it => ({ name: it.name, qty: it.qty, unit: it.unit || '箱', price: isPriceMissing(it.price) ? '' : it.price }))
     : [];
 
-  renderPosRows();
-  renderOrderCatalogGrid();
   renderAuditBox('ordAuditBox', tx);
   setOrderModalLocked(shouldLock);
+  renderOrderCatalogGrid();
   openModal('orderModal');
 }
 
@@ -2771,6 +2839,34 @@ function updatePosTotalsOnly() {
 
 function renderPosRows() {
   const container = document.getElementById('posRows');
+  if (_orderModalLocked) {
+    if (!posItems.length) {
+      container.innerHTML = `<div class="ord-empty-state">暂无明细</div>`;
+    } else {
+      container.innerHTML = `<div class="ord-view-list">` + posItems.map(it => {
+        const missing = isPriceMissing(it.price);
+        const sub = missing ? 0 : (Number(it.qty) || 0) * (Number(it.price) || 0);
+        const specHtml = isSimpleFeeItem(it)
+          ? ''
+          : `<span class="ord-view-spec">${fmtPlain(it.qty)}${esc(it.unit || '')}${missing ? '' : (' × ¥' + fmtPlain(it.price))}</span>`;
+        const amtHtml = missing
+          ? `<span class="ord-view-amt" style="color:#d97706;">待定价</span>`
+          : `<span class="ord-view-amt">${fmtMoney(sub)}</span>`;
+        return `
+          <div class="ord-view-row">
+            <div class="ord-view-left">
+              <span class="ord-view-name">${esc(it.name)}</span>
+              ${specHtml}
+            </div>
+            ${amtHtml}
+          </div>
+        `;
+      }).join('') + `</div>`;
+    }
+    updatePosTotalsOnly();
+    return;
+  }
+
   if (!posItems.length) {
     container.innerHTML = `
       <div class="ord-empty-state">
