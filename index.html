@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v42</title>
+<title>烟酒往来账 v44</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -1736,7 +1736,7 @@ body.supplier-mode .entity-item.active {
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v42 正式版</span></div>
+        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v44 正式版</span></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -2271,7 +2271,7 @@ body.supplier-mode .entity-item.active {
   <div class="img-preview-bar">
     <button class="btn btn-outline btn-xs" style="background:#334155;color:#fff;border-color:#475569;" onclick="closeImgPreview()">关闭</button>
     <span style="font-size:12px;color:#e2e8f0;">长按图片保存相册 · 可直接发微信</span>
-    <a id="imgDownloadLink" class="btn btn-primary btn-xs" download="对账单.png" href="#">下载图片</a>
+    <button type="button" id="imgDownloadBtn" class="btn btn-primary btn-xs" onclick="downloadPreviewImage()">保存 / 分享图片</button>
   </div>
   <div class="img-preview-body">
     <img id="imgPreviewEl" alt="高清对账单">
@@ -5527,16 +5527,70 @@ function wrapCanvasText(ctx, text, maxWidth) {
   return lines.length ? lines : [''];
 }
 
+let _previewCanvas = null;
+let _previewFilename = '对账单.png';
+
 function showCanvasPreview(canvas, filename) {
+  _previewCanvas = canvas;
+  _previewFilename = filename || '对账单.png';
   const dataUrl = canvas.toDataURL('image/png');
   document.getElementById('imgPreviewEl').src = dataUrl;
-  const dl = document.getElementById('imgDownloadLink');
-  dl.href = dataUrl;
-  dl.download = filename;
   document.getElementById('imgPreviewOverlay').classList.remove('hidden');
 }
+
 function closeImgPreview() {
   document.getElementById('imgPreviewOverlay').classList.add('hidden');
+  _previewCanvas = null;
+}
+
+function canvasToPngBlob(canvas) {
+  return new Promise((resolve) => {
+    if (canvas && typeof canvas.toBlob === 'function') {
+      canvas.toBlob(blob => {
+        if (blob) return resolve(blob);
+        const b64 = canvas.toDataURL('image/png').split(',')[1];
+        resolve(new Blob([base64ToBytes(b64)], { type: 'image/png' }));
+      }, 'image/png');
+    } else {
+      const b64 = canvas.toDataURL('image/png').split(',')[1];
+      resolve(new Blob([base64ToBytes(b64)], { type: 'image/png' }));
+    }
+  });
+}
+
+async function downloadPreviewImage() {
+  if (!_previewCanvas) return showToast('图片尚未生成');
+  const filename = _previewFilename || '对账单.png';
+  try {
+    const blob = await canvasToPngBlob(_previewCanvas);
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || _isStandalonePWA;
+    if (isMobile && navigator.share && typeof File !== 'undefined') {
+      try {
+        const pngFile = new File([blob], filename, { type: 'image/png' });
+        if (!navigator.canShare || navigator.canShare({ files: [pngFile] })) {
+          await navigator.share({ files: [pngFile], title: filename });
+          return;
+        }
+      } catch (shareErr) {
+        if (shareErr && shareErr.name === 'AbortError') return;
+      }
+    }
+    if (isMobile) {
+      showToast('请直接长按下方图片保存到相册');
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    showToast('图片已下载：' + filename);
+  } catch (err) {
+    showToast('请直接长按下方图片保存到相册');
+  }
 }
 
 function buildStatementCanvas(data) {
@@ -6128,7 +6182,13 @@ function exportStatsImage() {
   ctx.fillText('总计：' + fmtMoney(totalBal), W - PAD, y + 44);
   y += 74;
 
-  // Header
+  // 5-Column Header: 序号/往来对象 | 上次回款 | 挂账天数 | 未结笔数 | 当前尚欠
+  const xName = PAD + 10;
+  const xPayDate = PAD + 265;
+  const xDays = W - PAD - 250;
+  const xOrders = W - PAD - 150;
+  const xAmt = W - PAD - 10;
+
   ctx.fillStyle = '#f8fafc';
   ctx.fillRect(PAD, y, CW, 36);
   ctx.strokeStyle = '#cbd5e1';
@@ -6137,11 +6197,12 @@ function exportStatsImage() {
   ctx.fillStyle = '#475569';
   ctx.font = 'bold 12.5px ' + fontBase;
   ctx.textAlign = 'left';
-  ctx.fillText('序号 / 往来对象', PAD + 10, y + 23);
-  ctx.fillText(isSup ? '上次付款 / 挂账天数' : '上次回款 / 挂账天数', PAD + 260, y + 23);
+  ctx.fillText('序号 / 往来对象', xName, y + 23);
+  ctx.fillText(isSup ? '上次付款' : '上次回款', xPayDate, y + 23);
   ctx.textAlign = 'right';
-  ctx.fillText('未结笔数', W - PAD - 150, y + 23);
-  ctx.fillText(isSup ? '当前应付' : '当前尚欠', W - PAD - 10, y + 23);
+  ctx.fillText('挂账天数', xDays, y + 23);
+  ctx.fillText('未结笔数', xOrders, y + 23);
+  ctx.fillText(isSup ? '当前应付' : '当前尚欠', xAmt, y + 23);
   y += 36;
 
   if (!rows.length) {
@@ -6157,22 +6218,44 @@ function exportStatsImage() {
         ctx.fillStyle = '#fcfcfd';
         ctx.fillRect(PAD, y, CW, rowH);
       }
+
+      // Col 1: Index + Name
       ctx.textAlign = 'left';
       ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 13.5px ' + fontBase;
-      ctx.fillText(`${idx + 1}. ${ent.name}`, PAD + 10, y + 27);
+      ctx.fillText(`${idx + 1}. ${ent.name}`, xName, y + 27);
 
-      ctx.fillStyle = m.overdueDays >= 60 ? '#dc2626' : (m.overdueDays >= 30 ? '#d97706' : '#475569');
+      // Col 2: Last Payment Date (pure date or muted placeholder)
       ctx.font = '12.5px ' + fontBase;
-      const payTxt = m.lastPay ? `${m.lastPay.date} · ${m.daysLabel}` : m.daysLabel;
-      ctx.fillText(payTxt, PAD + 260, y + 27);
+      if (m.lastPay) {
+        ctx.fillStyle = '#334155';
+        ctx.fillText(m.lastPay.date, xPayDate, y + 27);
+      } else {
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(isSup ? '暂未付款' : '暂未回款', xPayDate, y + 27);
+      }
 
+      // Col 3: Overdue Days (pure days right-aligned, color-coded only here)
       ctx.textAlign = 'right';
+      if (m.balance > 0 || m.hasPendingPrice) {
+        ctx.fillStyle = m.overdueDays >= 60 ? '#dc2626' : (m.overdueDays >= 30 ? '#d97706' : '#475569');
+        ctx.font = (m.overdueDays >= 30 ? 'bold ' : '') + '12.5px ' + fontBase;
+        ctx.fillText(m.overdueDays === 0 ? '今天' : (m.overdueDays + ' 天'), xDays, y + 27);
+      } else {
+        ctx.fillStyle = '#059669';
+        ctx.font = '12.5px ' + fontBase;
+        ctx.fillText('-', xDays, y + 27);
+      }
+
+      // Col 4: Unsettled Order Count
       ctx.fillStyle = '#475569';
-      ctx.fillText(m.balance > 0 ? (m.unsettledOrderCount + ' 笔') : '已结清', W - PAD - 150, y + 27);
-      ctx.fillStyle = m.balance > 0 ? '#0f172a' : '#059669';
+      ctx.font = '12.5px ' + fontBase;
+      ctx.fillText((m.balance > 0 || m.hasPendingPrice) ? (m.unsettledOrderCount + ' 笔') : '已结清', xOrders, y + 27);
+
+      // Col 5: Current Balance (brick red for owed, green for settled)
+      ctx.fillStyle = m.balance > 0 ? '#b91c1c' : '#059669';
       ctx.font = 'bold 14px ' + fontBase;
-      ctx.fillText(fmtMoney(m.balance), W - PAD - 10, y + 27);
+      ctx.fillText(fmtMoney(m.balance), xAmt, y + 27);
 
       y += rowH;
       ctx.strokeStyle = '#e2e8f0';
@@ -6185,11 +6268,11 @@ function exportStatsImage() {
   ctx.textAlign = 'left';
   ctx.fillStyle = '#475569';
   ctx.font = 'bold 13px ' + fontBase;
-  ctx.fillText(`共 ${rows.length} 户`, PAD + 10, y + 25);
+  ctx.fillText(`共 ${rows.length} 户`, xName, y + 25);
   ctx.textAlign = 'right';
   ctx.fillStyle = primaryCol;
   ctx.font = 'bold 15px ' + fontBase;
-  ctx.fillText('合计：' + fmtMoney(rows.reduce((s, r) => s + Math.max(0, r.m.balance), 0)), W - PAD - 10, y + 25);
+  ctx.fillText('合计：' + fmtMoney(rows.reduce((s, r) => s + Math.max(0, r.m.balance), 0)), xAmt, y + 25);
 
   showCanvasPreview(canvas, `${isSup ? '上家应付' : '客户应收'}统计_${todayStr(0)}.png`);
 }
