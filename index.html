@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v27</title>
+<title>烟酒往来账 v28</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -1084,6 +1084,7 @@ html.is-standalone .app-shell { height: 100vh; }
 .audit-act.create { background: #eff6ff; color: #1d4ed8; }
 .audit-act.edit { background: #fffbeb; color: #b45309; }
 .audit-act.merge { background: #ecfdf5; color: #047857; }
+.audit-act.del { background: #fef2f2; color: #dc2626; }
 
 /* Vertical Timeline Modal */
 .tl-list {
@@ -1105,6 +1106,9 @@ html.is-standalone .app-shell { height: 100vh; }
 }
 .tl-dot.edit { background: #d97706; }
 .tl-dot.merge { background: #059669; }
+.tl-dot.del { background: #dc2626; }
+.tl-item.deleted { background: #fef2f2; border-color: #fecaca; cursor: default; }
+.tl-item.deleted:hover { border-color: #fecaca; }
 .tl-head {
   display: flex; justify-content: space-between; align-items: center; gap: 8px;
   margin-bottom: 4px; font-variant-numeric: tabular-nums;
@@ -1541,7 +1545,7 @@ html.is-standalone .app-shell { height: 100vh; }
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v27 正式版</span></div>
+        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v28 正式版</span></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -1792,7 +1796,7 @@ html.is-standalone .app-shell { height: 100vh; }
             <span id="payAmtLabel">实收金额 (元) *</span>
             <button class="btn btn-soft btn-xs pay-quick-fill" onclick="fillFullBalance()">一键全额结清</button>
           </label>
-          <input id="payAmount" class="input" type="number" step="0.01" inputmode="decimal" placeholder="0.00" style="font-size:20px;font-weight:700;height:44px;">
+          <input id="payAmount" class="input" type="text" inputmode="decimal" autocomplete="off" data-autoselect="1" placeholder="0.00" style="font-size:20px;font-weight:700;height:44px;">
         </div>
         <div class="field">
           <label id="payMethodLabel">收款方式</label>
@@ -1845,7 +1849,7 @@ html.is-standalone .app-shell { height: 100vh; }
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <div class="field">
           <label>客户单价 (¥)</label>
-          <input id="catPrice" class="input" type="number" step="0.01" inputmode="decimal" placeholder="0" oninput="onCatalogPriceInput('price')">
+          <input id="catPrice" class="input" type="text" inputmode="decimal" autocomplete="off" data-autoselect="1" placeholder="0" oninput="onCatalogPriceInput('price')">
         </div>
         <div class="field">
           <label>客户价日期</label>
@@ -1855,7 +1859,7 @@ html.is-standalone .app-shell { height: 100vh; }
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <div class="field" style="margin-bottom:4px;">
           <label>上家进价 (¥)</label>
-          <input id="catCost" class="input" type="number" step="0.01" inputmode="decimal" placeholder="选填" oninput="onCatalogPriceInput('cost')">
+          <input id="catCost" class="input" type="text" inputmode="decimal" autocomplete="off" data-autoselect="1" placeholder="选填" oninput="onCatalogPriceInput('cost')">
         </div>
         <div class="field" style="margin-bottom:4px;">
           <label>进价日期</label>
@@ -1903,7 +1907,7 @@ html.is-standalone .app-shell { height: 100vh; }
           <span id="invAmtLabel">开票金额 (元) *</span>
           <button id="invFillBtn" type="button" class="btn btn-soft btn-xs" onclick="fillInvoiceBalance()">填全部尚欠</button>
         </label>
-        <input id="invAmount" class="input" type="number" step="0.01" inputmode="decimal" placeholder="0.00" style="font-size:18px;font-weight:700;height:40px;">
+        <input id="invAmount" class="input" type="text" inputmode="decimal" autocomplete="off" data-autoselect="1" placeholder="0.00" style="font-size:18px;font-weight:700;height:40px;">
       </div>
       <div class="field" style="margin-bottom:8px;">
         <label>备注</label>
@@ -2085,6 +2089,80 @@ function fmtShortDT(ts) {
   const mm = String(d.getMinutes()).padStart(2, '0');
   return m + '-' + day + ' ' + hh + ':' + mm;
 }
+function fmtOrderItemsBrief(items) {
+  if (!Array.isArray(items) || !items.length) return '';
+  return items.map(it => {
+    const name = (it.name || '').trim();
+    const missing = isPriceMissing(it.price);
+    if (isSimpleFeeItem(it)) {
+      return missing ? (name + '(待定价)') : (name + ' ¥' + fmtPlain(it.price));
+    }
+    const spec = fmtPlain(it.qty) + (it.unit || '');
+    return missing ? (name + ' ' + spec + '(待定价)') : (name + ' ' + spec + '×¥' + fmtPlain(it.price));
+  }).join('、');
+}
+
+function buildOrderItemsDiff(oldItems, newItems) {
+  const diffs = [];
+  const oList = Array.isArray(oldItems) ? oldItems : [];
+  const nList = Array.isArray(newItems) ? newItems : [];
+  const usedNew = new Set();
+
+  oList.forEach(oi => {
+    const matchIdx = nList.findIndex((ni, idx) => !usedNew.has(idx) && (ni.name || '').trim() === (oi.name || '').trim() && (ni.unit || '箱') === (oi.unit || '箱'));
+    if (matchIdx === -1) {
+      diffs.push('删除 ' + fmtOrderItemsBrief([oi]));
+    } else {
+      usedNew.add(matchIdx);
+      const ni = nList[matchIdx];
+      const oQty = Number(oi.qty) || 0;
+      const nQty = Number(ni.qty) || 0;
+      const oMiss = isPriceMissing(oi.price);
+      const nMiss = isPriceMissing(ni.price);
+      const oP = Number(oi.price) || 0;
+      const nP = Number(ni.price) || 0;
+      const subChanges = [];
+      if (Math.abs(oQty - nQty) > 0.005) subChanges.push(fmtPlain(oQty) + (oi.unit || '') + '→' + fmtPlain(nQty) + (ni.unit || ''));
+      if (oMiss && !nMiss) subChanges.push('补价¥' + fmtPlain(nP));
+      else if (!oMiss && nMiss) subChanges.push('单价改为待定');
+      else if (!oMiss && !nMiss && Math.abs(oP - nP) > 0.005) subChanges.push('¥' + fmtPlain(oP) + '→¥' + fmtPlain(nP));
+      if (subChanges.length) {
+        diffs.push((oi.name || '').trim() + '（' + subChanges.join('，') + '）');
+      }
+    }
+  });
+
+  nList.forEach((ni, idx) => {
+    if (!usedNew.has(idx)) {
+      diffs.push('新增 ' + fmtOrderItemsBrief([ni]));
+    }
+  });
+  return diffs;
+}
+
+function recordDeletedTxLog(ent, tx, isSup) {
+  if (!ent || !tx) return;
+  if (!Array.isArray(ent.deletedLogs)) ent.deletedLogs = [];
+  const nowTs = Date.now();
+  let summary = '';
+  if (tx.type === 'pay') {
+    const payWord = isSup ? '付款' : '回款';
+    summary = '删除' + payWord + '（' + fmtMoney(tx.amount) + '，' + (tx.method || '微信') + '）';
+  } else {
+    const outWord = isSup ? '拿货' : '出货';
+    const brief = fmtOrderItemsBrief(tx.items || []);
+    summary = '删除' + outWord + '订单（' + fmtMoney(tx.amount) + '）' + (brief ? ('：' + brief) : '');
+  }
+  ent.deletedLogs.push({
+    time: nowTs,
+    action: '删除',
+    summary,
+    txDate: tx.date || '',
+    txType: tx.type || 'out',
+    txNote: tx.note || ''
+  });
+}
+
 function getTxLogs(tx) {
   if (Array.isArray(tx.logs) && tx.logs.length) return tx.logs;
   const t = tx.createdAt || (parseDate(tx.date) ? parseDate(tx.date).getTime() : Date.now());
@@ -2367,6 +2445,9 @@ function calcEntityMetrics(ent) {
     logs.forEach(l => { if (l.time && l.time > lastActivityTime) lastActivityTime = l.time; });
     if (tx.createdAt && tx.createdAt > lastActivityTime) lastActivityTime = tx.createdAt;
     if (tx.updatedAt && tx.updatedAt > lastActivityTime) lastActivityTime = tx.updatedAt;
+  });
+  (ent.deletedLogs || []).forEach(l => {
+    if (l.time && l.time > lastActivityTime) lastActivityTime = l.time;
   });
 
   // Pending Invoices (按金额开票待到账，自动被开票日及之后的回款冲抵，不扣减尚欠余额)
@@ -3399,14 +3480,14 @@ function renderPosRows() {
         <div class="ord-line-bot">
           <div class="qty-wrap">
             <button type="button" class="qty-btn" onclick="stepPosQty(${idx},-1)">−</button>
-            <input class="qty-input" type="number" step="any" inputmode="decimal" value="${esc(it.qty)}" oninput="updatePosField(${idx},'qty',this.value)">
+            <input class="qty-input" type="text" inputmode="decimal" autocomplete="off" data-autoselect="1" value="${esc(it.qty)}" oninput="updatePosField(${idx},'qty',this.value)">
             <button type="button" class="qty-btn" onclick="stepPosQty(${idx},1)">+</button>
           </div>
           <select class="pos-input ord-unit-select" onchange="updatePosField(${idx},'unit',this.value)">${opts}</select>
           <span class="ord-line-mul">×</span>
           <div class="ord-price-wrap ${missing ? 'missing' : ''}">
             <span class="ord-price-yen">¥</span>
-            <input class="pos-price-input" type="number" step="0.01" inputmode="decimal" value="${esc(it.price)}" placeholder="待定" oninput="updatePosField(${idx},'price',this.value)" onkeydown="onPosPriceKey(event,${idx})">
+            <input class="pos-price-input" type="text" inputmode="decimal" autocomplete="off" data-autoselect="1" value="${esc(it.price)}" placeholder="待定" oninput="updatePosField(${idx},'price',this.value)" onkeydown="onPosPriceKey(event,${idx})">
           </div>
         </div>
       </div>
@@ -3437,14 +3518,17 @@ function saveOrder(keepOpen) {
       price: isPriceMissing(it.price) ? null : (Number(it.price) || 0)
     }));
 
+  const isSup = state.mode === 'supplier';
   if (!cleanItems.length) {
     if (state.editingTxId) {
       if (confirm('当前订单明细已清空，确定直接删除这笔订单吗？')) {
+        const delTarget = ent.txs.find(t => t.id === state.editingTxId);
+        if (delTarget) recordDeletedTxLog(ent, delTarget, isSup);
         ent.txs = ent.txs.filter(t => t.id !== state.editingTxId);
         saveDB();
         closeModal('orderModal');
         renderAll();
-        showToast('订单已删除');
+        showToast('订单已删除（已记入时间线）');
       }
       return;
     }
@@ -3455,15 +3539,14 @@ function saveOrder(keepOpen) {
   if (!hasPending && amount <= 0) return showToast('订单金额必须大于 0（若暂不知价格请留空）');
 
   const nowTs = Date.now();
-  const isSup = state.mode === 'supplier';
   if (state.editingTxId) {
     const tx = ent.txs.find(t => t.id === state.editingTxId);
     if (tx) {
       const oldAmt = Number(tx.amount) || 0;
-      const oldHadPending = (tx.items || []).some(it => isPriceMissing(it.price));
+      const itemDiffs = buildOrderItemsDiff(tx.items, cleanItems);
       const parts = [];
-      if (tx.date !== date) parts.push('日期改为 ' + date);
-      if (oldHadPending && !hasPending) parts.push('补全价格');
+      if (tx.date !== date) parts.push('日期 ' + tx.date + ' → ' + date);
+      if (itemDiffs.length) parts.push(itemDiffs.join('；'));
       if (Math.abs(oldAmt - amount) > 0.005) parts.push('金额 ' + fmtMoney(oldAmt) + ' → ' + fmtMoney(amount));
       if ((tx.note || '') !== note) parts.push('更新内部备注');
       if (!parts.length) parts.push('更新明细（共 ' + cleanItems.length + ' 项）');
@@ -3474,11 +3557,12 @@ function saveOrder(keepOpen) {
       tx.note = note;
       tx.updatedAt = nowTs;
       if (!Array.isArray(tx.logs)) tx.logs = getTxLogs(tx);
-      tx.logs.push({ time: nowTs, action: '修改', summary: parts.join('，') });
+      tx.logs.push({ time: nowTs, action: '修改', summary: parts.join('；') });
     }
   } else {
     const mergeSameDay = document.getElementById('ordMergeSameDay').checked;
     const existing = mergeSameDay ? ent.txs.find(t => t.type === 'out' && t.date === date) : null;
+    const brief = fmtOrderItemsBrief(cleanItems);
     if (existing) {
       existing.items = existing.items.concat(cleanItems);
       existing.amount = Math.round(existing.items.reduce((s, it) => s + (isPriceMissing(it.price) ? 0 : it.qty * it.price), 0) * 100) / 100;
@@ -3488,11 +3572,11 @@ function saveOrder(keepOpen) {
       existing.logs.push({
         time: nowTs,
         action: '合并追加',
-        summary: '追加 ' + cleanItems.length + ' 项' + (hasPending ? '（含待定价）' : '') + '，当日合计 ' + fmtMoney(existing.amount)
+        summary: '追加：' + brief + '（当日合计 ' + fmtMoney(existing.amount) + '）'
       });
       showToast(hasPending ? ('已合并到 ' + date + '，已标注缺价待补') : ('已合并到 ' + date + ' 当日订单'));
     } else {
-      const summary = '登记' + (isSup ? '拿货' : '出货') + ' ' + cleanItems.length + ' 项' + (hasPending ? '（含待定价）' : ('，合计 ' + fmtMoney(amount)));
+      const summary = '登记' + (isSup ? '拿货' : '出货') + (hasPending ? '（含待定价）' : ('（' + fmtMoney(amount) + '）')) + '：' + brief;
       ent.txs.push({
         id: uid('tx'), type: 'out', date, createdAt: nowTs, updatedAt: null,
         items: cleanItems, amount, note,
@@ -3668,12 +3752,14 @@ function deleteCurrentTx() {
   const ent = getSelectedEntity();
   if (!ent || !state.editingTxId) return;
   if (!confirm('确定删除这条流水记录吗？')) return;
+  const delTarget = ent.txs.find(t => t.id === state.editingTxId);
+  if (delTarget) recordDeletedTxLog(ent, delTarget, state.mode === 'supplier');
   ent.txs = ent.txs.filter(t => t.id !== state.editingTxId);
   saveDB();
   closeModal('orderModal');
   closeModal('paymentModal');
   renderAll();
-  showToast('记录已删除');
+  showToast('记录已删除（已记入时间线）');
 }
 
 // ========== CATALOG CRUD & PRICE HISTORY TIMELINE (v22) ==========
@@ -4116,16 +4202,33 @@ function openTimelineModal() {
         txId: tx.id,
         txType: tx.type,
         txDate: tx.date,
-        txNote: tx.note || ''
+        txNote: tx.note || '',
+        isDeleted: false
       });
+    });
+  });
+  (ent.deletedLogs || []).forEach(l => {
+    events.push({
+      time: l.time || 0,
+      action: l.action || '删除',
+      summary: l.summary || '',
+      txId: null,
+      txType: l.txType || 'out',
+      txDate: l.txDate || '',
+      txNote: l.txNote || '',
+      isDeleted: true
     });
   });
   events.sort((a, b) => b.time - a.time);
 
   const lastStr = m.lastActivityTime ? fmtDateTime(m.lastActivityTime) : '暂无记录';
   const editCount = events.filter(e => e.action === '修改' || e.action === '合并追加').length;
+  const delCount = events.filter(e => e.action === '删除').length;
+  const subParts = [];
+  if (editCount) subParts.push(editCount + ' 次修改/追加');
+  if (delCount) subParts.push(delCount + ' 次删除');
   document.getElementById('timelineSummary').innerHTML = `
-    上次记账/修改：<strong>${lastStr}</strong> · 共 <strong>${events.length}</strong> 次操作记录（含 <strong>${editCount}</strong> 次修改/追加）
+    上次操作：<strong>${lastStr}</strong> · 共 <strong>${events.length}</strong> 条记录${subParts.length ? ('（含 <strong>' + subParts.join('、') + '</strong>）') : ''}
   `;
 
   const listEl = document.getElementById('timelineList');
@@ -4133,17 +4236,19 @@ function openTimelineModal() {
     listEl.innerHTML = '<div style="text-align:center;color:var(--text-3);padding:20px;">暂无操作时间线</div>';
   } else {
     listEl.innerHTML = events.map(ev => {
-      const cls = ev.action === '修改' ? 'edit' : (ev.action === '合并追加' ? 'merge' : 'create');
-      const openFn = ev.txType === 'pay' ? `openPaymentModal('${ev.txId}')` : `openOrderModal('${ev.txId}')`;
+      const cls = ev.action === '删除' ? 'del' : (ev.action === '修改' ? 'edit' : (ev.action === '合并追加' ? 'merge' : 'create'));
+      const clickAttr = ev.isDeleted
+        ? `onclick="showToast('该流水记录已删除，无法打开')"`
+        : `onclick="closeModal('timelineModal');${ev.txType === 'pay' ? `openPaymentModal('${ev.txId}')` : `openOrderModal('${ev.txId}')`}"`;
       return `
-        <div class="tl-item" onclick="closeModal('timelineModal');${openFn}">
+        <div class="tl-item ${ev.isDeleted ? 'deleted' : ''}" ${clickAttr}>
           <span class="tl-dot ${cls}"></span>
           <div class="tl-head">
             <span class="tl-time">${fmtDateTime(ev.time)}</span>
             <span class="audit-act ${cls}">${esc(ev.action)}</span>
           </div>
           <div class="tl-desc">
-            <span style="color:var(--text-3);">[${ev.txDate} ${ev.txType === 'pay' ? '回款/付款' : '订单'}]</span>
+            <span style="color:var(--text-3);">[${esc(ev.txDate)} ${ev.txType === 'pay' ? '回款/付款' : '订单'}]</span>
             ${esc(ev.summary)}
           </div>
           ${ev.txNote ? `<div style="font-size:11px;color:#64748b;margin-top:3px;">内部备注：${esc(ev.txNote)}</div>` : ''}
@@ -5457,6 +5562,30 @@ if (window.visualViewport) {
 }
 if (syncCfg.token && syncCfg.gistId) state.syncStatus = navigator.onLine ? 'synced' : 'offline';
 renderAll();
+
+// ========== AUTO-SELECT NUMERIC INPUTS ON FOCUS (v28) ==========
+document.addEventListener('focusin', (e) => {
+  const el = e.target;
+  if (!el || el.tagName !== 'INPUT' || el.dataset.autoselect !== '1' || el.readOnly || el.disabled) return;
+  if (!el.value) return;
+  const doSelect = () => {
+    try {
+      el.select();
+      if (typeof el.setSelectionRange === 'function') {
+        el.setSelectionRange(0, el.value.length);
+      }
+    } catch (err) {}
+  };
+  doSelect();
+  setTimeout(doSelect, 30);
+});
+document.addEventListener('mouseup', (e) => {
+  const el = e.target;
+  if (!el || el.tagName !== 'INPUT' || el.dataset.autoselect !== '1' || el.readOnly || el.disabled) return;
+  if (document.activeElement === el && el.selectionStart === 0 && el.selectionEnd === el.value.length) {
+    e.preventDefault();
+  }
+});
 </script>
 </body>
 </html>
