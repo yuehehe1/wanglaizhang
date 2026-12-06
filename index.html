@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v29</title>
+<title>烟酒往来账 v30</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -251,13 +251,14 @@ html.is-standalone .app-shell { height: 100vh; }
   display: block; width: 100%; margin-top: 3px;
 }
 .cat-tile-date {
-  display: inline-block; margin-top: 3px;
-  font-size: 10px; font-weight: 600; padding: 1px 5px; border-radius: 4px;
-  background: #eff6ff; color: #1d4ed8; border: 1px solid #dbeafe;
-  font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.35;
+  display: inline-block; margin-top: 2px;
+  font-size: 9.5px; font-weight: 500; padding: 0 4px; border-radius: 3px;
+  background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0;
+  font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.4;
+  letter-spacing: -0.2px;
 }
 .cat-tile-date.stale {
-  background: #fffbeb; color: #b45309; border-color: #f59e0b;
+  background: #fffbeb; color: #b45309; border-color: #f59e0b; font-weight: 600;
 }
 .cat-tile-date.empty {
   background: #f8fafc; color: #94a3b8; border: 1px dashed #cbd5e1; font-weight: 500;
@@ -417,14 +418,14 @@ html.is-standalone .app-shell { height: 100vh; }
 }
 .cat-thead {
   display: grid;
-  grid-template-columns: minmax(110px, 1.25fr) 158px 158px 54px 48px;
+  grid-template-columns: minmax(120px, 1.35fr) 136px 136px 54px 48px;
   gap: 8px; align-items: center;
   padding: 6px 10px; background: #f8fafc; border-bottom: 1px solid var(--border);
   font-size: 11px; font-weight: 600; color: var(--text-3);
 }
 .cat-item-row {
   display: grid;
-  grid-template-columns: minmax(110px, 1.25fr) 158px 158px 54px 48px;
+  grid-template-columns: minmax(120px, 1.35fr) 136px 136px 54px 48px;
   gap: 8px; align-items: center;
   padding: 8px 10px; border-bottom: 1px solid #f1f5f9;
   cursor: pointer; transition: background 0.12s;
@@ -454,15 +455,16 @@ html.is-standalone .app-shell { height: 100vh; }
 .cat-p-val.empty { color: #cbd5e1; font-weight: 500; font-size: 12px; }
 .cat-date-pill {
   display: inline-block;
-  font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 4px;
-  background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
-  font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.4;
+  font-size: 9.5px; font-weight: 500; padding: 0 4px; border-radius: 3px;
+  background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0;
+  font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.45;
+  letter-spacing: -0.2px;
 }
 .cat-date-pill.cost {
-  background: #fff7ed; color: #c2410c; border-color: #fed7aa;
+  background: #f1f5f9; color: #64748b; border-color: #e2e8f0;
 }
 .cat-date-pill.stale {
-  background: #fffbeb; color: #b45309; border-color: #f59e0b;
+  background: #fffbeb; color: #b45309; border-color: #f59e0b; font-weight: 600;
 }
 .cat-date-pill.empty {
   background: #f8fafc; color: #94a3b8; border: 1px dashed #cbd5e1; font-weight: 500;
@@ -1585,7 +1587,7 @@ html.is-standalone .app-shell { height: 100vh; }
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v29 正式版</span></div>
+        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v30 正式版</span></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -3127,7 +3129,7 @@ function renderManageCatalog() {
       <div>分类 / 品名 / 单位</div>
       <div>客户价 &amp; 日期</div>
       <div>上家进价 &amp; 日期</div>
-      <div style="text-align:right;">差价</div>
+      <div style="text-align:right;">毛利</div>
       <div style="text-align:right;">操作</div>
     </div>
   `;
@@ -3139,7 +3141,7 @@ function renderManageCatalog() {
     const margin = (hasPrice && hasCost) ? Math.round((Number(c.price) - Number(c.cost)) * 100) / 100 : null;
     const marginTxt = margin !== null ? ((margin >= 0 ? '+' : '') + fmtPlain(margin)) : '-';
     const mobMarginHtml = margin !== null
-      ? `<span class="cat-mob-margin" style="font-size:11px;font-weight:700;color:#059669;font-variant-numeric:tabular-nums;">差${marginTxt}</span>`
+      ? `<span class="cat-mob-margin" style="font-size:11px;font-weight:700;color:#059669;font-variant-numeric:tabular-nums;">毛利${marginTxt}</span>`
       : '';
     return `
       <div class="cat-item-row" onclick="openCatalogModal('${c.id}')">
