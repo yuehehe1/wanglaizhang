@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v36</title>
+<title>烟酒往来账 v37</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -210,11 +210,47 @@ html.is-standalone .app-shell { height: 100vh; }
 .badge-red { background: var(--red-bg); color: var(--red); }
 .badge-blue { background: var(--primary-soft); color: var(--primary); }
 .badge-indigo { background: #fffbeb; color: #d97706; border: 1px solid #fcd34d; }
+.invoice-banner-wrap {
+  display: flex; flex-direction: column; gap: 8px; margin-bottom: 11px;
+}
 .invoice-banner {
   background: #ffffff; border: 1px solid #fde68a; border-left: 3.5px solid #d97706;
-  border-radius: 11px; padding: 10px 12px; margin-bottom: 11px;
+  border-radius: 11px; padding: 10px 12px;
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   box-shadow: 0 1px 3px rgba(217,119,6,0.08);
+}
+.invoice-banner.wait-inv {
+  border-color: #bfdbfe; border-left-color: #2563eb;
+  box-shadow: 0 1px 3px rgba(37,99,235,0.08);
+}
+.inv-ban-pill.wait-inv {
+  background: #eff6ff; color: #1d4ed8; border-color: #93c5fd;
+}
+.inv-ban-note {
+  font-size: 11.5px; color: #475569; margin-top: 2px; line-height: 1.35;
+}
+.inv-kind-bar {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  background: #e2e8f0; padding: 3px; border-radius: 9px; margin-bottom: 9px;
+}
+.inv-kind-btn {
+  padding: 6px 4px; border-radius: 7px; font-size: 12.5px; font-weight: 600;
+  color: var(--text-2); text-align: center;
+}
+.inv-kind-btn.active {
+  background: #fff; color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+}
+.inv-waitpay-opts {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 7px 9px; margin-bottom: 8px; border-radius: 8px;
+  background: #f0fdf4; border: 1px solid #bbf7d0;
+}
+.inv-waitpay-opts select {
+  height: 28px; border: 1px solid #86efac; border-radius: 6px; background: #fff;
+  padding: 0 6px; font-size: 12.5px; color: var(--text); outline: none;
+}
+.badge-wait-inv {
+  background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
 }
 .inv-ban-left { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
 .inv-ban-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
@@ -315,6 +351,7 @@ html.is-standalone .app-shell { height: 100vh; }
 .entity-bal { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--primary); flex-shrink: 0; }
 .entity-bal.zero { color: var(--green); }
 .entity-sub { font-size: 11px; color: var(--text-2); margin-top: 3px; display: flex; justify-content: space-between; gap: 6px; }
+.entity-last-out { font-size: 11px; color: var(--text-3); margin-top: 2px; font-variant-numeric: tabular-nums; }
 
 /* Detail Pane */
 .detail-pane {
@@ -865,6 +902,13 @@ html.is-standalone .app-shell { height: 100vh; }
 .ord-line-mul {
   font-size: 12px; color: var(--text-3); user-select: none; flex-shrink: 0;
 }
+.ord-newcat-lbl {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 600; color: var(--primary);
+  background: var(--primary-soft); border: 1px solid var(--primary-border);
+  padding: 2px 7px; border-radius: 6px; cursor: pointer; white-space: nowrap; user-select: none;
+}
+.ord-newcat-lbl input { width: 13px; height: 13px; margin: 0; accent-color: var(--primary); }
 
 /* Inner Screen (>=720px): Ultra-Clean Single-Row POS Table (品名 | 数量 | 单位 | 单价 | 小计 | ×) */
 @media (min-width: 720px) {
@@ -891,6 +935,7 @@ html.is-standalone .app-shell { height: 100vh; }
   .ord-line-bot .ord-price-wrap { order: 4; width: 76px; height: 28px; }
   .ord-line-top .pos-sub { order: 5; min-width: 0; width: 76px; font-size: 12.5px; }
   .ord-line-top .pos-del { order: 6; width: 22px; height: 22px; }
+  .ord-line-bot .ord-newcat-lbl { order: 7; grid-column: 1 / -1; justify-self: start; margin-left: 4px; margin-top: -1px; }
 }
 
 /* Ultra-Compact Read-Only Locked Receipt List (both Inner & Outer screens) */
@@ -1523,7 +1568,6 @@ html.is-standalone .app-shell { height: 100vh; }
         </div>
         <div class="topbar-actions">
           <button class="btn btn-outline btn-sm" onclick="exportStatsImage()">导出<span class="hide-xs">统计图</span></button>
-          <button class="btn btn-primary btn-sm" onclick="openEntityModal()">+<span class="hide-xs"> </span><span class="show-xs">新建</span><span class="hide-xs entity-word">新建客户</span></button>
         </div>
       </div>
       <div class="view-scroll">
@@ -1596,7 +1640,7 @@ html.is-standalone .app-shell { height: 100vh; }
             </div>
 
             <div id="detailPendingBanner" class="pending-banner hidden"></div>
-            <div id="detailInvoiceBanner" class="invoice-banner hidden"></div>
+            <div id="detailInvoiceBanner" class="invoice-banner-wrap hidden"></div>
             <div class="action-row">
               <button class="btn btn-primary" onclick="openOrderModal()">+<span class="hide-xs"> </span><span id="btnOrderText">记出货</span></button>
               <button class="btn btn-green" onclick="openPaymentModal()">¥<span class="hide-xs"> </span><span id="btnPayText">记回款</span></button>
@@ -1625,7 +1669,7 @@ html.is-standalone .app-shell { height: 100vh; }
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v36 正式版</span></div>
+        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v37 正式版</span></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -1999,6 +2043,10 @@ html.is-standalone .app-shell { height: 100vh; }
       <button class="btn btn-outline btn-xs" onclick="closeModal('invoiceModal')">关闭</button>
     </div>
     <div class="modal-body">
+      <div id="invKindBar" class="inv-kind-bar hidden">
+        <button type="button" class="inv-kind-btn active" data-ikind="wait_invoice" onclick="selectInvoiceKind('wait_invoice')">先付款 · 待收票</button>
+        <button type="button" class="inv-kind-btn" data-ikind="wait_pay" onclick="selectInvoiceKind('wait_pay')">先收票 · 待付款</button>
+      </div>
       <div class="entry-top-row">
         <input id="invDate" class="entry-date" type="date">
         <button class="btn btn-outline btn-xs" onclick="setInputDate('invDate',0)">今天</button>
@@ -2011,6 +2059,21 @@ html.is-standalone .app-shell { height: 100vh; }
           <button id="invFillBtn" type="button" class="btn btn-soft btn-xs" onclick="fillInvoiceBalance()">填全部尚欠</button>
         </label>
         <input id="invAmount" class="input" type="text" inputmode="decimal" autocomplete="off" data-autoselect="1" placeholder="0.00" style="font-size:18px;font-weight:700;height:40px;">
+      </div>
+      <div id="invWaitPayOpts" class="inv-waitpay-opts hidden">
+        <label class="ord-check-lbl" style="color:#065f46;font-weight:600;">
+          <input id="invCreatePayTx" type="checkbox" checked onchange="updateInvoiceSaveBtnLabel()"> 同时记入付款流水
+        </label>
+        <div style="display:flex;align-items:center;gap:5px;">
+          <span style="font-size:11.5px;color:#065f46;">付款方式</span>
+          <select id="invPayMethod">
+            <option value="微信">微信</option>
+            <option value="支付宝">支付宝</option>
+            <option value="银行卡">银行卡</option>
+            <option value="现金">现金</option>
+            <option value="公户">公户</option>
+          </select>
+        </div>
       </div>
       <div class="field" style="margin-bottom:8px;">
         <label>备注</label>
@@ -2426,6 +2489,7 @@ let state = {
   editingTxId: null,
   editingCatId: null,
   editingInvId: null,
+  invKind: 'wait_pay',
   catManageFilter: 'all',
   catManageCat: 'all',
   ordPickerCat: 'all',
@@ -2488,6 +2552,7 @@ function calcEntityMetrics(ent) {
   let lastZeroIdx = -1;
   let lastPay = null;
   let firstOutDate = null;
+  let lastOutDate = null;
   let pendingPriceTxs = [];
   let pendingPriceItemCount = 0;
 
@@ -2502,6 +2567,7 @@ function calcEntityMetrics(ent) {
       bal = Math.round((bal + amt) * 100) / 100;
       totalOut = Math.round((totalOut + amt) * 100) / 100;
       if (!firstOutDate) firstOutDate = tx.date;
+      lastOutDate = tx.date;
     } else {
       bal = Math.round((bal - amt) * 100) / 100;
       totalPay = Math.round((totalPay + amt) * 100) / 100;
@@ -2579,7 +2645,19 @@ function calcEntityMetrics(ent) {
   const payInvMap = {};
 
   const invoiceDetails = sortedInvs.map(inv => {
+    const kind = inv.kind === 'wait_invoice' ? 'wait_invoice' : 'wait_pay';
     const origAmt = Math.round((Number(inv.amount) || 0) * 100) / 100;
+    if (kind === 'wait_invoice') {
+      const done = !!inv.received || !!inv.closed;
+      return {
+        ...inv,
+        kind,
+        amount: origAmt,
+        remaining: done ? 0 : origAmt,
+        settled: done,
+        days: daysSince(inv.date)
+      };
+    }
     let remaining = inv.closed ? 0 : origAmt;
     if (!inv.closed && remaining > 0) {
       for (let i = 0; i < payPool.length && remaining > 0.005; i++) {
@@ -2597,6 +2675,7 @@ function calcEntityMetrics(ent) {
     if (bal <= 0.005) remaining = 0;
     return {
       ...inv,
+      kind,
       amount: origAmt,
       remaining,
       settled: inv.closed || remaining <= 0.005,
@@ -2610,13 +2689,19 @@ function calcEntityMetrics(ent) {
     }
   });
 
-  const pendingInvoices = invoiceDetails.filter(i => !i.settled);
+  const pendingInvoices = invoiceDetails.filter(i => i.kind !== 'wait_invoice' && !i.settled);
   const rawPendingInvAmt = Math.round(pendingInvoices.reduce((s, i) => s + i.remaining, 0) * 100) / 100;
   const pendingInvoiceAmt = bal > 0.005 ? Math.min(rawPendingInvAmt, bal) : 0;
   const hasPendingInvoice = pendingInvoiceAmt > 0.005;
   const earliestPendingInv = pendingInvoices.length ? pendingInvoices[0] : null;
   const pendingInvoiceDays = earliestPendingInv ? earliestPendingInv.days : 0;
   const uninvoicedBal = Math.max(0, Math.round((bal - pendingInvoiceAmt) * 100) / 100);
+
+  const pendingWaitInvoices = invoiceDetails.filter(i => i.kind === 'wait_invoice' && !i.settled);
+  const pendingWaitInvoiceAmt = Math.round(pendingWaitInvoices.reduce((s, i) => s + i.amount, 0) * 100) / 100;
+  const hasPendingWaitInvoice = pendingWaitInvoices.length > 0;
+  const pendingWaitInvoiceDays = hasPendingWaitInvoice ? pendingWaitInvoices[0].days : 0;
+  const hasAnyPendingInvoice = hasPendingInvoice || hasPendingWaitInvoice;
 
   return {
     balance: bal,
@@ -2626,6 +2711,7 @@ function calcEntityMetrics(ent) {
     unsettledOrderCount,
     lastZeroIdx,
     lastPay,
+    lastOutDate,
     firstUnsettledDate,
     overdueDays,
     daysLabel,
@@ -2638,6 +2724,11 @@ function calcEntityMetrics(ent) {
     pendingInvoiceAmt,
     hasPendingInvoice,
     pendingInvoiceDays,
+    pendingWaitInvoices,
+    pendingWaitInvoiceAmt,
+    hasPendingWaitInvoice,
+    pendingWaitInvoiceDays,
+    hasAnyPendingInvoice,
     uninvoicedBal,
     lastActivityTime,
     enriched
@@ -2725,7 +2816,7 @@ function getSortedStatsRows() {
   const rows = getCurrentEntities().map(ent => ({ ent, m: calcEntityMetrics(ent) }));
   let filtered = rows;
   if (state.statsFilter === 'unpaid') filtered = rows.filter(r => r.m.balance > 0 || r.m.hasPendingPrice);
-  else if (state.statsFilter === 'invoiced') filtered = rows.filter(r => r.m.hasPendingInvoice);
+  else if (state.statsFilter === 'invoiced') filtered = rows.filter(r => r.m.hasAnyPendingInvoice);
   else if (state.statsFilter === 'pending') filtered = rows.filter(r => r.m.hasPendingPrice);
   const dir = state.sortDir === 'desc' ? -1 : 1;
   filtered.sort((a, b) => {
@@ -2758,7 +2849,7 @@ function renderStats() {
   } else {
     gBanner.classList.add('hidden');
   }
-  const invoicedEnts = allRows.filter(r => r.m.hasPendingInvoice);
+  const invoicedEnts = allRows.filter(r => r.m.hasAnyPendingInvoice);
   const fInvBtn = document.getElementById('filterInvoicedBtn');
   if (fInvBtn) fInvBtn.textContent = invoicedEnts.length > 0 ? ((isSup ? '已收票(' : '已开票(') + invoicedEnts.length + ')') : (isSup ? '已收票' : '已开票');
   const fPendingBtn = document.getElementById('filterPendingBtn');
@@ -2826,9 +2917,14 @@ function renderStats() {
     const pendingBadge = m.hasPendingPrice
       ? `<span class="badge badge-amber" style="border:1px solid #f59e0b;">缺价待补 ${m.pendingPriceTxCount}笔</span>`
       : '';
-    const invBadge = m.hasPendingInvoice
-      ? `<span class="badge badge-indigo">${isSup ? '已收票待付' : '已开票待到账'} ${fmtCompactMoney(m.pendingInvoiceAmt)}${m.pendingInvoiceDays > 0 ? (' · ' + m.pendingInvoiceDays + '天') : ''}</span>`
-      : '';
+    const invBadges = [];
+    if (m.hasPendingWaitInvoice) {
+      invBadges.push(`<span class="badge badge-wait-inv">已付待收票 ${fmtCompactMoney(m.pendingWaitInvoiceAmt)}${m.pendingWaitInvoiceDays > 0 ? (' · ' + m.pendingWaitInvoiceDays + '天') : ''}</span>`);
+    }
+    if (m.hasPendingInvoice) {
+      invBadges.push(`<span class="badge badge-indigo">${isSup ? '已收票待付' : '已开票待到账'} ${fmtCompactMoney(m.pendingInvoiceAmt)}${m.pendingInvoiceDays > 0 ? (' · ' + m.pendingInvoiceDays + '天') : ''}</span>`);
+    }
+    const invBadge = invBadges.join(' ');
     const lastPayInfo = m.lastPay
       ? `上次${isSup ? '付款' : '回款'} ${m.lastPay.date} (${fmtMoney(m.lastPay.amount)})`
       : ((m.balance > 0 || m.hasPendingPrice) ? `暂未${isSup ? '付款' : '回款'}记录` : '无挂账');
@@ -2900,12 +2996,13 @@ function renderLedgerList() {
   listEl.innerHTML = items.map(({ ent, m }) => `
     <div class="entity-item ${ent.id === state.selectedId ? 'active' : ''}" onclick="selectEntity('${ent.id}')">
       <div class="entity-top">
-        <div class="entity-name">${esc(ent.name)}${ent.isDemo ? ' <span class="demo-tag">示例</span>' : ''}${m.hasPendingInvoice ? ' <span class="badge badge-indigo" style="padding:1px 5px;font-size:10px;">' + (isSup ? '已收票' : '已开票') + '</span>' : ''}${m.hasPendingPrice ? ' <span class="badge badge-amber" style="padding:1px 5px;font-size:10px;">缺价</span>' : ''}</div>
+        <div class="entity-name">${esc(ent.name)}${ent.isDemo ? ' <span class="demo-tag">示例</span>' : ''}${m.hasPendingWaitInvoice ? ' <span class="badge badge-wait-inv" style="padding:1px 5px;font-size:10px;">待收票</span>' : ''}${m.hasPendingInvoice ? ' <span class="badge badge-indigo" style="padding:1px 5px;font-size:10px;">' + (isSup ? '已收票' : '已开票') + '</span>' : ''}${m.hasPendingPrice ? ' <span class="badge badge-amber" style="padding:1px 5px;font-size:10px;">缺价</span>' : ''}</div>
         <div class="entity-bal ${(m.balance <= 0 && !m.hasPendingPrice) ? 'zero' : ''}">${fmtMoney(m.balance)}</div>
       </div>
       <div class="entity-sub">
         <span>${m.hasPendingPrice ? ('<strong style="color:#d97706;">' + m.pendingPriceTxCount + '笔待定价</strong> · ') : ''}${(m.balance > 0 || m.hasPendingPrice) ? ('未结 ' + m.unsettledOrderCount + ' 笔 · ' + m.daysLabel) : '账目已结清'}</span>
       </div>
+      <div class="entity-last-out">${m.lastOutDate ? ('上次拿货 ' + m.lastOutDate) : '暂无拿货记录'}</div>
     </div>
   `).join('');
 }
@@ -2985,28 +3082,64 @@ function renderDetail() {
 
   const invBanner = document.getElementById('detailInvoiceBanner');
   if (invBanner) {
+    const cards = [];
+    if (m.hasPendingWaitInvoice) {
+      const firstW = m.pendingWaitInvoices[0];
+      const waitTxt = m.pendingWaitInvoiceDays > 0 ? ('已等 ' + m.pendingWaitInvoiceDays + ' 天') : '今日付款';
+      const metaLine = m.pendingWaitInvoices.length > 1
+        ? (`共 ${m.pendingWaitInvoices.length} 笔 · 最早 ${firstW.date} · ${waitTxt}`)
+        : (`${firstW.date} 已付款 · ${waitTxt}`);
+      const notesStr = m.pendingWaitInvoices.map(i => (i.note || '').trim()).filter(Boolean).join('；');
+      const quickDoneBtn = m.pendingWaitInvoices.length === 1
+        ? `<button class="btn btn-primary btn-xs" onclick="markInvoiceReceived('${firstW.id}')">✓ 已收票</button>`
+        : `<button class="btn btn-primary btn-xs" onclick="openInvoiceModal()">去核销</button>`;
+      cards.push(`
+        <div class="invoice-banner wait-inv">
+          <div class="inv-ban-left">
+            <div class="inv-ban-top">
+              <span class="inv-ban-pill wait-inv">已付款 · 待收票</span>
+              <span class="inv-ban-amt">${fmtMoney(m.pendingWaitInvoiceAmt)}</span>
+            </div>
+            <div class="inv-ban-meta">${metaLine}</div>
+            ${notesStr ? `<div class="inv-ban-note">备注：${esc(notesStr)}</div>` : ''}
+          </div>
+          <div class="inv-ban-btns">
+            ${quickDoneBtn}
+            <button class="btn btn-outline btn-xs" onclick="openInvoiceModal()">管理</button>
+          </div>
+        </div>
+      `);
+    }
     if (m.hasPendingInvoice) {
       const firstInv = m.pendingInvoices[0];
       const waitTxt = m.pendingInvoiceDays > 0 ? ('已等 ' + m.pendingInvoiceDays + ' 天') : (isSup ? '今日收票' : '今日开票');
       const metaLine = m.pendingInvoices.length > 1
         ? (`共 ${m.pendingInvoices.length} 笔 · 最早 ${firstInv.date} · ${waitTxt}`)
         : (`${firstInv.date} ${isSup ? '收票' : '开票'} · ${waitTxt}`);
-      invBanner.classList.remove('hidden');
-      invBanner.innerHTML = `
-        <div class="inv-ban-left">
-          <div class="inv-ban-top">
-            <span class="inv-ban-pill">${isSup ? '已收票 · 待付款' : '已开票 · 待到账'}</span>
-            <span class="inv-ban-amt">${fmtMoney(m.pendingInvoiceAmt)}</span>
+      const notesStr = m.pendingInvoices.map(i => (i.note || '').trim()).filter(Boolean).join('；');
+      cards.push(`
+        <div class="invoice-banner">
+          <div class="inv-ban-left">
+            <div class="inv-ban-top">
+              <span class="inv-ban-pill">${isSup ? '已收票 · 待付款' : '已开票 · 待到账'}</span>
+              <span class="inv-ban-amt">${fmtMoney(m.pendingInvoiceAmt)}</span>
+            </div>
+            <div class="inv-ban-meta">${metaLine}</div>
+            ${notesStr ? `<div class="inv-ban-note">备注：${esc(notesStr)}</div>` : ''}
           </div>
-          <div class="inv-ban-meta">${metaLine}</div>
+          <div class="inv-ban-btns">
+            <button class="btn btn-green btn-xs" onclick="payAllPendingInvoices()">${isSup ? '记付款' : '记到账'}</button>
+            <button class="btn btn-outline btn-xs" onclick="openInvoiceModal()">管理</button>
+          </div>
         </div>
-        <div class="inv-ban-btns">
-          <button class="btn btn-green btn-xs" onclick="payAllPendingInvoices()">${isSup ? '记付款' : '记到账'}</button>
-          <button class="btn btn-outline btn-xs" onclick="openInvoiceModal()">管理</button>
-        </div>
-      `;
+      `);
+    }
+    if (cards.length) {
+      invBanner.classList.remove('hidden');
+      invBanner.innerHTML = cards.join('');
     } else {
       invBanner.classList.add('hidden');
+      invBanner.innerHTML = '';
     }
   }
 
@@ -3536,9 +3669,20 @@ function quickAddCatalog(catId) {
   scrollOrderRowsToBottom();
 }
 
+function isItemInCatalog(name) {
+  const n = (name || '').trim();
+  if (!n) return false;
+  return (db.catalog || []).some(c => (c.name || '').trim() === n);
+}
+
+function togglePosSaveToCatalog(idx, checked) {
+  if (!posItems[idx]) return;
+  posItems[idx].saveToCatalog = !!checked;
+}
+
 function addPosRow(focusName) {
   closeMobileCatalogPicker();
-  posItems.push({ name: '', qty: 1, unit: '箱', price: '' });
+  posItems.push({ name: '', qty: 1, unit: '箱', price: '', isManual: true, saveToCatalog: false });
   _lastFlashIdx = posItems.length - 1;
   renderPosRows();
   renderOrderCatalogGrid();
@@ -3570,7 +3714,18 @@ function stepPosQty(idx, delta) {
 function updatePosField(idx, field, val) {
   posItems[idx][field] = val;
   updatePosTotalsOnly();
-  if (field === 'name' || field === 'qty') renderOrderCatalogGrid();
+  if (field === 'name') {
+    renderOrderCatalogGrid();
+    const lbl = document.getElementById('ordNewCat_' + idx);
+    if (lbl) {
+      const n = (val || '').trim();
+      const hideIt = isItemInCatalog(n) || n.includes('运费');
+      lbl.classList.toggle('hidden', hideIt);
+      if (hideIt) posItems[idx].saveToCatalog = false;
+    }
+  } else if (field === 'qty') {
+    renderOrderCatalogGrid();
+  }
 }
 
 function onPosPriceKey(e, idx) {
@@ -3698,6 +3853,11 @@ function renderPosRows() {
             <span class="ord-price-yen">¥</span>
             <input class="pos-price-input" type="text" inputmode="decimal" autocomplete="off" data-autoselect="1" value="${esc(it.price)}" placeholder="待定" oninput="updatePosField(${idx},'price',this.value)" onkeydown="onPosPriceKey(event,${idx})">
           </div>
+          ${(() => {
+            const n = (it.name || '').trim();
+            const hideSync = isItemInCatalog(n) || n.includes('运费');
+            return `<label id="ordNewCat_${idx}" class="ord-newcat-lbl${hideSync ? ' hidden' : ''}" title="保存订单时将该新品加入常用烟酒库"><input type="checkbox" ${it.saveToCatalog ? 'checked' : ''} onchange="togglePosSaveToCatalog(${idx},this.checked)"> 同步到烟酒库</label>`;
+          })()}
         </div>
       </div>
     `;
@@ -3718,14 +3878,13 @@ function saveOrder(keepOpen) {
   if (!ent) return;
   const date = document.getElementById('ordDate').value || todayStr(0);
   const note = document.getElementById('ordNote').value.trim();
-  const cleanItems = posItems
-    .filter(it => (it.name || '').trim() !== '')
-    .map(it => ({
-      name: it.name.trim(),
-      qty: Number(it.qty) || 0,
-      unit: it.unit || '箱',
-      price: isPriceMissing(it.price) ? null : (Number(it.price) || 0)
-    }));
+  const rawValidItems = posItems.filter(it => (it.name || '').trim() !== '');
+  const cleanItems = rawValidItems.map(it => ({
+    name: it.name.trim(),
+    qty: Number(it.qty) || 0,
+    unit: it.unit || '箱',
+    price: isPriceMissing(it.price) ? null : (Number(it.price) || 0)
+  }));
 
   const isSup = state.mode === 'supplier';
   if (!cleanItems.length) {
@@ -3746,6 +3905,33 @@ function saveOrder(keepOpen) {
   const hasPending = cleanItems.some(it => isPriceMissing(it.price));
   const amount = Math.round(cleanItems.reduce((s, it) => s + (isPriceMissing(it.price) ? 0 : it.qty * it.price), 0) * 100) / 100;
   if (!hasPending && amount <= 0) return showToast('订单金额必须大于 0（若暂不知价格请留空）');
+
+  // Collect new items to add to catalog
+  const newCatalogCandidates = [];
+  const seenNewNames = new Set();
+  rawValidItems.forEach((it, idx) => {
+    const clean = cleanItems[idx];
+    if (it.saveToCatalog && !isItemInCatalog(clean.name) && !seenNewNames.has(clean.name)) {
+      seenNewNames.add(clean.name);
+      newCatalogCandidates.push(clean);
+    }
+  });
+
+  // Confirmation popup before saving every order
+  const actionTitle = state.editingTxId
+    ? ('修改' + (isSup ? '拿货' : '出货') + '订单')
+    : ('登记' + (isSup ? '拿货' : '出货'));
+  const willMerge = !state.editingTxId && document.getElementById('ordMergeSameDay').checked && ent.txs.some(t => t.type === 'out' && t.date === date);
+  const confirmLines = [
+    `请确认${actionTitle}（${ent.name}）：`,
+    `日期：${date}`,
+    `明细：${fmtOrderItemsBrief(cleanItems)}`,
+    `合计：${hasPending ? (fmtMoney(amount) + '（含待定价）') : fmtMoney(amount)}`
+  ];
+  if (note) confirmLines.push(`备注：${note}`);
+  if (willMerge) confirmLines.push(`提示：将自动合并到 ${date} 当日订单`);
+  if (newCatalogCandidates.length) confirmLines.push(`同步入烟酒库：${newCatalogCandidates.map(x => x.name).join('、')}`);
+  if (!confirm(confirmLines.join('\n'))) return;
 
   const nowTs = Date.now();
   if (state.editingTxId) {
@@ -3813,11 +3999,47 @@ function saveOrder(keepOpen) {
     });
   }
 
+  // Add checked manual new items into db.catalog
+  let addedCatalogCount = 0;
+  if (newCatalogCandidates.length) {
+    if (!Array.isArray(db.catalog)) db.catalog = [];
+    newCatalogCandidates.forEach(it => {
+      if (isItemInCatalog(it.name)) return;
+      const pVal = (!isPriceMissing(it.price) && Number(it.price) > 0) ? Math.round(Number(it.price) * 100) / 100 : 0;
+      const catKey = getCatalogCategory({ name: it.name, unit: it.unit });
+      const initLogs = [];
+      if (pVal > 0) {
+        initLogs.push({
+          id: uid('pl'),
+          kind: isSup ? 'cost' : 'price',
+          date,
+          price: pVal,
+          prevPrice: null,
+          source: (isSup ? '拿货建档 · ' : '出货建档 · ') + ent.name,
+          time: nowTs
+        });
+      }
+      db.catalog.push({
+        id: uid('cat'),
+        category: catKey,
+        name: it.name,
+        unit: it.unit || '箱',
+        price: isSup ? 0 : pVal,
+        priceDate: (!isSup && pVal > 0) ? date : '',
+        cost: isSup ? pVal : 0,
+        costDate: (isSup && pVal > 0) ? date : '',
+        priceLogs: initLogs
+      });
+      addedCatalogCount++;
+    });
+  }
+
   saveDB();
   renderAll();
-  const syncToastPart = syncedPriceCount > 0
-    ? ('，已同步 ' + syncedPriceCount + ' 款最新' + (isSup ? '进价' : '客户价'))
-    : '';
+  const syncParts = [];
+  if (addedCatalogCount > 0) syncParts.push('已新增 ' + addedCatalogCount + ' 款到烟酒库');
+  if (syncedPriceCount > 0) syncParts.push('已同步 ' + syncedPriceCount + ' 款最新' + (isSup ? '进价' : '客户价'));
+  const syncToastPart = syncParts.length ? ('，' + syncParts.join('，')) : '';
   if (keepOpen) {
     posItems = [];
     document.getElementById('ordNote').value = '';
@@ -3940,9 +4162,19 @@ function savePayment() {
   const note = document.getElementById('payNote').value.trim();
   if (amount <= 0) return showToast('请填写大于 0 的金额');
 
-  const nowTs = Date.now();
   const isSup = state.mode === 'supplier';
   const payWord = isSup ? '付款' : '回款';
+  const payActTitle = state.editingTxId ? ('修改' + payWord) : ('登记' + payWord);
+  const payConfirmLines = [
+    `请确认${payActTitle}（${ent.name}）：`,
+    `日期：${date}`,
+    `金额：${fmtMoney(amount)}`,
+    `方式：${state.payMethod}`
+  ];
+  if (note) payConfirmLines.push(`备注：${note}`);
+  if (!confirm(payConfirmLines.join('\n'))) return;
+
+  const nowTs = Date.now();
   if (state.editingTxId) {
     const tx = ent.txs.find(t => t.id === state.editingTxId);
     if (tx) {
@@ -4221,54 +4453,117 @@ function deleteCatalogItem() {
   showToast('已删除');
 }
 
-// ========== INVOICE CRUD (按金额记开票，待到账提醒) ==========
+// ========== INVOICE CRUD (客户记开票 / 上家支持：先付款待收票 & 先收票待付款) ==========
+function selectInvoiceKind(kind) {
+  state.invKind = (state.mode === 'supplier' && kind === 'wait_invoice') ? 'wait_invoice' : 'wait_pay';
+  document.querySelectorAll('#invKindBar .inv-kind-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.ikind === state.invKind);
+  });
+  updateInvoiceFormUI();
+}
+
+function updateInvoiceSaveBtnLabel() {
+  const btn = document.getElementById('invSaveBtn');
+  if (!btn) return;
+  if (state.editingInvId) {
+    btn.textContent = '保存修改';
+    btn.style.background = '#d97706';
+    return;
+  }
+  const isSup = state.mode === 'supplier';
+  if (isSup && state.invKind === 'wait_invoice') {
+    const createPay = document.getElementById('invCreatePayTx') && document.getElementById('invCreatePayTx').checked;
+    btn.textContent = createPay ? '登记付款并提醒要票' : '仅登记待收票提醒';
+    btn.style.background = '#2563eb';
+  } else {
+    btn.textContent = isSup ? '登记收票（待付款）' : '登记开票';
+    btn.style.background = '#d97706';
+  }
+}
+
+function updateInvoiceFormUI() {
+  const isSup = state.mode === 'supplier';
+  const isWaitInv = isSup && state.invKind === 'wait_invoice';
+  const kindBar = document.getElementById('invKindBar');
+  if (kindBar) kindBar.classList.toggle('hidden', !isSup);
+
+  const amtLbl = document.getElementById('invAmtLabel');
+  if (amtLbl) amtLbl.textContent = isWaitInv ? '已付金额 (元) *' : (isSup ? '收票金额 (元) *' : '开票金额 (元) *');
+
+  const fillBtn = document.getElementById('invFillBtn');
+  if (fillBtn) fillBtn.textContent = isSup ? '填全部应付' : '填全部尚欠';
+
+  const optsEl = document.getElementById('invWaitPayOpts');
+  if (optsEl) optsEl.classList.toggle('hidden', !isWaitInv || !!state.editingInvId);
+
+  const noteEl = document.getElementById('invNote');
+  if (noteEl) {
+    noteEl.placeholder = isWaitInv
+      ? '如：已打款公户，催上家开票（将显示在顶部提醒）'
+      : '选填，如专票 / 普票 / 抬头';
+  }
+
+  const listTitle = document.getElementById('invListTitle');
+  if (listTitle) listTitle.textContent = isSup ? '票据记录' : '开票记录';
+  updateInvoiceSaveBtnLabel();
+}
+
 function openInvoiceModal() {
   const ent = getSelectedEntity();
   if (!ent) return showToast('请先选择往来对象');
   const isSup = state.mode === 'supplier';
-  document.getElementById('invModalTitle').textContent = (isSup ? '记收票 · ' : '记开票 · ') + ent.name;
-  const amtLbl = document.getElementById('invAmtLabel');
-  if (amtLbl) amtLbl.textContent = isSup ? '收票金额 (元) *' : '开票金额 (元) *';
-  const fillBtn = document.getElementById('invFillBtn');
-  if (fillBtn) fillBtn.textContent = isSup ? '填全部应付' : '填全部尚欠';
-  const listTitle = document.getElementById('invListTitle');
-  if (listTitle) listTitle.textContent = isSup ? '收票记录' : '开票记录';
+  document.getElementById('invModalTitle').textContent = (isSup ? '票据管理 · ' : '记开票 · ') + ent.name;
+  state.invKind = isSup ? 'wait_invoice' : 'wait_pay';
   resetInvoiceForm();
   renderInvoiceModalList();
   openModal('invoiceModal');
 }
+
 function resetInvoiceForm() {
   state.editingInvId = null;
   const isSup = state.mode === 'supplier';
+  if (!isSup) state.invKind = 'wait_pay';
   document.getElementById('invDate').value = todayStr(0);
   document.getElementById('invAmount').value = '';
   document.getElementById('invNote').value = '';
+  const cb = document.getElementById('invCreatePayTx');
+  if (cb) cb.checked = true;
   document.getElementById('invEditingHint').classList.add('hidden');
   document.getElementById('invCancelEditBtn').classList.add('hidden');
-  document.getElementById('invSaveBtn').textContent = isSup ? '登记收票' : '登记开票';
+  document.querySelectorAll('#invKindBar .inv-kind-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.ikind === state.invKind);
+  });
+  updateInvoiceFormUI();
 }
+
 function fillInvoiceBalance() {
   const ent = getSelectedEntity();
   if (!ent) return;
   const m = calcEntityMetrics(ent);
   if (m.balance <= 0) return showToast('当前已结清，无欠款');
-  const suggest = m.uninvoicedBal > 0 ? m.uninvoicedBal : m.balance;
+  const suggest = (state.invKind === 'wait_pay' && m.uninvoicedBal > 0) ? m.uninvoicedBal : m.balance;
   document.getElementById('invAmount').value = suggest;
 }
+
 function editInvoiceRecord(invId) {
   const ent = getSelectedEntity();
   if (!ent || !Array.isArray(ent.invoices)) return;
   const inv = ent.invoices.find(i => i.id === invId);
   if (!inv) return;
   state.editingInvId = inv.id;
+  state.invKind = (state.mode === 'supplier' && inv.kind === 'wait_invoice') ? 'wait_invoice' : 'wait_pay';
+  document.querySelectorAll('#invKindBar .inv-kind-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.ikind === state.invKind);
+  });
   document.getElementById('invDate').value = inv.date || todayStr(0);
   document.getElementById('invAmount').value = inv.amount || '';
   document.getElementById('invNote').value = inv.note || '';
   document.getElementById('invEditingHint').classList.remove('hidden');
   document.getElementById('invCancelEditBtn').classList.remove('hidden');
-  document.getElementById('invSaveBtn').textContent = '保存修改';
+  updateInvoiceFormUI();
   document.getElementById('invAmount').focus();
 }
+
 function saveInvoice() {
   const ent = getSelectedEntity();
   if (!ent) return;
@@ -4276,54 +4571,131 @@ function saveInvoice() {
   const amount = Math.round((Number(document.getElementById('invAmount').value) || 0) * 100) / 100;
   const note = document.getElementById('invNote').value.trim();
   const isSup = state.mode === 'supplier';
+  const kind = isSup ? state.invKind : 'wait_pay';
+  const isWaitInv = kind === 'wait_invoice';
   const invWord = isSup ? '收票' : '开票';
-  if (amount <= 0) return showToast('请填写大于 0 的' + invWord + '金额');
+  if (amount <= 0) return showToast('请填写大于 0 的金额');
   if (!Array.isArray(ent.invoices)) ent.invoices = [];
 
   if (state.editingInvId) {
     const inv = ent.invoices.find(i => i.id === state.editingInvId);
     if (inv) {
-      inv.date = date; inv.amount = amount; inv.note = note;
+      inv.kind = kind;
+      inv.date = date;
+      inv.amount = amount;
+      inv.note = note;
       inv.closed = false;
+      if (isWaitInv && inv.received === undefined) inv.received = false;
     }
-    showToast(invWord + '记录已更新');
+    showToast('票据记录已更新');
   } else {
-    ent.invoices.push({
-      id: uid('inv'),
-      date,
-      amount,
-      note,
-      closed: false,
-      createdAt: Date.now()
-    });
-    showToast(isSup ? '已登记收票，未付款前将显示在对账单上' : '已登记开票，未到账前将显示在对账单上');
+    const nowTs = Date.now();
+    if (isWaitInv) {
+      const createPay = document.getElementById('invCreatePayTx') && document.getElementById('invCreatePayTx').checked;
+      const payMethod = (document.getElementById('invPayMethod') && document.getElementById('invPayMethod').value) || '微信';
+      if (createPay) {
+        const msgLines = [
+          `请确认登记付款并添加「待收票」提醒（${ent.name}）：`,
+          `日期：${date}`,
+          `金额：${fmtMoney(amount)}`,
+          `方式：${payMethod}`
+        ];
+        if (note) msgLines.push(`备注：${note}`);
+        msgLines.push('（将同时记入付款流水扣减应付余额，并在顶部提醒向对方要票）');
+        if (!confirm(msgLines.join('\n'))) return;
+      }
+      const invId = uid('inv');
+      let linkedPayId = null;
+      if (createPay) {
+        linkedPayId = uid('pay');
+        const payNoteText = note ? (note + '（待收票）') : '已付款待收票';
+        ent.txs.push({
+          id: linkedPayId,
+          type: 'pay',
+          date,
+          createdAt: nowTs,
+          updatedAt: null,
+          amount,
+          method: payMethod,
+          note: payNoteText,
+          logs: [{ time: nowTs, action: '登记', summary: '登记付款 ' + fmtMoney(amount) + '（' + payMethod + '，待收票）' }]
+        });
+      }
+      ent.invoices.push({
+        id: invId,
+        kind: 'wait_invoice',
+        date,
+        amount,
+        note,
+        received: false,
+        closed: false,
+        linkedPayId,
+        payMethod: createPay ? payMethod : '',
+        createdAt: nowTs
+      });
+      showToast(createPay ? '已记入付款流水，并开启顶部待收票提醒' : '已登记待收票提醒');
+    } else {
+      ent.invoices.push({
+        id: uid('inv'),
+        kind: 'wait_pay',
+        date,
+        amount,
+        note,
+        closed: false,
+        createdAt: nowTs
+      });
+      showToast(isSup ? '已登记收票（待付款）' : '已登记开票，未到账前将显示在对账单上');
+    }
   }
   saveDB();
   resetInvoiceForm();
   renderInvoiceModalList();
   renderAll();
 }
+
+function markInvoiceReceived(invId) {
+  const ent = getSelectedEntity();
+  if (!ent || !Array.isArray(ent.invoices)) return;
+  const inv = ent.invoices.find(i => i.id === invId);
+  if (!inv) return;
+  if (!inv.received) {
+    if (!confirm(`确认已收到 ${inv.date} 这笔 ${fmtMoney(inv.amount)} 的发票吗？\n确认后将关闭顶部「待收票」提醒。`)) return;
+    inv.received = true;
+    inv.receivedAt = Date.now();
+    showToast('已标记为收到发票');
+  } else {
+    inv.received = false;
+    inv.closed = false;
+    showToast('已恢复「待收票」提醒');
+  }
+  saveDB();
+  renderInvoiceModalList();
+  renderAll();
+}
+
 function settleInvoiceAsPayment(invId) {
   const ent = getSelectedEntity();
   if (!ent) return;
   const m = calcEntityMetrics(ent);
   const inv = m.invoiceDetails.find(i => i.id === invId);
-  if (!inv || inv.settled) return showToast('该开票已结清');
+  if (!inv || inv.settled) return showToast('该票据已结清');
   const isSup = state.mode === 'supplier';
   const payAmt = Math.min(inv.remaining, Math.max(0, m.balance)) || inv.remaining;
   const noteStr = inv.date + (isSup ? ' 收票付款' : ' 开票到账');
   closeModal('invoiceModal');
   setTimeout(() => openPaymentModal(null, payAmt, noteStr), 30);
 }
+
 function payAllPendingInvoices() {
   const ent = getSelectedEntity();
   if (!ent) return;
   const m = calcEntityMetrics(ent);
-  if (!m.hasPendingInvoice) return showToast('当前无待到账开票');
+  if (!m.hasPendingInvoice) return showToast('当前无待结票据');
   const isSup = state.mode === 'supplier';
   const noteStr = isSup ? '已收票付款' : '已开票到账';
   openPaymentModal(null, m.pendingInvoiceAmt, noteStr);
 }
+
 function toggleInvoiceClosed(invId) {
   const ent = getSelectedEntity();
   if (!ent || !Array.isArray(ent.invoices)) return;
@@ -4332,7 +4704,7 @@ function toggleInvoiceClosed(invId) {
   const isSup = state.mode === 'supplier';
   if (!inv.closed) {
     const ok = confirm(
-      '「关提醒」只会取消对账单上的开票提醒，不会扣减欠款、也不会记流水。\n' +
+      '「关提醒」只会取消对账单和顶部的提醒，不会扣减欠款、也不会记流水。\n' +
       '（如果钱已经' + (isSup ? '付了，请点绿色「记付款」' : '到账，请点绿色「记到账」') + '）\n\n' +
       '确定仅关闭这条提醒吗？'
     );
@@ -4342,13 +4714,14 @@ function toggleInvoiceClosed(invId) {
   saveDB();
   renderInvoiceModalList();
   renderAll();
-  showToast(inv.closed ? '已关闭该条开票提醒（未扣减欠款）' : '已恢复待到账提醒');
+  showToast(inv.closed ? '已关闭提醒（未扣减欠款）' : '已恢复提醒');
 }
+
 function deleteInvoiceRecord(invId) {
   const ent = getSelectedEntity();
   if (!ent || !Array.isArray(ent.invoices)) return;
-  const invWord = state.mode === 'supplier' ? '收票' : '开票';
-  if (!confirm('确定删除这条' + invWord + '记录吗？（不影响账面欠款金额）')) return;
+  const invWord = state.mode === 'supplier' ? '票据' : '开票';
+  if (!confirm('确定删除这条' + invWord + '记录吗？（不影响已记的付款/账面欠款）')) return;
   ent.invoices = ent.invoices.filter(i => i.id !== invId);
   if (state.editingInvId === invId) resetInvoiceForm();
   saveDB();
@@ -4356,6 +4729,7 @@ function deleteInvoiceRecord(invId) {
   renderAll();
   showToast(invWord + '记录已删除');
 }
+
 function renderInvoiceModalList() {
   const ent = getSelectedEntity();
   if (!ent) return;
@@ -4366,9 +4740,10 @@ function renderInvoiceModalList() {
   const footEl = document.getElementById('invFootSummary');
 
   if (footEl) {
-    footEl.textContent = m.hasPendingInvoice
-      ? ((isSup ? '当前已收票待付款：' : '当前已开票待到账：') + fmtMoney(m.pendingInvoiceAmt))
-      : (isSup ? '当前无待付收票' : '当前无待到账开票');
+    const footParts = [];
+    if (m.hasPendingWaitInvoice) footParts.push('待收票 ' + fmtMoney(m.pendingWaitInvoiceAmt));
+    if (m.hasPendingInvoice) footParts.push((isSup ? '已收票待付 ' : '已开票待到账 ') + fmtMoney(m.pendingInvoiceAmt));
+    footEl.textContent = footParts.length ? footParts.join(' · ') : (isSup ? '当前无待办票据' : '当前无待到账开票');
   }
   if (!m.invoiceDetails.length) {
     sec.classList.add('hidden');
@@ -4377,6 +4752,41 @@ function renderInvoiceModalList() {
   }
   sec.classList.remove('hidden');
   listEl.innerHTML = [...m.invoiceDetails].reverse().map(inv => {
+    const isWaitInv = inv.kind === 'wait_invoice';
+    if (isWaitInv) {
+      const dayPart = inv.days > 0 ? (' · 已等' + inv.days + '天') : '';
+      const statusBadge = inv.received
+        ? `<span class="badge badge-green">已收到票</span>`
+        : (inv.closed
+            ? `<span class="badge badge-gray">已关提醒</span>`
+            : `<span class="badge badge-wait-inv">已付款 · 待收票${dayPart}</span>`);
+      const btnsHtml = !inv.settled
+        ? `
+            <button type="button" class="btn btn-primary btn-xs" onclick="markInvoiceReceived('${inv.id}')">✓ 已收票</button>
+            <button type="button" class="btn btn-outline btn-xs" onclick="editInvoiceRecord('${inv.id}')">改</button>
+            <button type="button" class="btn btn-danger-soft btn-xs" onclick="deleteInvoiceRecord('${inv.id}')">删</button>
+          `
+        : `
+            <button type="button" class="btn btn-soft btn-xs" onclick="markInvoiceReceived('${inv.id}')">恢复待收</button>
+            <button type="button" class="btn btn-danger-soft btn-xs" onclick="deleteInvoiceRecord('${inv.id}')">删</button>
+          `;
+      return `
+        <div class="inv-rec-row ${inv.settled ? 'settled' : 'pending'}" style="flex-wrap:wrap;${!inv.settled ? 'background:#eff6ff;border-color:#bfdbfe;' : ''}">
+          <div style="min-width:160px;flex:1;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong style="font-size:13px;font-variant-numeric:tabular-nums;">${inv.date}</strong>
+              <span style="font-size:13px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;">已付 ${fmtMoney(inv.amount)}</span>
+              ${statusBadge}
+            </div>
+            ${inv.note ? `<div style="font-size:11.5px;color:var(--text-2);margin-top:2px;">备注：${esc(inv.note)}</div>` : ''}
+          </div>
+          <div style="display:flex;gap:4px;flex-shrink:0;">
+            ${btnsHtml}
+          </div>
+        </div>
+      `;
+    }
+
     const partial = !inv.settled && inv.remaining < inv.amount - 0.005;
     let statusBadge = '';
     if (inv.settled) {
@@ -4464,11 +4874,14 @@ function openTimelineModal() {
     });
   });
   (m.invoiceDetails || []).forEach(inv => {
-    const statusTxt = inv.settled ? (inv.closed ? '已关提醒' : (isSup ? '已付款' : '已到账')) : (isSup ? '待付款' : '待到账');
+    const isWaitInv = inv.kind === 'wait_invoice';
+    const statusTxt = isWaitInv
+      ? (inv.received ? '已收到票' : (inv.closed ? '已关提醒' : '待收票'))
+      : (inv.settled ? (inv.closed ? '已关提醒' : (isSup ? '已付款' : '已到账')) : (isSup ? '待付款' : '待到账'));
     events.push({
       time: inv.createdAt || (parseDate(inv.date) ? parseDate(inv.date).getTime() : 0),
-      action: invWord,
-      summary: '登记' + invWord + ' ' + fmtMoney(inv.amount) + '（' + statusTxt + '）',
+      action: isWaitInv ? '待收票' : invWord,
+      summary: (isWaitInv ? '已付款待收票 ' : ('登记' + invWord + ' ')) + fmtMoney(inv.amount) + '（' + statusTxt + '）',
       txId: inv.id,
       txType: 'inv',
       txDate: inv.date,
@@ -4690,26 +5103,36 @@ function buildStatementData() {
 
 function buildStatementInvoiceText(data) {
   const { isSup, m, closingBal } = data;
-  if (!m.hasPendingInvoice || closingBal <= 0.005) return null;
-  const invAmt = Math.min(m.pendingInvoiceAmt, closingBal);
-  if (invAmt <= 0.005) return null;
-  const tag = isSup ? '已收票 · 待付款' : '已开票 · 待到账';
-  const pendList = m.pendingInvoices || [];
-  let datePart = '';
-  if (pendList.length === 1) {
-    datePart = pendList[0].date + ' ';
-  } else if (pendList.length > 1) {
-    datePart = pendList.map(i => i.date + ' ' + fmtCompactMoney(i.remaining)).join('、') + '，合计 ';
+  const parts = [];
+  if (isSup && m.hasPendingWaitInvoice) {
+    const wList = m.pendingWaitInvoices || [];
+    const wDesc = wList.length === 1
+      ? `${wList[0].date} 已付款 ${fmtMoney(wList[0].amount)}${wList[0].note ? ('（' + wList[0].note + '）') : ''}，发票尚未收到`
+      : `已付款待收票 ${wList.length} 笔，合计 ${fmtMoney(m.pendingWaitInvoiceAmt)}（发票尚未收到）`;
+    parts.push({ tag: '已付款 · 待收票', body: wDesc });
   }
-  let body = '';
-  if (isSup) {
-    body = `已收到发票 ${datePart}${fmtMoney(invAmt)}（尚未付款）`;
-  } else {
-    body = pendList.length > 1
-      ? `已开具发票（${datePart}${fmtMoney(invAmt)}，款项尚未到账）`
-      : `已于 ${datePart}开具发票 ${fmtMoney(invAmt)}（款项尚未到账）`;
+  if (m.hasPendingInvoice && closingBal > 0.005) {
+    const invAmt = Math.min(m.pendingInvoiceAmt, closingBal);
+    if (invAmt > 0.005) {
+      const tag = isSup ? '已收票 · 待付款' : '已开票 · 待到账';
+      const pendList = m.pendingInvoices || [];
+      let datePart = '';
+      if (pendList.length === 1) {
+        datePart = pendList[0].date + ' ';
+      } else if (pendList.length > 1) {
+        datePart = pendList.map(i => i.date + ' ' + fmtCompactMoney(i.remaining)).join('、') + '，合计 ';
+      }
+      const body = isSup
+        ? `已收到发票 ${datePart}${fmtMoney(invAmt)}（尚未付款）`
+        : (pendList.length > 1
+            ? `已开具发票（${datePart}${fmtMoney(invAmt)}，款项尚未到账）`
+            : `已于 ${datePart}开具发票 ${fmtMoney(invAmt)}（款项尚未到账）`);
+      parts.push({ tag, body });
+    }
   }
-  return { tag, body };
+  if (!parts.length) return null;
+  if (parts.length === 1) return parts[0];
+  return { tag: '票据提醒', body: parts.map(p => `[${p.tag}] ${p.body}`).join('；') };
 }
 
 function renderStatement() {
