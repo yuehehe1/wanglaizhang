@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v28</title>
+<title>烟酒往来账 v29</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -476,6 +476,46 @@ html.is-standalone .app-shell { height: 100vh; }
 .cat-log-pill {
   font-size: 10px; font-weight: 600; padding: 1px 5px; border-radius: 4px;
   background: #eff6ff; color: #2563eb; flex-shrink: 0; white-space: nowrap;
+}
+.cat-kind-pill {
+  font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px;
+  flex-shrink: 0; white-space: nowrap; line-height: 1.4;
+}
+.cat-kind-pill.liquor { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+.cat-kind-pill.tobacco { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+.cat-kind-pill.other { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+.cat-cat-bar {
+  display: flex; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap;
+}
+.cat-cat-bar .seg-group { flex: 1; display: flex; min-width: 200px; }
+.cat-cat-bar .seg-btn { flex: 1; text-align: center; white-space: nowrap; padding: 5px 4px; }
+.cat-type-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+}
+.cat-type-btn {
+  padding: 6px 4px; border-radius: 8px; border: 1px solid var(--border); background: #fff;
+  font-size: 13px; font-weight: 600; color: var(--text-2); text-align: center;
+  transition: all 0.12s;
+}
+.cat-type-btn.active {
+  background: var(--primary-soft); border-color: var(--primary); color: var(--primary);
+}
+.cat-type-btn.tobacco.active {
+  background: #fff7ed; border-color: #ea580c; color: #c2410c;
+}
+.cat-type-btn.other.active {
+  background: #f1f5f9; border-color: #64748b; color: #334155;
+}
+.ord-picker-cats {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px;
+  background: #e2e8f0; padding: 2px; border-radius: 7px;
+}
+.ord-pcat-btn {
+  padding: 3px 2px; border-radius: 5px; font-size: 11px; font-weight: 500;
+  color: var(--text-2); text-align: center; white-space: nowrap;
+}
+.ord-pcat-btn.active {
+  background: #fff; color: var(--primary); font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,0.08);
 }
 .ord-top-checks {
   margin-left: auto; display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -1545,7 +1585,7 @@ html.is-standalone .app-shell { height: 100vh; }
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v28 正式版</span></div>
+        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v29 正式版</span></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -1571,10 +1611,18 @@ html.is-standalone .app-shell { height: 100vh; }
               <button class="btn btn-primary btn-xs" onclick="openCatalogModal()">+ 添加烟酒</button>
             </div>
             <div class="cat-toolbar">
-              <input id="catManageSearch" class="cat-search" type="search" placeholder="🔍 搜索烟酒品名..." oninput="renderManageCatalog()">
+              <input id="catManageSearch" class="cat-search" type="search" placeholder="🔍 搜索品名..." oninput="renderManageCatalog()">
               <div class="seg-group">
-                <button type="button" class="seg-btn active" id="catFAllBtn" onclick="setCatManageFilter('all')">全部</button>
+                <button type="button" class="seg-btn active" id="catFAllBtn" onclick="setCatManageFilter('all')">全部状态</button>
                 <button type="button" class="seg-btn" id="catFStaleBtn" onclick="setCatManageFilter('stale')">待更新</button>
+              </div>
+            </div>
+            <div class="cat-cat-bar">
+              <div class="seg-group">
+                <button type="button" class="seg-btn active" id="catCAllBtn" onclick="setCatManageCat('all')">全部</button>
+                <button type="button" class="seg-btn" id="catCLiquorBtn" onclick="setCatManageCat('liquor')">酒</button>
+                <button type="button" class="seg-btn" id="catCTobaccoBtn" onclick="setCatManageCat('tobacco')">烟</button>
+                <button type="button" class="seg-btn" id="catCOtherBtn" onclick="setCatManageCat('other')">其他</button>
               </div>
             </div>
             <div id="catalogList" class="cat-list"></div>
@@ -1719,6 +1767,12 @@ html.is-standalone .app-shell { height: 100vh; }
             <input id="ordPickerSearch" class="ord-picker-search" type="text" placeholder="🔍 搜索库存烟酒名..." oninput="renderOrderCatalogGrid()">
             <button type="button" id="ordPickerClearBtn" class="ord-picker-clear hidden" onclick="clearOrderPickerSearch()">×</button>
           </div>
+          <div class="ord-picker-cats">
+            <button type="button" class="ord-pcat-btn active" data-pcat="all" onclick="setOrderPickerCat('all')">全部</button>
+            <button type="button" class="ord-pcat-btn" data-pcat="liquor" onclick="setOrderPickerCat('liquor')">酒</button>
+            <button type="button" class="ord-pcat-btn" data-pcat="tobacco" onclick="setOrderPickerCat('tobacco')">烟</button>
+            <button type="button" class="ord-pcat-btn" data-pcat="other" onclick="setOrderPickerCat('other')">其他</button>
+          </div>
           <div class="ord-picker-quick-row">
             <button type="button" class="ord-quick-btn freight" onclick="quickAddFreight('运费')">+ 运费</button>
             <button type="button" class="ord-quick-btn freight" onclick="quickAddFreight('顺丰运费')">+ 顺丰运费</button>
@@ -1833,6 +1887,14 @@ html.is-standalone .app-shell { height: 100vh; }
       <button class="btn btn-outline btn-xs" onclick="closeModal('catalogModal')">关闭</button>
     </div>
     <div class="modal-body">
+      <div class="field">
+        <label>分类</label>
+        <div class="cat-type-grid" id="catTypeGrid">
+          <button type="button" class="cat-type-btn liquor active" data-ctype="liquor" onclick="selectCatalogType('liquor')">酒</button>
+          <button type="button" class="cat-type-btn tobacco" data-ctype="tobacco" onclick="selectCatalogType('tobacco')">烟</button>
+          <button type="button" class="cat-type-btn other" data-ctype="other" onclick="selectCatalogType('other')">其他</button>
+        </div>
+      </div>
       <div style="display:grid;grid-template-columns:1fr 90px;gap:8px;">
         <div class="field">
           <label>品名 *</label>
@@ -1840,9 +1902,10 @@ html.is-standalone .app-shell { height: 100vh; }
         </div>
         <div class="field">
           <label>常用单位</label>
-          <select id="catUnit" class="input">
+          <select id="catUnit" class="input" onchange="this.dataset.manual='1'">
             <option value="箱">箱</option><option value="瓶">瓶</option>
-            <option value="条">条</option><option value="盒">盒</option><option value="笔">笔</option>
+            <option value="条">条</option><option value="盒">盒</option>
+            <option value="件">件</option><option value="笔">笔</option>
           </select>
         </div>
       </div>
@@ -2316,6 +2379,9 @@ let state = {
   editingCatId: null,
   editingInvId: null,
   catManageFilter: 'all',
+  catManageCat: 'all',
+  ordPickerCat: 'all',
+  editingCatType: 'liquor',
   catLogFilter: 'all',
   payMethod: '微信',
   stmtFilter: 'sinceZero', // 'sinceZero' | 'all' | 'custom'
@@ -2965,12 +3031,43 @@ function renderDetail() {
 }
 
 // ========== RENDER MANAGE VIEW ==========
+function getCatalogCategory(c) {
+  if (c && (c.category === 'liquor' || c.category === 'tobacco' || c.category === 'other')) {
+    return c.category;
+  }
+  const name = ((c && c.name) || '').trim();
+  const unit = ((c && c.unit) || '').trim();
+  if (unit === '条' || unit === '盒' || /烟|中华|芙蓉王|玉溪|利群|苏烟|和天下|南京|黄鹤楼|荷花|云烟|熊猫|天叶|冬虫夏草|细支|硬盒|软盒|红双喜|黄金叶|炫赫门|宽窄|九五|雨花石|天子/.test(name)) {
+    return 'tobacco';
+  }
+  if (unit === '箱' || unit === '瓶' || /酒|青花|汾|茅台|五粮液|国窖|泸州|剑南春|洋河|梦之蓝|郎酒|习酒|巴拿马|开盖|竹叶青|红酒|啤酒|干红|洋酒|°|度/.test(name)) {
+    return 'liquor';
+  }
+  return 'other';
+}
+
+function getCatalogCategoryMeta(catKey) {
+  if (catKey === 'tobacco') return { label: '烟', cls: 'tobacco' };
+  if (catKey === 'other') return { label: '其他', cls: 'other' };
+  return { label: '酒', cls: 'liquor' };
+}
+
 function setCatManageFilter(f) {
   state.catManageFilter = f;
   const aBtn = document.getElementById('catFAllBtn');
   const sBtn = document.getElementById('catFStaleBtn');
   if (aBtn) aBtn.classList.toggle('active', f === 'all');
   if (sBtn) sBtn.classList.toggle('active', f === 'stale');
+  renderManageCatalog();
+}
+
+function setCatManageCat(cat) {
+  state.catManageCat = cat;
+  const map = { all: 'catCAllBtn', liquor: 'catCLiquorBtn', tobacco: 'catCTobaccoBtn', other: 'catCOtherBtn' };
+  Object.keys(map).forEach(k => {
+    const el = document.getElementById(map[k]);
+    if (el) el.classList.toggle('active', k === cat);
+  });
   renderManageCatalog();
 }
 
@@ -2994,9 +3091,22 @@ function renderManageCatalog() {
   const sBtn = document.getElementById('catFStaleBtn');
   if (sBtn) sBtn.textContent = staleCount > 0 ? ('待更新(' + staleCount + ')') : '待更新';
 
+  const cntLiquor = all.filter(c => getCatalogCategory(c) === 'liquor').length;
+  const cntTobacco = all.filter(c => getCatalogCategory(c) === 'tobacco').length;
+  const cntOther = all.filter(c => getCatalogCategory(c) === 'other').length;
+  const cAllEl = document.getElementById('catCAllBtn');
+  const cLiqEl = document.getElementById('catCLiquorBtn');
+  const cTobEl = document.getElementById('catCTobaccoBtn');
+  const cOthEl = document.getElementById('catCOtherBtn');
+  if (cAllEl) cAllEl.textContent = all.length ? ('全部(' + all.length + ')') : '全部';
+  if (cLiqEl) cLiqEl.textContent = cntLiquor ? ('酒(' + cntLiquor + ')') : '酒';
+  if (cTobEl) cTobEl.textContent = cntTobacco ? ('烟(' + cntTobacco + ')') : '烟';
+  if (cOthEl) cOthEl.textContent = cntOther ? ('其他(' + cntOther + ')') : '其他';
+
   const searchEl = document.getElementById('catManageSearch');
   const kw = (searchEl ? searchEl.value : '').trim().toLowerCase();
   const filtered = all.filter(c => {
+    if (state.catManageCat !== 'all' && getCatalogCategory(c) !== state.catManageCat) return false;
     if (kw && !(c.name || '').toLowerCase().includes(kw)) return false;
     if (state.catManageFilter === 'stale') {
       return !c.priceDate || isPriceStale(c.priceDate) || (c.cost > 0 && (!c.costDate || isPriceStale(c.costDate)));
@@ -3005,13 +3115,16 @@ function renderManageCatalog() {
   });
 
   if (!filtered.length) {
-    catEl.innerHTML = `<div style="color:var(--text-3);font-size:12.5px;padding:20px 10px;text-align:center;">${all.length ? '没有匹配的烟酒' : '暂无常用烟酒，点右上角「+ 添加烟酒」'}</div>`;
+    const emptyMsg = !all.length
+      ? '暂无常用烟酒，点右上角「+ 添加烟酒」'
+      : (kw ? '没有匹配的烟酒' : '该分类下暂无商品，点右上角「+ 添加烟酒」');
+    catEl.innerHTML = `<div style="color:var(--text-3);font-size:12.5px;padding:20px 10px;text-align:center;">${emptyMsg}</div>`;
     return;
   }
 
   const thead = `
     <div class="cat-thead">
-      <div>品名 / 单位</div>
+      <div>分类 / 品名 / 单位</div>
       <div>客户价 &amp; 日期</div>
       <div>上家进价 &amp; 日期</div>
       <div style="text-align:right;">差价</div>
@@ -3020,6 +3133,7 @@ function renderManageCatalog() {
   `;
 
   catEl.innerHTML = thead + filtered.map(c => {
+    const cMeta = getCatalogCategoryMeta(getCatalogCategory(c));
     const hasPrice = Number(c.price) > 0;
     const hasCost = Number(c.cost) > 0;
     const margin = (hasPrice && hasCost) ? Math.round((Number(c.price) - Number(c.cost)) * 100) / 100 : null;
@@ -3030,6 +3144,7 @@ function renderManageCatalog() {
     return `
       <div class="cat-item-row" onclick="openCatalogModal('${c.id}')">
         <div class="cat-col-name">
+          <span class="cat-kind-pill ${cMeta.cls}">${cMeta.label}</span>
           <span class="cat-item-name">${esc(c.name)}</span>
           <span class="cat-unit-pill">${esc(c.unit || '箱')}</span>
           ${(Array.isArray(c.priceLogs) && c.priceLogs.length) ? `<span class="cat-log-pill">🕒 ${c.priceLogs.length}</span>` : ''}
@@ -3222,6 +3337,8 @@ function openOrderModal(txId, forceUnlock) {
   if (syncLbl) syncLbl.textContent = isSup ? '同步最新进价' : '改价同步烟酒库';
   const searchEl = document.getElementById('ordPickerSearch');
   if (searchEl) searchEl.value = '';
+  state.ordPickerCat = 'all';
+  document.querySelectorAll('.ord-pcat-btn').forEach(b => b.classList.toggle('active', b.dataset.pcat === 'all'));
   document.getElementById('orderModalBox').classList.remove('picker-open');
 
   posItems = tx && tx.items && tx.items.length
@@ -3241,6 +3358,12 @@ function appendOrderNote(text) {
   else if (!cur.includes(text)) el.value = cur + '，' + text;
 }
 
+function setOrderPickerCat(cat) {
+  state.ordPickerCat = cat;
+  document.querySelectorAll('.ord-pcat-btn').forEach(b => b.classList.toggle('active', b.dataset.pcat === cat));
+  renderOrderCatalogGrid();
+}
+
 function renderOrderCatalogGrid() {
   const gridEl = document.getElementById('ordPickerGrid');
   if (!gridEl) return;
@@ -3258,9 +3381,17 @@ function renderOrderCatalogGrid() {
     qtyByName[k] = Math.round(((qtyByName[k] || 0) + (Number(it.qty) || 0)) * 100) / 100;
   });
 
-  const filtered = (db.catalog || []).filter(c => !kw || (c.name || '').toLowerCase().includes(kw));
+  const allCat = db.catalog || [];
+  const filtered = allCat.filter(c => {
+    if (state.ordPickerCat !== 'all' && getCatalogCategory(c) !== state.ordPickerCat) return false;
+    if (kw && !(c.name || '').toLowerCase().includes(kw)) return false;
+    return true;
+  });
   if (!filtered.length) {
-    gridEl.innerHTML = `<div class="ord-picker-empty">${kw ? '没找到匹配的烟酒，可点上方「+ 手输新品」' : '常用烟酒库暂无商品，可去「更多管理」添加或点「+ 手输新品」'}</div>`;
+    const emptyMsg = !allCat.length
+      ? '常用烟酒库暂无商品，可去「更多管理」添加或点「+ 手输新品」'
+      : (kw ? '没找到匹配的烟酒，可点上方「+ 手输新品」' : '该分类下暂无商品，可切换分类或点「+ 手输新品」');
+    gridEl.innerHTML = `<div class="ord-picker-empty">${emptyMsg}</div>`;
     return;
   }
 
@@ -3885,13 +4016,28 @@ function renderCatalogPriceTimeline(c) {
   }).join('');
 }
 
+function selectCatalogType(catKey) {
+  state.editingCatType = catKey;
+  document.querySelectorAll('#catTypeGrid .cat-type-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.ctype === catKey);
+  });
+  const unitEl = document.getElementById('catUnit');
+  if (unitEl && !state.editingCatId && unitEl.dataset.manual !== '1') {
+    unitEl.value = catKey === 'tobacco' ? '条' : (catKey === 'other' ? '件' : '箱');
+  }
+}
+
 function openCatalogModal(id) {
   state.editingCatId = id || null;
   state.catLogFilter = 'all';
   const c = id ? db.catalog.find(x => x.id === id) : null;
+  const initCat = c ? getCatalogCategory(c) : (state.catManageCat !== 'all' ? state.catManageCat : 'liquor');
   document.getElementById('catModalTitle').textContent = c ? '调价与历史 · ' + c.name : '添加常用烟酒';
   document.getElementById('catName').value = c ? c.name : '';
-  document.getElementById('catUnit').value = c ? (c.unit || '箱') : '箱';
+  const unitEl = document.getElementById('catUnit');
+  unitEl.dataset.manual = c ? '1' : '0';
+  unitEl.value = c ? (c.unit || '箱') : (initCat === 'tobacco' ? '条' : (initCat === 'other' ? '件' : '箱'));
+  selectCatalogType(initCat);
   const pEl = document.getElementById('catPrice');
   const cEl = document.getElementById('catCost');
   pEl.value = c && c.price !== undefined && c.price !== null ? c.price : '';
@@ -3936,11 +4082,13 @@ function saveCatalogItem() {
   const costDate = document.getElementById('catCostDate').value || (cost > 0 ? todayStr(0) : '');
   const nowTs = Date.now();
 
+  const category = state.editingCatType || 'liquor';
   if (state.editingCatId) {
     const c = db.catalog.find(x => x.id === state.editingCatId);
     if (c) {
       c.name = name;
       c.unit = unit;
+      c.category = category;
       if (price > 0) {
         const loggedP = recordCatalogPriceLog(c, 'price', price, priceDate, '烟酒库调价', nowTs);
         // Manual edit always honors user-entered price and date directly
@@ -3963,7 +4111,7 @@ function saveCatalogItem() {
     const initLogs = [];
     if (price > 0) initLogs.push({ id: uid('pl'), kind: 'price', date: priceDate, price, prevPrice: null, source: '首次建档', time: nowTs });
     if (cost > 0) initLogs.push({ id: uid('pl'), kind: 'cost', date: costDate, price: cost, prevPrice: null, source: '首次建档', time: nowTs });
-    db.catalog.push({ id: uid('cat'), name, unit, price, priceDate, cost, costDate, priceLogs: initLogs });
+    db.catalog.push({ id: uid('cat'), category, name, unit, price, priceDate, cost, costDate, priceLogs: initLogs });
   }
   saveDB();
   closeModal('catalogModal');
