@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v32</title>
+<title>烟酒往来账 v33</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -1142,36 +1142,53 @@ html.is-standalone .app-shell { height: 100vh; }
 .audit-act.edit { background: #fffbeb; color: #b45309; }
 .audit-act.merge { background: #ecfdf5; color: #047857; }
 .audit-act.del { background: #fef2f2; color: #dc2626; }
+.audit-act.inv { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
 
-/* Vertical Timeline Modal */
+/* Vertical Timeline Modal (v33 Compact) */
 .tl-list {
-  position: relative; padding-left: 18px; display: flex; flex-direction: column; gap: 12px;
+  position: relative; padding-left: 14px; display: flex; flex-direction: column; gap: 6px;
 }
 .tl-list::before {
-  content: ''; position: absolute; left: 5px; top: 6px; bottom: 6px;
-  width: 2px; background: #e2e8f0;
+  content: ''; position: absolute; left: 4px; top: 8px; bottom: 8px;
+  width: 1.5px; background: #e2e8f0;
 }
 .tl-item {
   position: relative; background: #f8fafc; border: 1px solid var(--border);
-  border-radius: 9px; padding: 9px 11px; cursor: pointer; transition: border-color 0.12s;
+  border-radius: 8px; padding: 6px 9px; cursor: pointer; transition: border-color 0.12s;
 }
 .tl-item:hover { border-color: var(--primary-border); }
 .tl-dot {
-  position: absolute; left: -17px; top: 13px; width: 10px; height: 10px;
-  border-radius: 50%; background: #2563eb; border: 2px solid #fff;
+  position: absolute; left: -13.5px; top: 10px; width: 8px; height: 8px;
+  border-radius: 50%; background: #2563eb; border: 1.5px solid #fff;
   box-shadow: 0 0 0 1px #cbd5e1;
 }
 .tl-dot.edit { background: #d97706; }
 .tl-dot.merge { background: #059669; }
 .tl-dot.del { background: #dc2626; }
+.tl-dot.inv { background: #d97706; }
 .tl-item.deleted { background: #fef2f2; border-color: #fecaca; cursor: default; }
 .tl-item.deleted:hover { border-color: #fecaca; }
+.tl-item.inv-item { background: #fffbeb; border-color: #fde68a; }
+.tl-item.inv-item:hover { border-color: #f59e0b; }
 .tl-head {
-  display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  margin-bottom: 4px; font-variant-numeric: tabular-nums;
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  margin-bottom: 2px; font-variant-numeric: tabular-nums;
 }
-.tl-time { font-size: 12px; font-weight: 700; color: var(--text); }
-.tl-desc { font-size: 12.5px; color: var(--text-2); line-height: 1.45; }
+.tl-head-left {
+  display: inline-flex; align-items: center; gap: 5px; min-width: 0; flex-wrap: wrap;
+}
+.tl-time { font-size: 11.5px; font-weight: 700; color: var(--text); }
+.tl-biz { font-size: 11px; color: var(--text-3); }
+.tl-desc { font-size: 12px; color: var(--text-2); line-height: 1.38; }
+.tl-note { font-size: 11px; color: #64748b; margin-top: 2px; line-height: 1.35; }
+.pay-inv-pill {
+  font-size: 10px; font-weight: 600; padding: 1px 5px; border-radius: 4px;
+  background: #fffbeb; color: #b45309; border: 1px solid #fde68a; white-space: nowrap;
+}
+.pay-view-inv {
+  padding-top: 6px; border-top: 1px dashed #a7f3d0;
+  font-size: 12px; color: #78350f; display: flex; align-items: flex-start; gap: 6px; line-height: 1.4;
+}
 
 
 /* Locked Bill Mode & Collapsible Audit */
@@ -1605,7 +1622,7 @@ html.is-standalone .app-shell { height: 100vh; }
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v32 正式版</span></div>
+        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v33 正式版</span></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -2057,7 +2074,7 @@ html.is-standalone .app-shell { height: 100vh; }
       <button class="btn btn-outline btn-xs" onclick="closeModal('timelineModal')">关闭</button>
     </div>
     <div class="modal-body">
-      <div id="timelineSummary" style="font-size:12px;color:var(--text-2);margin-bottom:12px;padding:8px 10px;background:#f8fafc;border-radius:8px;border:1px solid var(--border);"></div>
+      <div id="timelineSummary" style="font-size:11.5px;color:var(--text-2);margin-bottom:8px;padding:6px 9px;background:#f8fafc;border-radius:7px;border:1px solid var(--border);"></div>
       <div id="timelineList" class="tl-list"></div>
     </div>
     <div class="modal-foot">
@@ -2545,13 +2562,17 @@ function calcEntityMetrics(ent) {
 
   // Pending Invoices (按金额开票待到账，自动被开票日及之后的回款冲抵，不扣减尚欠余额)
   const rawInvoices = Array.isArray(ent.invoices) ? ent.invoices : [];
+  rawInvoices.forEach(inv => {
+    if (inv.createdAt && inv.createdAt > lastActivityTime) lastActivityTime = inv.createdAt;
+  });
   const sortedInvs = [...rawInvoices].sort((a, b) => {
     if (a.date !== b.date) return a.date < b.date ? -1 : 1;
     return (a.createdAt || 0) - (b.createdAt || 0);
   });
   const payPool = enriched
     .filter(t => t.type === 'pay')
-    .map(t => ({ date: t.date, createdAt: t.createdAt || 0, avail: Number(t.amount) || 0 }));
+    .map(t => ({ id: t.id, date: t.date, createdAt: t.createdAt || 0, avail: Number(t.amount) || 0 }));
+  const payInvMap = {};
 
   const invoiceDetails = sortedInvs.map(inv => {
     const origAmt = Math.round((Number(inv.amount) || 0) * 100) / 100;
@@ -2565,6 +2586,8 @@ function calcEntityMetrics(ent) {
         const use = Math.min(remaining, p.avail);
         remaining = Math.round((remaining - use) * 100) / 100;
         p.avail = Math.round((p.avail - use) * 100) / 100;
+        if (!payInvMap[p.id]) payInvMap[p.id] = [];
+        payInvMap[p.id].push({ id: inv.id, date: inv.date, amount: origAmt, used: use, note: inv.note || '' });
       }
     }
     if (bal <= 0.005) remaining = 0;
@@ -2575,6 +2598,12 @@ function calcEntityMetrics(ent) {
       settled: inv.closed || remaining <= 0.005,
       days: daysSince(inv.date)
     };
+  });
+
+  enriched.forEach(tx => {
+    if (tx.type === 'pay') {
+      tx.matchedInvoices = payInvMap[tx.id] || [];
+    }
   });
 
   const pendingInvoices = invoiceDetails.filter(i => !i.settled);
@@ -3018,6 +3047,11 @@ function renderDetail() {
       const payNoteHtml = tx.note
         ? `<span class="tx-pay-note"><span class="tx-note-pill">备注</span><span>${esc(tx.note)}</span></span>`
         : `<span></span>`;
+      const mInvs = tx.matchedInvoices || [];
+      const invWord = isSup ? '收票' : '开票';
+      const invPillHtml = mInvs.length
+        ? `<span class="pay-inv-pill">${invWord} ${esc(fmtDotDate(mInvs[0].date))}${mInvs.length > 1 ? (' 等' + mInvs.length + '笔') : ''}</span>`
+        : '';
       return `
         <div class="tx-card pay" onclick="openPaymentModal('${tx.id}')">
           <div class="tx-head">
@@ -3025,6 +3059,7 @@ function renderDetail() {
               <span class="tx-date">${tx.date}</span>
               <span class="badge badge-green">${isSup ? '付款' : '回款'}</span>
               <span>${esc(tx.method || '微信')}</span>
+              ${invPillHtml}
             </div>
             <div class="tx-amt pay">-${fmtMoney(tx.amount)}</div>
           </div>
@@ -3805,12 +3840,26 @@ function renderPaymentViewCard() {
   const noteVal = (document.getElementById('payNote').value || '').trim();
   const methodVal = state.payMethod || '微信';
 
+  let invHtml = '';
+  const ent = getSelectedEntity();
+  if (ent && state.editingTxId) {
+    const m = calcEntityMetrics(ent);
+    const enrichedTx = m.enriched.find(t => t.id === state.editingTxId);
+    const mInvs = (enrichedTx && enrichedTx.matchedInvoices) ? enrichedTx.matchedInvoices : [];
+    if (mInvs.length) {
+      const invWord = isSup ? '收票' : '开票';
+      const invDesc = mInvs.map(i => `${i.date} ${invWord} ${fmtMoney(i.amount)}${i.note ? ('（' + esc(i.note) + '）') : ''}`).join('；');
+      invHtml = `<div class="pay-view-inv"><span class="pay-inv-pill">关联${invWord}</span><span>${invDesc}</span></div>`;
+    }
+  }
+
   if (dateEl) dateEl.textContent = dateVal + ' · ' + (isSup ? '付款记录' : '回款记录');
   card.innerHTML = `
     <div class="pay-view-top">
       <div class="pay-view-amt">-${fmtMoney(amtVal)}</div>
       <span class="pay-view-method">${esc(methodVal)}</span>
     </div>
+    ${invHtml}
     ${noteVal ? `<div class="pay-view-note"><span class="tx-note-pill">备注</span><span>${esc(noteVal)}</span></div>` : ''}
   `;
 }
@@ -4375,23 +4424,53 @@ function renderInvoiceModalList() {
 function openTimelineModal() {
   const ent = getSelectedEntity();
   if (!ent) return showToast('请先选择往来对象');
+  const isSup = state.mode === 'supplier';
+  const invWord = isSup ? '收票' : '开票';
   const m = calcEntityMetrics(ent);
   document.getElementById('timelineModalTitle').textContent = '记账时间线 · ' + ent.name;
+
+  const matchedMap = {};
+  m.enriched.forEach(t => {
+    if (t.type === 'pay' && t.matchedInvoices && t.matchedInvoices.length) {
+      matchedMap[t.id] = t.matchedInvoices;
+    }
+  });
 
   const events = [];
   (ent.txs || []).forEach(tx => {
     const logs = getTxLogs(tx);
-    logs.forEach(l => {
+    const mInvs = matchedMap[tx.id] || [];
+    logs.forEach((l, li) => {
+      let summary = l.summary || '';
+      if (tx.type === 'pay' && li === 0 && mInvs.length) {
+        const invBrief = mInvs.map(i => i.date + ' ' + invWord + ' ' + fmtCompactMoney(i.amount)).join('、');
+        summary += ' · 核销' + invBrief;
+      }
       events.push({
         time: l.time || tx.createdAt || 0,
         action: l.action || '登记',
-        summary: l.summary || '',
+        summary,
         txId: tx.id,
         txType: tx.type,
         txDate: tx.date,
         txNote: tx.note || '',
-        isDeleted: false
+        isDeleted: false,
+        isInvoice: false
       });
+    });
+  });
+  (m.invoiceDetails || []).forEach(inv => {
+    const statusTxt = inv.settled ? (inv.closed ? '已关提醒' : (isSup ? '已付款' : '已到账')) : (isSup ? '待付款' : '待到账');
+    events.push({
+      time: inv.createdAt || (parseDate(inv.date) ? parseDate(inv.date).getTime() : 0),
+      action: invWord,
+      summary: '登记' + invWord + ' ' + fmtMoney(inv.amount) + '（' + statusTxt + '）',
+      txId: inv.id,
+      txType: 'inv',
+      txDate: inv.date,
+      txNote: inv.note || '',
+      isDeleted: false,
+      isInvoice: true
     });
   });
   (ent.deletedLogs || []).forEach(l => {
@@ -4403,7 +4482,8 @@ function openTimelineModal() {
       txType: l.txType || 'out',
       txDate: l.txDate || '',
       txNote: l.txNote || '',
-      isDeleted: true
+      isDeleted: true,
+      isInvoice: false
     });
   });
   events.sort((a, b) => b.time - a.time);
@@ -4411,11 +4491,13 @@ function openTimelineModal() {
   const lastStr = m.lastActivityTime ? fmtDateTime(m.lastActivityTime) : '暂无记录';
   const editCount = events.filter(e => e.action === '修改' || e.action === '合并追加').length;
   const delCount = events.filter(e => e.action === '删除').length;
+  const invCount = events.filter(e => e.isInvoice).length;
   const subParts = [];
-  if (editCount) subParts.push(editCount + ' 次修改/追加');
+  if (invCount) subParts.push(invCount + ' 次' + invWord);
+  if (editCount) subParts.push(editCount + ' 次修改');
   if (delCount) subParts.push(delCount + ' 次删除');
   document.getElementById('timelineSummary').innerHTML = `
-    上次操作：<strong>${lastStr}</strong> · 共 <strong>${events.length}</strong> 条记录${subParts.length ? ('（含 <strong>' + subParts.join('、') + '</strong>）') : ''}
+    上次操作：<strong>${lastStr}</strong> · 共 <strong>${events.length}</strong> 条${subParts.length ? ('（' + subParts.join(' · ') + '）') : ''}
   `;
 
   const listEl = document.getElementById('timelineList');
@@ -4423,22 +4505,29 @@ function openTimelineModal() {
     listEl.innerHTML = '<div style="text-align:center;color:var(--text-3);padding:20px;">暂无操作时间线</div>';
   } else {
     listEl.innerHTML = events.map(ev => {
-      const cls = ev.action === '删除' ? 'del' : (ev.action === '修改' ? 'edit' : (ev.action === '合并追加' ? 'merge' : 'create'));
-      const clickAttr = ev.isDeleted
-        ? `onclick="showToast('该流水记录已删除，无法打开')"`
-        : `onclick="closeModal('timelineModal');${ev.txType === 'pay' ? `openPaymentModal('${ev.txId}')` : `openOrderModal('${ev.txId}')`}"`;
+      const cls = ev.isInvoice ? 'inv' : (ev.action === '删除' ? 'del' : (ev.action === '修改' ? 'edit' : (ev.action === '合并追加' ? 'merge' : 'create')));
+      const typeLabel = ev.isInvoice ? invWord : (ev.txType === 'pay' ? (isSup ? '付款' : '回款') : '订单');
+      let clickAttr = '';
+      if (ev.isDeleted) {
+        clickAttr = `onclick="showToast('该流水记录已删除，无法打开')"`;
+      } else if (ev.isInvoice) {
+        clickAttr = `onclick="closeModal('timelineModal');openInvoiceModal()"`;
+      } else {
+        clickAttr = `onclick="closeModal('timelineModal');${ev.txType === 'pay' ? `openPaymentModal('${ev.txId}')` : `openOrderModal('${ev.txId}')`}"`;
+      }
+      const itemCls = ev.isDeleted ? 'deleted' : (ev.isInvoice ? 'inv-item' : '');
       return `
-        <div class="tl-item ${ev.isDeleted ? 'deleted' : ''}" ${clickAttr}>
+        <div class="tl-item ${itemCls}" ${clickAttr}>
           <span class="tl-dot ${cls}"></span>
           <div class="tl-head">
-            <span class="tl-time">${fmtDateTime(ev.time)}</span>
+            <span class="tl-head-left">
+              <span class="tl-time">${fmtDateTime(ev.time)}</span>
+              <span class="tl-biz">${esc(ev.txDate)} ${typeLabel}</span>
+            </span>
             <span class="audit-act ${cls}">${esc(ev.action)}</span>
           </div>
-          <div class="tl-desc">
-            <span style="color:var(--text-3);">[${esc(ev.txDate)} ${ev.txType === 'pay' ? '回款/付款' : '订单'}]</span>
-            ${esc(ev.summary)}
-          </div>
-          ${ev.txNote ? `<div style="font-size:11px;color:#64748b;margin-top:3px;">内部备注：${esc(ev.txNote)}</div>` : ''}
+          <div class="tl-desc">${esc(ev.summary)}</div>
+          ${ev.txNote ? `<div class="tl-note">备注：${esc(ev.txNote)}</div>` : ''}
         </div>
       `;
     }).join('');
