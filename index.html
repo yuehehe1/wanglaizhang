@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v38</title>
+<title>烟酒往来账 v39</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -321,13 +321,17 @@ html.is-standalone .app-shell { height: 100vh; }
 .rank-orders { font-size: 11px; color: var(--text-3); }
 .rank-btns { display: flex; gap: 6px; }
 
-/* Split Ledger View */
+/* Split Ledger View (v39 Distinct Left Sidebar + Prominent Names) */
 .split-view { flex: 1; min-height: 0; display: flex; overflow: hidden; }
 .list-pane {
-  width: 310px; flex-shrink: 0; background: var(--card); border-right: 1px solid var(--border);
+  width: 316px; flex-shrink: 0; background: #e8eef6; border-right: 1px solid #cbd5e1;
+  box-shadow: 2px 0 12px rgba(15,23,42,0.05); z-index: 2;
   display: flex; flex-direction: column; overflow: hidden;
 }
-.list-pane-head { padding: 12px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+.list-pane-head {
+  padding: 12px; background: #f8fafc; border-bottom: 1px solid #dbe2ec;
+  display: flex; flex-direction: column; gap: 8px;
+}
 .mini-total {
   background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff;
   border-radius: 10px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between;
@@ -335,22 +339,30 @@ html.is-standalone .app-shell { height: 100vh; }
 .mini-total-val { font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .search-row { display: flex; gap: 6px; }
 .search-input {
-  flex: 1; min-width: 0; height: 36px; border: 1px solid var(--border); border-radius: 8px;
-  padding: 0 10px; background: var(--bg); color: var(--text); font-size: 14px; outline: none;
+  flex: 1; min-width: 0; height: 36px; border: 1px solid #cbd5e1; border-radius: 8px;
+  padding: 0 10px; background: #ffffff; color: var(--text); font-size: 14px; outline: none;
 }
-.search-input:focus { border-color: var(--accent); background: #fff; }
-.entity-list { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(37,99,235,0.12); }
+.entity-list { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 9px 8px; display: flex; flex-direction: column; gap: 7px; }
 .entity-item {
-  padding: 10px 11px; border-radius: 10px; border: 1px solid transparent; background: var(--bg);
-  cursor: pointer; transition: all 0.12s;
+  padding: 11px 12px; border-radius: 11px; border: 1px solid #dde4ee; border-left: 3.5px solid transparent;
+  background: #ffffff; box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+  cursor: pointer; transition: all 0.14s;
 }
 .entity-item:hover { border-color: var(--primary-border); }
-.entity-item.active { background: var(--primary-soft); border-color: var(--primary); }
-.entity-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.entity-name { font-size: 14px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.entity-bal { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--primary); flex-shrink: 0; }
+.entity-item.active {
+  background: #ffffff; border-color: var(--primary-border); border-left: 4px solid var(--primary);
+  box-shadow: 0 3px 10px rgba(30,58,138,0.12);
+}
+.entity-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.entity-name {
+  font-size: 16.5px; font-weight: 800; color: #0f172a; letter-spacing: -0.2px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.entity-item.active .entity-name { color: var(--primary); }
+.entity-bal { font-size: 15.5px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--primary); flex-shrink: 0; }
 .entity-bal.zero { color: var(--green); }
-.entity-sub { font-size: 11px; color: var(--text-2); margin-top: 3px; display: flex; justify-content: space-between; gap: 6px; }
+.entity-sub { font-size: 11.5px; color: var(--text-2); margin-top: 4px; display: flex; justify-content: space-between; gap: 6px; }
 .entity-last-out { font-size: 11px; color: var(--text-3); margin-top: 2px; font-variant-numeric: tabular-nums; }
 
 /* Detail Pane */
@@ -1325,6 +1337,57 @@ html.is-standalone .app-shell { height: 100vh; }
 .item-name-bold { font-weight: 600; color: #0f172a; }
 .item-spec-muted { color: #64748b; font-size: 11.5px; margin-left: 5px; font-variant-numeric: tabular-nums; }
 
+/* Rename Sync Modal (v39) */
+#renameSyncModal .modal-box { margin: auto; max-width: 520px; }
+.rs-banner {
+  background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 12px; margin-bottom: 10px;
+}
+.rs-name-flow {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 5px;
+}
+.rs-old-tag {
+  font-size: 12.5px; font-weight: 600; color: #64748b; background: #e2e8f0;
+  padding: 2px 8px; border-radius: 6px; text-decoration: line-through;
+}
+.rs-new-tag {
+  font-size: 12.5px; font-weight: 700; color: var(--primary); background: var(--primary-soft);
+  border: 1px solid var(--primary-border); padding: 2px 8px; border-radius: 6px;
+}
+.rs-summary {
+  font-size: 12px; color: var(--text-2); line-height: 1.45;
+}
+.rs-list {
+  display: flex; flex-direction: column; gap: 6px; max-height: 250px; overflow-y: auto;
+  -webkit-overflow-scrolling: touch; padding-right: 2px;
+}
+.rs-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; border-radius: 9px; background: #ffffff;
+  border: 1px solid var(--border); cursor: pointer; transition: border-color 0.12s, background 0.12s;
+}
+.rs-row:hover { border-color: var(--primary-border); background: #f8fafc; }
+.rs-row-left { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.rs-row-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rs-role-pill {
+  font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px;
+  background: #eff6ff; color: #1d4ed8; flex-shrink: 0;
+}
+.rs-role-pill.sup { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+.rs-ent-link {
+  display: inline-flex; align-items: center; gap: 2px;
+  font-size: 13px; font-weight: 700; color: #1d4ed8;
+  background: #eff6ff; border: 1px solid #bfdbfe;
+  padding: 1px 7px; border-radius: 5px; text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.rs-ent-link.sup {
+  color: #b45309; background: #fffbeb; border-color: #fde68a;
+}
+.rs-date { font-size: 11.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.rs-spec { font-size: 11.5px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.rs-go { font-size: 11.5px; font-weight: 600; color: var(--accent); flex-shrink: 0; white-space: nowrap; }
+
 /* Toast */
 .toast {
   position: fixed; top: calc(16px + var(--safe-top)); left: 50%; transform: translateX(-50%);
@@ -1669,7 +1732,7 @@ html.is-standalone .app-shell { height: 100vh; }
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v38 正式版</span></div>
+        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v39 正式版</span></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -2147,6 +2210,34 @@ html.is-standalone .app-shell { height: 100vh; }
     <div class="modal-foot">
       <span style="font-size:12px;color:var(--text-3);">点击任意记录可直接打开查看或编辑</span>
       <button class="btn btn-outline btn-sm" onclick="closeModal('timelineModal')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Catalog Rename Sync Confirm (v39) -->
+<div id="renameSyncModal" class="modal-mask hidden" onclick="maskClose(event,'renameSyncModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title">同步历史账单品名</div>
+      <button class="btn btn-outline btn-xs" onclick="closeModal('renameSyncModal')">取消</button>
+    </div>
+    <div class="modal-body">
+      <div class="rs-banner">
+        <div class="rs-name-flow">
+          <span id="rsOldName" class="rs-old-tag"></span>
+          <span style="color:var(--text-3);font-weight:700;">→</span>
+          <span id="rsNewName" class="rs-new-tag"></span>
+        </div>
+        <div id="rsSummary" class="rs-summary"></div>
+      </div>
+      <div style="font-size:11.5px;color:var(--text-3);margin-bottom:6px;">
+        点击下方高亮的往来对象姓名，可直接跳转查看对应旧订单：
+      </div>
+      <div id="rsMatchList" class="rs-list"></div>
+    </div>
+    <div class="modal-foot" style="flex-wrap:wrap;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="confirmRenameSync(false)">仅改烟酒库（保留旧单）</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="confirmRenameSync(true)">同步更新全部历史账单</button>
     </div>
   </div>
 </div>
@@ -3578,6 +3669,7 @@ function setOrderPickerCat(cat) {
 function renderOrderCatalogGrid() {
   const gridEl = document.getElementById('ordPickerGrid');
   if (!gridEl) return;
+  const savedGridScroll = gridEl.scrollTop;
   const isSup = state.mode === 'supplier';
   const searchEl = document.getElementById('ordPickerSearch');
   const kw = (searchEl ? searchEl.value : '').trim().toLowerCase();
@@ -3627,6 +3719,7 @@ function renderOrderCatalogGrid() {
       </button>
     `;
   }).join('');
+  gridEl.scrollTop = savedGridScroll;
 }
 
 function scrollOrderRowsToBottom() {
@@ -3703,12 +3796,20 @@ function removePosRow(idx) {
 }
 
 function stepPosQty(idx, delta) {
+  if (!posItems[idx]) return;
   const cur = Number(posItems[idx].qty) || 0;
   const next = Math.max(1, Math.round((cur + delta) * 100) / 100);
   posItems[idx].qty = next;
-  _lastFlashIdx = -1;
-  renderPosRows();
-  renderOrderCatalogGrid();
+  const qtyInputs = document.querySelectorAll('#posRows .qty-input');
+  if (qtyInputs[idx]) {
+    qtyInputs[idx].value = next;
+    updatePosTotalsOnly();
+    renderOrderCatalogGrid();
+  } else {
+    _lastFlashIdx = -1;
+    renderPosRows();
+    renderOrderCatalogGrid();
+  }
 }
 
 function updatePosField(idx, field, val) {
@@ -3843,9 +3944,9 @@ function renderPosRows() {
         </div>
         <div class="ord-line-bot">
           <div class="qty-wrap">
-            <button type="button" class="qty-btn" onclick="stepPosQty(${idx},-1)">−</button>
+            <button type="button" class="qty-btn" onmousedown="event.preventDefault()" onclick="stepPosQty(${idx},-1)">−</button>
             <input class="qty-input" type="text" inputmode="decimal" autocomplete="off" data-autoselect="1" value="${esc(it.qty)}" oninput="updatePosField(${idx},'qty',this.value)">
-            <button type="button" class="qty-btn" onclick="stepPosQty(${idx},1)">+</button>
+            <button type="button" class="qty-btn" onmousedown="event.preventDefault()" onclick="stepPosQty(${idx},1)">+</button>
           </div>
           <select class="pos-input ord-unit-select" onchange="updatePosField(${idx},'unit',this.value)">${opts}</select>
           <span class="ord-line-mul">×</span>
@@ -4396,6 +4497,8 @@ function onCatalogPriceInput(kind) {
     }
   }
 }
+let _pendingCatalogSave = null;
+
 function syncCatalogRenameToHistory(oldName, newName, nowTs) {
   let txCount = 0;
   let itemCount = 0;
@@ -4425,65 +4528,17 @@ function syncCatalogRenameToHistory(oldName, newName, nowTs) {
   return { txCount, itemCount };
 }
 
-function saveCatalogItem() {
-  const name = document.getElementById('catName').value.trim();
-  if (!name) return showToast('请输入品名');
-  const unit = document.getElementById('catUnit').value;
-  const price = Math.round((Number(document.getElementById('catPrice').value) || 0) * 100) / 100;
-  const cost = Math.round((Number(document.getElementById('catCost').value) || 0) * 100) / 100;
-  const priceDate = document.getElementById('catPriceDate').value || (price > 0 ? todayStr(0) : '');
-  const costDate = document.getElementById('catCostDate').value || (cost > 0 ? todayStr(0) : '');
-  const nowTs = Date.now();
-
-  const category = state.editingCatType || 'liquor';
+function applyCatalogSave(payload, doSyncHistory) {
+  const { editingCatId, category, name, unit, price, priceDate, cost, costDate, nowTs, oldName } = payload;
   let syncedTxCount = 0;
-  let renameSkippedSync = false;
-
-  if (state.editingCatId) {
-    const c = db.catalog.find(x => x.id === state.editingCatId);
+  if (editingCatId) {
+    const c = db.catalog.find(x => x.id === editingCatId);
     if (c) {
-      const oldName = (c.name || '').trim();
-      let doSyncHistory = false;
-      if (oldName && oldName !== name) {
-        let matchEntCount = 0;
-        let matchTxCount = 0;
-        let matchItemCount = 0;
-        (db.entities || []).forEach(ent => {
-          let entHit = false;
-          (ent.txs || []).forEach(tx => {
-            if (tx.type !== 'out' || !Array.isArray(tx.items)) return;
-            let txHit = false;
-            tx.items.forEach(it => {
-              if ((it.name || '').trim() === oldName) {
-                matchItemCount++;
-                txHit = true;
-                entHit = true;
-              }
-            });
-            if (txHit) matchTxCount++;
-          });
-          if (entHit) matchEntCount++;
-        });
-
-        if (matchItemCount > 0) {
-          doSyncHistory = confirm(
-            `品名已从「${oldName}」改为「${name}」。\n\n` +
-            `历史账单中有 ${matchEntCount} 位往来对象、${matchTxCount} 笔订单（${matchItemCount} 项明细）使用了旧品名。\n\n` +
-            `是否同步更新历史账单中的品名？\n` +
-            `（仅改品名，不动历史单价、数量和金额）\n\n` +
-            `• 点「好 / 确定」：同步更新全部历史账单\n` +
-            `• 点「取消」：仅改烟酒库，保留历史账单原名`
-          );
-          if (!doSyncHistory) renameSkippedSync = true;
-        }
-      }
-
       c.name = name;
       c.unit = unit;
       c.category = category;
       if (price > 0) {
-        const loggedP = recordCatalogPriceLog(c, 'price', price, priceDate, '烟酒库调价', nowTs);
-        // Manual edit always honors user-entered price and date directly
+        recordCatalogPriceLog(c, 'price', price, priceDate, '烟酒库调价', nowTs);
         c.price = price;
         c.priceDate = priceDate;
       } else {
@@ -4491,15 +4546,14 @@ function saveCatalogItem() {
         c.priceDate = priceDate;
       }
       if (cost > 0) {
-        const loggedC = recordCatalogPriceLog(c, 'cost', cost, costDate, '烟酒库调价', nowTs);
+        recordCatalogPriceLog(c, 'cost', cost, costDate, '烟酒库调价', nowTs);
         c.cost = cost;
         c.costDate = costDate;
       } else {
         c.cost = 0;
         c.costDate = costDate;
       }
-
-      if (doSyncHistory) {
+      if (doSyncHistory && oldName && oldName !== name) {
         const res = syncCatalogRenameToHistory(oldName, name, nowTs);
         syncedTxCount = res.txCount;
       }
@@ -4511,16 +4565,118 @@ function saveCatalogItem() {
     db.catalog.push({ id: uid('cat'), category, name, unit, price, priceDate, cost, costDate, priceLogs: initLogs });
   }
   saveDB();
+  closeModal('renameSyncModal');
   closeModal('catalogModal');
   renderAll();
   renderOrderCatalogGrid();
   if (syncedTxCount > 0) {
     showToast('已更新烟酒库，并同步 ' + syncedTxCount + ' 笔历史订单品名');
-  } else if (renameSkippedSync) {
+  } else if (oldName && oldName !== name && doSyncHistory === false) {
     showToast('已更新烟酒库（历史账单保留原名）');
   } else {
     showToast('常用烟酒库已更新');
   }
+}
+
+function confirmRenameSync(doSync) {
+  if (!_pendingCatalogSave) { closeModal('renameSyncModal'); return; }
+  const payload = _pendingCatalogSave;
+  _pendingCatalogSave = null;
+  applyCatalogSave(payload, doSync);
+}
+
+function jumpToRenameMatch(role, entId, txId) {
+  closeModal('renameSyncModal');
+  closeModal('catalogModal');
+  if (state.mode !== role) {
+    setWorkspaceMode(role);
+  }
+  state.selectedId = entId;
+  state.txFilter = 'all';
+  state.mobileDetail = true;
+  switchNav('ledger');
+  setTimeout(() => openOrderModal(txId), 60);
+}
+
+function saveCatalogItem() {
+  const name = document.getElementById('catName').value.trim();
+  if (!name) return showToast('请输入品名');
+  const unit = document.getElementById('catUnit').value;
+  const price = Math.round((Number(document.getElementById('catPrice').value) || 0) * 100) / 100;
+  const cost = Math.round((Number(document.getElementById('catCost').value) || 0) * 100) / 100;
+  const priceDate = document.getElementById('catPriceDate').value || (price > 0 ? todayStr(0) : '');
+  const costDate = document.getElementById('catCostDate').value || (cost > 0 ? todayStr(0) : '');
+  const nowTs = Date.now();
+  const category = state.editingCatType || 'liquor';
+
+  const payload = {
+    editingCatId: state.editingCatId,
+    category, name, unit, price, priceDate, cost, costDate, nowTs, oldName: ''
+  };
+
+  if (state.editingCatId) {
+    const c = db.catalog.find(x => x.id === state.editingCatId);
+    if (c) {
+      const oldName = (c.name || '').trim();
+      payload.oldName = oldName;
+      if (oldName && oldName !== name) {
+        const matches = [];
+        const entIds = new Set();
+        let totalItems = 0;
+        (db.entities || []).forEach(ent => {
+          (ent.txs || []).forEach(tx => {
+            if (tx.type !== 'out' || !Array.isArray(tx.items)) return;
+            const matchedIts = tx.items.filter(it => (it.name || '').trim() === oldName);
+            if (matchedIts.length) {
+              entIds.add(ent.id);
+              totalItems += matchedIts.length;
+              const spec = matchedIts.map(it => {
+                const q = fmtPlain(it.qty) + (it.unit || '');
+                return isPriceMissing(it.price) ? (q + ' 待定价') : (q + ' × ¥' + fmtPlain(it.price));
+              }).join('、');
+              matches.push({
+                role: ent.role || 'customer',
+                entId: ent.id,
+                entName: ent.name,
+                txId: tx.id,
+                date: tx.date || '',
+                spec
+              });
+            }
+          });
+        });
+
+        if (matches.length > 0) {
+          matches.sort((a, b) => (a.date < b.date ? 1 : -1));
+          _pendingCatalogSave = payload;
+          document.getElementById('rsOldName').textContent = oldName;
+          document.getElementById('rsNewName').textContent = name;
+          document.getElementById('rsSummary').innerHTML =
+            `共 <strong>${entIds.size}</strong> 位往来对象、<strong>${matches.length}</strong> 笔历史订单（${totalItems} 项明细）使用了旧品名；同步仅改品名，不动历史单价与金额。`;
+          document.getElementById('rsMatchList').innerHTML = matches.map(m => {
+            const isSup = m.role === 'supplier';
+            return `
+              <div class="rs-row" onclick="jumpToRenameMatch('${esc(m.role)}','${esc(m.entId)}','${esc(m.txId)}')">
+                <div class="rs-row-left">
+                  <div class="rs-row-top">
+                    <span class="rs-role-pill${isSup ? ' sup' : ''}">${isSup ? '上家' : '客户'}</span>
+                    <span class="rs-ent-link${isSup ? ' sup' : ''}">${esc(m.entName)}</span>
+                    <span class="rs-date">${esc(m.date)}</span>
+                  </div>
+                  <div class="rs-spec">${esc(m.spec)}</div>
+                </div>
+                <span class="rs-go">查看 ›</span>
+              </div>
+            `;
+          }).join('');
+          openModal('renameSyncModal');
+          return;
+        }
+      }
+    }
+  }
+
+  applyCatalogSave(payload, null);
 }
 function deleteCatalogItem() {
   if (!state.editingCatId) return;
