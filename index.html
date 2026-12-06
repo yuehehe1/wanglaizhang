@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v30</title>
+<title>烟酒往来账 v31</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -248,20 +248,30 @@ html.is-standalone .app-shell { height: 100vh; }
 .inv-rec-row.pending { background: #fffbeb; border-color: #fde68a; }
 .inv-rec-row.settled { opacity: 0.72; }
 .cat-tile-foot {
-  display: block; width: 100%; margin-top: 3px;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 4px;
+  width: 100%; margin-top: 3px;
 }
 .cat-tile-date {
-  display: inline-block; margin-top: 2px;
-  font-size: 9.5px; font-weight: 500; padding: 0 4px; border-radius: 3px;
-  background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0;
-  font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.4;
+  flex-shrink: 0;
+  font-size: 9.5px; font-weight: 400; padding: 0;
+  background: none; color: #94a3b8; border: none;
+  font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.2;
   letter-spacing: -0.2px;
 }
 .cat-tile-date.stale {
-  background: #fffbeb; color: #b45309; border-color: #f59e0b; font-weight: 600;
+  background: none; color: #d97706; border: none; font-weight: 500;
 }
 .cat-tile-date.empty {
-  background: #f8fafc; color: #94a3b8; border: 1px dashed #cbd5e1; font-weight: 500;
+  background: none; color: #cbd5e1; border: none; font-weight: 400;
+}
+.tx-sort-btn {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 11.5px; font-weight: 500; color: var(--text-2);
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 6px; padding: 3px 8px; white-space: nowrap;
+}
+.tx-sort-btn.asc {
+  color: var(--primary); border-color: var(--primary-border); background: var(--primary-soft);
 }
 .rank-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 .rank-amt-box { text-align: right; }
@@ -1576,7 +1586,10 @@ html.is-standalone .app-shell { height: 100vh; }
                 <button class="seg-btn" data-txf="pay" onclick="setTxFilter('pay')" id="txfPayLabel">回款</button>
                 <button class="seg-btn hidden" data-txf="pending" onclick="setTxFilter('pending')" id="txfPendingLabel">缺价</button>
               </div>
-              <span id="txCountLabel" style="font-size:12px;color:var(--text-3);"></span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <button type="button" id="txSortBtn" class="tx-sort-btn" onclick="toggleTxSort()">最新在上 ↕</button>
+                <span id="txCountLabel" style="font-size:12px;color:var(--text-3);"></span>
+              </div>
             </div>
             <div id="txList" class="tx-list"></div>
           </div>
@@ -1587,7 +1600,7 @@ html.is-standalone .app-shell { height: 100vh; }
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v30 正式版</span></div>
+        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v31 正式版</span></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -2129,6 +2142,12 @@ function fmtShortPriceDate(dateStr) {
   const curYear = String(new Date().getFullYear());
   return parts[0] === curYear ? (parts[1] + '-' + parts[2]) : (parts[0].slice(2) + '-' + parts[1] + '-' + parts[2]);
 }
+function fmtDotDate(dateStr) {
+  if (!dateStr) return '';
+  const parts = String(dateStr).split('-');
+  if (parts.length !== 3) return dateStr;
+  return parts[0].slice(-2) + '.' + parts[1] + '.' + parts[2];
+}
 function isPriceStale(dateStr) {
   if (!dateStr) return false;
   return daysSince(dateStr) >= 30;
@@ -2375,6 +2394,7 @@ let state = {
   sortDir: 'desc',
   statsFilter: 'unpaid', // 'unpaid' | 'all'
   txFilter: 'all',
+  txSort: 'desc',
   internalOpen: false,
   editingEntityId: null,
   editingTxId: null,
@@ -2871,6 +2891,11 @@ function setTxFilter(f) {
   renderDetail();
 }
 
+function toggleTxSort() {
+  state.txSort = state.txSort === 'desc' ? 'asc' : 'desc';
+  renderDetail();
+}
+
 function renderDetail() {
   const split = document.getElementById('splitView');
   split.classList.toggle('mobile-detail', state.mobileDetail && !!getSelectedEntity());
@@ -2967,8 +2992,14 @@ function renderDetail() {
     </div>
   `;
 
-  // Transactions (newest first for viewing)
-  const list = [...m.enriched].reverse().filter(tx => state.txFilter === 'all' || (state.txFilter === 'pending' ? tx.hasPendingPrice : tx.type === state.txFilter));
+  // Transactions (toggleable desc / asc)
+  const sortBtn = document.getElementById('txSortBtn');
+  if (sortBtn) {
+    sortBtn.textContent = state.txSort === 'asc' ? '最早在上 ↕' : '最新在上 ↕';
+    sortBtn.classList.toggle('asc', state.txSort === 'asc');
+  }
+  const ordered = state.txSort === 'asc' ? [...m.enriched] : [...m.enriched].reverse();
+  const list = ordered.filter(tx => state.txFilter === 'all' || (state.txFilter === 'pending' ? tx.hasPendingPrice : tx.type === state.txFilter));
   document.getElementById('txCountLabel').textContent = '共 ' + list.length + ' 条记录';
   const txEl = document.getElementById('txList');
   if (!list.length) {
@@ -3405,8 +3436,8 @@ function renderOrderCatalogGrid() {
     const cnt = qtyByName[c.name] || 0;
     const staleCls = isPriceStale(pDate) ? ' stale' : '';
     const dateHtml = pDate
-      ? `<span class="cat-tile-date${staleCls}">${esc(pDate)}</span>`
-      : `<span class="cat-tile-date empty">未标日期</span>`;
+      ? `<span class="cat-tile-date${staleCls}">${esc(fmtDotDate(pDate))}</span>`
+      : `<span class="cat-tile-date empty">未标</span>`;
     return `
       <button type="button" class="cat-tile ${cnt > 0 ? 'in-order' : ''}" onclick="quickAddCatalog('${c.id}')">
         ${cnt > 0 ? `<span class="cat-tile-badge">共${fmtPlain(cnt)}</span>` : ''}
