@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v37</title>
+<title>烟酒往来账 v38</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -1669,7 +1669,7 @@ html.is-standalone .app-shell { height: 100vh; }
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v37 正式版</span></div>
+        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v38 正式版</span></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -4396,6 +4396,35 @@ function onCatalogPriceInput(kind) {
     }
   }
 }
+function syncCatalogRenameToHistory(oldName, newName, nowTs) {
+  let txCount = 0;
+  let itemCount = 0;
+  (db.entities || []).forEach(ent => {
+    (ent.txs || []).forEach(tx => {
+      if (tx.type !== 'out' || !Array.isArray(tx.items)) return;
+      let hit = 0;
+      tx.items.forEach(it => {
+        if ((it.name || '').trim() === oldName) {
+          it.name = newName;
+          hit++;
+          itemCount++;
+        }
+      });
+      if (hit > 0) {
+        txCount++;
+        tx.updatedAt = nowTs;
+        if (!Array.isArray(tx.logs)) tx.logs = getTxLogs(tx);
+        tx.logs.push({
+          time: nowTs,
+          action: '修改',
+          summary: '烟酒库品名同步：「' + oldName + '」→「' + newName + '」'
+        });
+      }
+    });
+  });
+  return { txCount, itemCount };
+}
+
 function saveCatalogItem() {
   const name = document.getElementById('catName').value.trim();
   if (!name) return showToast('请输入品名');
@@ -4407,9 +4436,48 @@ function saveCatalogItem() {
   const nowTs = Date.now();
 
   const category = state.editingCatType || 'liquor';
+  let syncedTxCount = 0;
+  let renameSkippedSync = false;
+
   if (state.editingCatId) {
     const c = db.catalog.find(x => x.id === state.editingCatId);
     if (c) {
+      const oldName = (c.name || '').trim();
+      let doSyncHistory = false;
+      if (oldName && oldName !== name) {
+        let matchEntCount = 0;
+        let matchTxCount = 0;
+        let matchItemCount = 0;
+        (db.entities || []).forEach(ent => {
+          let entHit = false;
+          (ent.txs || []).forEach(tx => {
+            if (tx.type !== 'out' || !Array.isArray(tx.items)) return;
+            let txHit = false;
+            tx.items.forEach(it => {
+              if ((it.name || '').trim() === oldName) {
+                matchItemCount++;
+                txHit = true;
+                entHit = true;
+              }
+            });
+            if (txHit) matchTxCount++;
+          });
+          if (entHit) matchEntCount++;
+        });
+
+        if (matchItemCount > 0) {
+          doSyncHistory = confirm(
+            `品名已从「${oldName}」改为「${name}」。\n\n` +
+            `历史账单中有 ${matchEntCount} 位往来对象、${matchTxCount} 笔订单（${matchItemCount} 项明细）使用了旧品名。\n\n` +
+            `是否同步更新历史账单中的品名？\n` +
+            `（仅改品名，不动历史单价、数量和金额）\n\n` +
+            `• 点「好 / 确定」：同步更新全部历史账单\n` +
+            `• 点「取消」：仅改烟酒库，保留历史账单原名`
+          );
+          if (!doSyncHistory) renameSkippedSync = true;
+        }
+      }
+
       c.name = name;
       c.unit = unit;
       c.category = category;
@@ -4430,6 +4498,11 @@ function saveCatalogItem() {
         c.cost = 0;
         c.costDate = costDate;
       }
+
+      if (doSyncHistory) {
+        const res = syncCatalogRenameToHistory(oldName, name, nowTs);
+        syncedTxCount = res.txCount;
+      }
     }
   } else {
     const initLogs = [];
@@ -4439,9 +4512,15 @@ function saveCatalogItem() {
   }
   saveDB();
   closeModal('catalogModal');
-  renderManage();
+  renderAll();
   renderOrderCatalogGrid();
-  showToast('常用烟酒库已更新');
+  if (syncedTxCount > 0) {
+    showToast('已更新烟酒库，并同步 ' + syncedTxCount + ' 笔历史订单品名');
+  } else if (renameSkippedSync) {
+    showToast('已更新烟酒库（历史账单保留原名）');
+  } else {
+    showToast('常用烟酒库已更新');
+  }
 }
 function deleteCatalogItem() {
   if (!state.editingCatId) return;
