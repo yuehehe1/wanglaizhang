@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v44</title>
+<title>烟酒往来账 v45</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -1736,7 +1736,7 @@ body.supplier-mode .entity-item.active {
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v44 正式版</span></div>
+        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v45 正式版</span></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -6182,11 +6182,11 @@ function exportStatsImage() {
   ctx.fillText('总计：' + fmtMoney(totalBal), W - PAD, y + 44);
   y += 74;
 
-  // 5-Column Header: 序号/往来对象 | 上次回款 | 挂账天数 | 未结笔数 | 当前尚欠
+  // 5-Column Header (evenly spaced): 序号/往来对象 | 上次回款 | 挂账天数 | 未结笔数 | 当前尚欠
   const xName = PAD + 10;
-  const xPayDate = PAD + 265;
-  const xDays = W - PAD - 250;
-  const xOrders = W - PAD - 150;
+  const xPayDate = PAD + 215;
+  const xDays = PAD + 435;
+  const xOrders = PAD + 565;
   const xAmt = W - PAD - 10;
 
   ctx.fillStyle = '#f8fafc';
@@ -6235,11 +6235,11 @@ function exportStatsImage() {
         ctx.fillText(isSup ? '暂未付款' : '暂未回款', xPayDate, y + 27);
       }
 
-      // Col 3: Overdue Days (pure days right-aligned, color-coded only here)
+      // Col 3: Overdue Days (amber for >=60d, slate for <60d — avoids clashing with brick-red balance)
       ctx.textAlign = 'right';
       if (m.balance > 0 || m.hasPendingPrice) {
-        ctx.fillStyle = m.overdueDays >= 60 ? '#dc2626' : (m.overdueDays >= 30 ? '#d97706' : '#475569');
-        ctx.font = (m.overdueDays >= 30 ? 'bold ' : '') + '12.5px ' + fontBase;
+        ctx.fillStyle = m.overdueDays >= 60 ? '#d97706' : '#64748b';
+        ctx.font = (m.overdueDays >= 60 ? 'bold ' : '') + '12.5px ' + fontBase;
         ctx.fillText(m.overdueDays === 0 ? '今天' : (m.overdueDays + ' 天'), xDays, y + 27);
       } else {
         ctx.fillStyle = '#059669';
