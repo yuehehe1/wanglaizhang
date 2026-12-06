@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v46</title>
+<title>烟酒往来账 v47</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -1736,7 +1736,7 @@ body.supplier-mode .entity-item.active {
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <button type="button" class="badge badge-blue" style="font-size:11px;" title="点击手动归位界面" onclick="manualViewportReset()">v46 正式版</button></div>
+        <div class="topbar-title">更多管理与数据安全 <button type="button" class="badge badge-blue" style="font-size:11px;" title="点击手动归位界面" onclick="manualViewportReset()">v47 正式版</button></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -6466,37 +6466,17 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 
 
-// ========== iOS PWA VIEWPORT & ROCK-SOLID MODAL FIX (v14) ==========
-const _VP_STORE_KEY = 'yanjiu_vp_heights_v46';
-try { window.localStorage.removeItem('yanjiu_vp_heights_v12'); } catch (e) {}
+// ========== iOS PWA CLEAN VIEWPORT & MODAL SCROLL RESET (v47) ==========
+const _VP_STORE_KEY = 'yanjiu_vp_heights_v47';
+try {
+  window.localStorage.removeItem('yanjiu_vp_heights_v12');
+  window.localStorage.removeItem('yanjiu_vp_heights_v46');
+} catch (e) {}
+
 const _isStandalonePWA = (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches)) || window.navigator.standalone === true;
 if (_isStandalonePWA && document.documentElement) {
   document.documentElement.classList.add('is-standalone');
 }
-
-let _vpMaxHeightByWidth = {};
-try {
-  const savedVp = safeStorage.get(_VP_STORE_KEY);
-  if (savedVp) {
-    const parsedVp = JSON.parse(savedVp);
-    if (parsedVp && typeof parsedVp === 'object') _vpMaxHeightByWidth = parsedVp;
-  }
-} catch (e) {}
-
-function _recordVpHeight() {
-  if (_isTextInputFocused()) return;
-  if (window.visualViewport && Math.abs(window.visualViewport.offsetTop || 0) > 2) return;
-  const w = window.innerWidth || 0;
-  const h = window.innerHeight || 0;
-  const vvH = window.visualViewport ? Math.round(window.visualViewport.height) : 0;
-  const bestH = Math.max(h, vvH);
-  if (!w || !bestH) return;
-  if (!_vpMaxHeightByWidth[w] || bestH > _vpMaxHeightByWidth[w]) {
-    _vpMaxHeightByWidth[w] = bestH;
-    try { safeStorage.set(_VP_STORE_KEY, JSON.stringify(_vpMaxHeightByWidth)); } catch (e) {}
-  }
-}
-_recordVpHeight();
 
 function _isTextInputFocused() {
   const el = document.activeElement;
@@ -6505,151 +6485,61 @@ function _isTextInputFocused() {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
 }
 
-function _snapRootScroll(twoStep) {
+function _snapRootScroll() {
   try {
-    if (twoStep) {
-      window.scrollTo(0, 1);
-      requestAnimationFrame(() => {
-        try {
-          window.scrollTo(0, 0);
-          if (document.documentElement) document.documentElement.scrollTop = 0;
-          if (document.body) document.body.scrollTop = 0;
-        } catch (e) {}
-      });
-    } else {
-      window.scrollTo(0, 0);
-      if (document.documentElement) document.documentElement.scrollTop = 0;
-      if (document.body) document.body.scrollTop = 0;
-    }
+    window.scrollTo(0, 0);
+    if (document.documentElement) document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
   } catch (e) {}
 }
 
-let _lastKnownWidth = window.innerWidth || 0;
-let _healTimers = [];
+function _clearShellInlineOverrides() {
+  const shell = document.querySelector('.app-shell');
+  if (!shell) return;
+  if (shell.style.display === 'none') shell.style.display = '';
+  if (shell.style.height) shell.style.height = '';
+  if (shell.style.bottom) shell.style.bottom = '';
+  if (shell.style.top) shell.style.top = '';
+}
 
 function _performViewportHeal() {
   if (_isTextInputFocused()) return;
-  _snapRootScroll(false);
-
-  const w = window.innerWidth || 0;
-  const h = window.innerHeight || 0;
-  const shell = document.querySelector('.app-shell');
-  if (!w || !h || !shell) return;
-
-  // If device folded/unfolded or rotated (width changed), clear any prior forced height immediately
-  if (w !== _lastKnownWidth) {
-    _lastKnownWidth = w;
-    shell.style.height = '';
-    shell.style.bottom = '';
-    shell.style.top = '';
-    _recordVpHeight();
-  }
-
-  const maxH = _vpMaxHeightByWidth[w] || h;
-  const vv = window.visualViewport;
-  const vvH = vv ? Math.round(vv.height) : h;
-  const curH = Math.min(h, vvH);
-  const gap = maxH - curH;
-  const vvOffset = vv ? Math.abs(vv.offsetTop || 0) : 0;
-
-  // Only run display-flip re-measure if viewport is genuinely shrunk (e.g., 4..240px gap after app switch or keyboard dismiss)
-  if ((gap > 4 && gap < 240) || vvOffset > 2) {
-    const scrollers = Array.from(document.querySelectorAll('.view-scroll, .entity-list, .detail-body, .modal-body, .ord-picker-grid, .ord-rows-scroll'));
-    const savedScrolls = scrollers.map(el => el.scrollTop);
-
-    // Trigger WebKit full-height viewport re-measure (proven iOS standalone PWA fix)
-    shell.style.display = 'none';
-    void shell.offsetHeight;
-    shell.style.display = '';
-    _snapRootScroll(true);
-
-    const afterH = window.innerHeight || 0;
-    if (_isStandalonePWA && (maxH - afterH) > 4 && (maxH - afterH) < 240) {
-      shell.style.top = '0px';
-      shell.style.bottom = 'auto';
-      shell.style.height = maxH + 'px';
-    } else {
-      shell.style.top = '';
-      shell.style.bottom = '';
-      shell.style.height = '';
-    }
-
-    requestAnimationFrame(() => {
-      scrollers.forEach((el, idx) => { el.scrollTop = savedScrolls[idx]; });
-    });
-    _recordVpHeight();
-  } else if (gap <= 4) {
-    if (shell.style.height) {
-      shell.style.top = '';
-      shell.style.bottom = '';
-      shell.style.height = '';
-    }
-    _recordVpHeight();
-  }
+  _clearShellInlineOverrides();
+  _snapRootScroll();
 }
 
 function manualViewportReset() {
   if (document.activeElement && typeof document.activeElement.blur === 'function') {
     document.activeElement.blur();
   }
-  _vpMaxHeightByWidth = {};
-  try { window.localStorage.removeItem(_VP_STORE_KEY); } catch (e) {}
-  const shell = document.querySelector('.app-shell');
-  if (shell) {
-    const scrollers = Array.from(document.querySelectorAll('.view-scroll, .entity-list, .detail-body, .modal-body, .ord-picker-grid, .ord-rows-scroll'));
-    const savedScrolls = scrollers.map(el => el.scrollTop);
-    shell.style.top = '';
-    shell.style.bottom = '';
-    shell.style.height = '';
-    shell.style.display = 'none';
-    void shell.offsetHeight;
-    shell.style.display = '';
-    _snapRootScroll(true);
-    requestAnimationFrame(() => {
-      scrollers.forEach((el, idx) => { el.scrollTop = savedScrolls[idx]; });
-      _recordVpHeight();
-    });
-  }
+  _clearShellInlineOverrides();
+  _snapRootScroll();
   showToast('界面已归位');
 }
 
-function scheduleViewportHeal(includeResumeDelays) {
-  _healTimers.forEach(t => clearTimeout(t));
-  const delays = includeResumeDelays ? [150, 450, 850, 1300] : [160, 400, 720];
-  _healTimers = delays.map(ms => setTimeout(_performViewportHeal, ms));
+function scheduleViewportHeal() {
+  if (_isTextInputFocused()) return;
+  requestAnimationFrame(() => _performViewportHeal());
 }
 
 window.addEventListener('scroll', () => {
-  if (!_isTextInputFocused()) _snapRootScroll(false);
+  if (!_isTextInputFocused()) _snapRootScroll();
 }, { passive: true });
 
-window.addEventListener('resize', () => {
-  _recordVpHeight();
-  if (!_isTextInputFocused()) scheduleViewportHeal(false);
-});
 window.addEventListener('orientationchange', () => {
-  setTimeout(() => { _recordVpHeight(); _performViewportHeal(); }, 300);
-});
-window.addEventListener('focus', () => {
-  scheduleViewportHeal(true);
-});
-window.addEventListener('pageshow', () => {
-  scheduleViewportHeal(true);
+  setTimeout(() => { if (!_isTextInputFocused()) _performViewportHeal(); }, 200);
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') {
-    scheduleViewportHeal(true);
+  if (document.visibilityState === 'visible' && !_isTextInputFocused()) {
+    scheduleViewportHeal();
   }
 });
 document.addEventListener('focusout', () => {
-  scheduleViewportHeal(false);
+  scheduleViewportHeal();
 }, true);
 if (window.visualViewport) {
-  window.visualViewport.addEventListener('resize', () => {
-    if (!_isTextInputFocused()) scheduleViewportHeal(false);
-  });
   window.visualViewport.addEventListener('scroll', () => {
-    if (!_isTextInputFocused()) _snapRootScroll(false);
+    if (!_isTextInputFocused()) _snapRootScroll();
   });
 }
 
