@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v34</title>
+<title>烟酒往来账 v35</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -1043,13 +1043,8 @@ html.is-standalone .app-shell { height: 100vh; }
 .stmt-table tr.pay-row td:first-child { border-left: 3px solid #10b981; }
 .stmt-table tr.carry-row td { background: #f8fafc; color: #475569; }
 .stmt-table tr.carry-row td:first-child { border-left: 3px solid #64748b; }
-.stmt-reconcile-bar {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-  margin-bottom: 10px; padding: 7px 10px; border-radius: 8px;
-  background: #f8fafc; border: 1px solid var(--border); font-size: 12px; color: var(--text-2);
-}
-.stmt-reconcile-bar.active {
-  background: #eff6ff; border-color: #bfdbfe; color: #1e3a8a;
+.stmt-part-paid {
+  margin-top: 3px; font-size: 11px; color: #059669; font-weight: 500; font-variant-numeric: tabular-nums;
 }
 .stmt-table tr.total-row td {
   background: #f8fafc; font-weight: 700; border-top: 1.5px solid #94a3b8; border-bottom: 1px solid #cbd5e1;
@@ -1468,7 +1463,7 @@ html.is-standalone .app-shell { height: 100vh; }
 @media print {
   @page { size: A4 portrait; margin: 10mm; }
   html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
-  .app-shell, .toast, .img-preview-overlay, .modal-head, .modal-foot, .stmt-controls, .stmt-reconcile-bar { display: none !important; }
+  .app-shell, .toast, .img-preview-overlay, .modal-head, .modal-foot, .stmt-controls { display: none !important; }
   #statementModal {
     position: static !important; display: block !important; background: #fff !important;
     padding: 0 !important; inset: auto !important;
@@ -1632,7 +1627,7 @@ html.is-standalone .app-shell { height: 100vh; }
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v34 正式版</span></div>
+        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v35 正式版</span></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -2050,7 +2045,8 @@ html.is-standalone .app-shell { height: 100vh; }
       <div class="stmt-controls">
         
         <div class="seg-group">
-          <button class="seg-btn active" id="stmtFirstTabBtn" data-sf="sinceZero" onclick="setStmtFilter('sinceZero')">结清后</button>
+          <button class="seg-btn active" data-sf="sinceZero" onclick="setStmtFilter('sinceZero')">明细流水</button>
+          <button class="seg-btn" data-sf="unpaidFifo" onclick="setStmtFilter('unpaidFifo')">仅未结</button>
           <button class="seg-btn" data-sf="all" onclick="setStmtFilter('all')">全部</button>
           <button class="seg-btn" data-sf="custom" onclick="setStmtFilter('custom')">自定义</button>
         </div>
@@ -2064,7 +2060,6 @@ html.is-standalone .app-shell { height: 100vh; }
           <span id="stmtShowTermLabel">显示回款/账期</span>
         </label>
       </div>
-      <div id="stmtReconcileBar" class="stmt-reconcile-bar hidden"></div>
       <div id="stmtPaper" class="stmt-paper"></div>
     </div>
     <div class="modal-foot">
@@ -4606,68 +4601,79 @@ function setStmtFilter(f) {
   renderStatement();
 }
 
-function getReconcileCutoffIdx(ent, enriched) {
-  if (!ent || !ent.reconcileCutoff || !ent.reconcileCutoff.txId || !Array.isArray(enriched)) return -1;
-  return enriched.findIndex(t => t.id === ent.reconcileCutoff.txId);
-}
-
-function setReconcileCutoff() {
-  const ent = getSelectedEntity();
-  if (!ent) return;
-  const m = calcEntityMetrics(ent);
-  if (!m.enriched.length) return showToast('暂无往来记录可核对');
-  const lastTx = m.enriched[m.enriched.length - 1];
-  const ok = confirm(
-    `确定将截至 ${lastTx.date} 的账目（余额 ${fmtMoney(lastTx.afterBal)}）标记为「已核对」吗？\n\n` +
-    `• 所有旧明细依然完整保留在账本中，随时可点「全部」查看\n` +
-    `• 下次生成对账单时，旧账会自动收拢为第一行「前期结转」，只列这之后的新增往来`
-  );
-  if (!ok) return;
-  ent.reconcileCutoff = { txId: lastTx.id, date: lastTx.date, setAt: Date.now() };
-  saveDB();
-  state.stmtFilter = 'sinceZero';
-  document.querySelectorAll('[data-sf]').forEach(b => b.classList.toggle('active', b.dataset.sf === 'sinceZero'));
-  document.getElementById('stmtCustomRange').classList.add('hidden');
-  renderStatement();
-  showToast('已标记核对截点，下期对账单将从前期结转起算');
-}
-
-function clearReconcileCutoff() {
-  const ent = getSelectedEntity();
-  if (!ent || !ent.reconcileCutoff) return;
-  if (!confirm('确定取消已核对截点，恢复显示完整未结明细吗？')) return;
-  ent.reconcileCutoff = null;
-  saveDB();
-  renderStatement();
-  showToast('已取消核对截点');
-}
-
 function buildStatementData() {
   const ent = getSelectedEntity();
   if (!ent) return null;
   const isSup = state.mode === 'supplier';
+  const payWord = isSup ? '付款' : '回款';
   const m = calcEntityMetrics(ent);
-  const cutoffIdx = getReconcileCutoffIdx(ent, m.enriched);
-  const hasCutoff = cutoffIdx >= 0 && cutoffIdx > m.lastZeroIdx;
+
+  const cycleTxs = (m.lastZeroIdx >= 0 && m.lastZeroIdx < m.enriched.length - 1)
+    ? m.enriched.slice(m.lastZeroIdx + 1)
+    : m.enriched;
 
   let periodTxs = [];
   let openingBal = 0;
   let openingDate = '';
   let openingLabel = '';
+  let isFifoMode = false;
+  let fifoNoteText = '';
 
-  if (state.stmtFilter === 'sinceZero') {
-    if (hasCutoff) {
-      openingBal = m.enriched[cutoffIdx].afterBal;
-      openingDate = m.enriched[cutoffIdx].date;
-      openingLabel = '前期结转（已核对余额）';
-      periodTxs = m.enriched.slice(cutoffIdx + 1);
-    } else if (m.lastZeroIdx >= 0 && m.lastZeroIdx < m.enriched.length - 1) {
-      periodTxs = m.enriched.slice(m.lastZeroIdx + 1);
-      openingBal = 0;
-    } else {
-      periodTxs = m.enriched;
-      openingBal = 0;
+  if (state.stmtFilter === 'unpaidFifo') {
+    isFifoMode = true;
+    const cyclePayTxs = cycleTxs.filter(t => t.type === 'pay');
+    const cycleOutTxs = cycleTxs.filter(t => t.type === 'out');
+    const totalCyclePaid = Math.round(cyclePayTxs.reduce((s, t) => s + (Number(t.amount) || 0), 0) * 100) / 100;
+    let payLeft = totalCyclePaid;
+    let lastClearedDate = '';
+    let clearedCount = 0;
+    let partialInfo = null;
+    let runBal = 0;
+
+    cycleOutTxs.forEach(tx => {
+      const origAmt = Math.round((Number(tx.amount) || 0) * 100) / 100;
+      if (payLeft >= origAmt - 0.005 && origAmt > 0) {
+        payLeft = Math.round((payLeft - origAmt) * 100) / 100;
+        lastClearedDate = tx.date;
+        clearedCount++;
+      } else {
+        const paidPart = payLeft > 0.005 ? Math.round(payLeft * 100) / 100 : 0;
+        const remAmt = Math.round((origAmt - paidPart) * 100) / 100;
+        payLeft = 0;
+        runBal = Math.round((runBal + remAmt) * 100) / 100;
+        let partialNote = '';
+        if (paidPart > 0) {
+          const prefixTxt = cyclePayTxs.length === 1 ? ('上次' + payWord + '已结 ') : (payWord + '已结 ');
+          partialNote = `原单 ${fmtCompactMoney(origAmt)} · ${prefixTxt}${fmtCompactMoney(paidPart)}`;
+          partialInfo = { date: tx.date, paidPart };
+        }
+        periodTxs.push({
+          ...tx,
+          origAmount: origAmt,
+          paidPart,
+          remAmount: remAmt,
+          partialNote,
+          afterBal: runBal
+        });
+      }
+    });
+
+    if (totalCyclePaid > 0.005 && (clearedCount > 0 || partialInfo)) {
+      const lastCyclePay = cyclePayTxs[cyclePayTxs.length - 1];
+      const payMeta = cyclePayTxs.length > 1
+        ? `共 ${cyclePayTxs.length} 笔，最近 ${lastCyclePay.date} ${lastCyclePay.method || ''}`.trim()
+        : `${lastCyclePay.date} ${lastCyclePay.method || ''}`.trim();
+      if (clearedCount > 0 && partialInfo) {
+        fifoNoteText = `说明：累计${payWord} ${fmtMoney(totalCyclePaid)}（${payMeta}）已按时间顺序结清 ${lastClearedDate} 及以前货款，并已结 ${partialInfo.date} 订单 ${fmtMoney(partialInfo.paidPart)}。`;
+      } else if (clearedCount > 0) {
+        fifoNoteText = `说明：累计${payWord} ${fmtMoney(totalCyclePaid)}（${payMeta}）已按时间顺序结清 ${lastClearedDate} 及以前全部货款。`;
+      } else if (partialInfo) {
+        fifoNoteText = `说明：累计${payWord} ${fmtMoney(totalCyclePaid)}（${payMeta}）已结 ${partialInfo.date} 订单 ${fmtMoney(partialInfo.paidPart)}。`;
+      }
     }
+  } else if (state.stmtFilter === 'sinceZero') {
+    periodTxs = cycleTxs;
+    openingBal = 0;
   } else if (state.stmtFilter === 'custom') {
     const s = document.getElementById('stmtStart').value || '0000-01-01';
     const e = document.getElementById('stmtEnd').value || '9999-12-31';
@@ -4689,11 +4695,13 @@ function buildStatementData() {
     openingBal = 0;
   }
 
-  const periodPayTxs = periodTxs.filter(t => t.type === 'pay');
+  const periodPayTxs = isFifoMode ? [] : periodTxs.filter(t => t.type === 'pay');
   const periodPaid = Math.round(periodPayTxs.reduce((s, t) => s + (Number(t.amount) || 0), 0) * 100) / 100;
-  const closingBal = periodTxs.length ? periodTxs[periodTxs.length - 1].afterBal : openingBal;
+  const closingBal = isFifoMode
+    ? (periodTxs.length ? periodTxs[periodTxs.length - 1].afterBal : 0)
+    : (periodTxs.length ? periodTxs[periodTxs.length - 1].afterBal : openingBal);
   const orderCountInPeriod = periodTxs.filter(t => t.type === 'out').length;
-  const hasOpeningRow = Math.abs(openingBal) > 0.005;
+  const hasOpeningRow = !isFifoMode && Math.abs(openingBal) > 0.005;
 
   const issueDate = todayStr(0);
   let periodMetaText = '';
@@ -4708,15 +4716,12 @@ function buildStatementData() {
       : `对账周期：${startDate} 至 ${issueDate}`;
   }
 
-  const dueCountText = closingBal > 0
-    ? ((hasCutoff && state.stmtFilter === 'sinceZero')
-        ? (orderCountInPeriod > 0 ? `（本期新增 ${orderCountInPeriod} 笔）` : '（已核对结转）')
-        : `（未结 ${orderCountInPeriod} 笔）`)
-    : '';
+  const dueCountText = closingBal > 0 ? `（未结 ${orderCountInPeriod} 笔）` : '';
 
   return {
-    ent, isSup, m, periodTxs, periodPayTxs, openingBal, openingDate, openingLabel, hasOpeningRow,
-    hasCutoff, cutoffIdx, periodPaid, closingBal, orderCountInPeriod, dueCountText, periodMetaText,
+    ent, isSup, m, isFifoMode, fifoNoteText, periodTxs, periodPayTxs,
+    openingBal, openingDate, openingLabel, hasOpeningRow,
+    periodPaid, closingBal, orderCountInPeriod, dueCountText, periodMetaText,
     shopName: db.shopName || '名烟名酒往来账务',
     issueDate
   };
@@ -4749,37 +4754,7 @@ function buildStatementInvoiceText(data) {
 function renderStatement() {
   const data = buildStatementData();
   if (!data) return;
-  const { ent, isSup, m, periodTxs, periodPayTxs, openingBal, openingDate, openingLabel, hasOpeningRow, hasCutoff, cutoffIdx, periodPaid, closingBal, dueCountText, periodMetaText, shopName, issueDate } = data;
-
-  const firstTabBtn = document.getElementById('stmtFirstTabBtn');
-  if (firstTabBtn) firstTabBtn.textContent = hasCutoff ? '核对后' : '结清后';
-
-  const recBar = document.getElementById('stmtReconcileBar');
-  if (recBar) {
-    if (!m.enriched.length || m.balance <= 0.005) {
-      recBar.classList.add('hidden');
-    } else {
-      recBar.classList.remove('hidden');
-      recBar.classList.toggle('active', hasCutoff);
-      const lastTx = m.enriched[m.enriched.length - 1];
-      if (hasCutoff) {
-        const cutTx = m.enriched[cutoffIdx];
-        const hasNewer = cutoffIdx < m.enriched.length - 1;
-        recBar.innerHTML = `
-          <span>✓ 已核对至 <strong>${cutTx.date}</strong>（结转 ${fmtMoney(cutTx.afterBal)}）</span>
-          <div style="display:flex;gap:6px;flex-shrink:0;">
-            ${hasNewer ? `<button type="button" class="btn btn-primary btn-xs" onclick="setReconcileCutoff()">更新核对点至 ${lastTx.date}</button>` : ''}
-            <button type="button" class="btn btn-outline btn-xs" onclick="clearReconcileCutoff()">取消截点</button>
-          </div>
-        `;
-      } else {
-        recBar.innerHTML = `
-          <span>旧账太长？发给对方确认无误后，可设为下期结转起点</span>
-          <button type="button" class="btn btn-soft btn-xs" onclick="setReconcileCutoff()">✓ 标记已核对（设为下期起点）</button>
-        `;
-      }
-    }
-  }
+  const { ent, isSup, m, isFifoMode, fifoNoteText, periodTxs, periodPayTxs, openingBal, openingDate, openingLabel, hasOpeningRow, periodPaid, closingBal, dueCountText, periodMetaText, shopName, issueDate } = data;
 
   const carryRowHtml = hasOpeningRow ? `
     <tr class="carry-row">
@@ -4792,7 +4767,7 @@ function renderStatement() {
   ` : '';
 
   const rowsHtml = carryRowHtml + periodTxs.map(tx => {
-    if (tx.type === 'pay') {
+    if (!isFifoMode && tx.type === 'pay') {
       return `
         <tr class="pay-row">
           <td style="white-space:nowrap;">${tx.date}</td>
@@ -4813,6 +4788,20 @@ function renderStatement() {
         }
         return `<div class="stmt-item-sub"><span><span class="item-name-bold">${esc(it.name)}</span><span class="item-spec-muted">${fmtPlain(it.qty)}${esc(it.unit || '')} × ¥${fmtPlain(it.price)}</span></span>${multi ? `<span style="color:#64748b;">${fmtMoney(sub)}</span>` : ''}</div>`;
       }).join('');
+      if (isFifoMode) {
+        const partHtml = tx.partialNote ? `<div class="stmt-part-paid">${esc(tx.partialNote)}</div>` : '';
+        return `
+          <tr>
+            <td style="white-space:nowrap;">${tx.date}</td>
+            <td>
+              ${itemLines}
+              ${partHtml}
+            </td>
+            <td class="num" style="font-weight:600;">${fmtMoney(tx.remAmount)}</td>
+            <td class="num" style="font-weight:600;">${fmtMoney(tx.afterBal)}</td>
+          </tr>
+        `;
+      }
       return `
         <tr>
           <td style="white-space:nowrap;">${tx.date}</td>
@@ -4855,15 +4844,55 @@ function renderStatement() {
     }
   }
 
-  const extraParts = [];
-  if (periodPaid > 0) extraParts.push('本期已还 ' + fmtCompactMoney(periodPaid));
-  const extraHtml = extraParts.length ? `<div class="stmt-sub-extra">${extraParts.join(' · ')}</div>` : '';
-
-  const payFootnote = periodPayTxs.length >= 2
-    ? `<div class="stmt-pay-footnote"><strong>本期付款明细（共 ${periodPayTxs.length} 笔，合计 ${fmtMoney(periodPaid)}）：</strong>` +
+  let payFootnote = '';
+  if (isFifoMode) {
+    if (fifoNoteText) {
+      payFootnote = `<div class="stmt-pay-footnote">${esc(fifoNoteText)}</div>`;
+    }
+  } else if (periodPayTxs.length >= 2) {
+    payFootnote = `<div class="stmt-pay-footnote"><strong>本期${isSup ? '付款' : '回款'}明细（共 ${periodPayTxs.length} 笔，合计 ${fmtMoney(periodPaid)}）：</strong>` +
       periodPayTxs.map((p, i) => `${i + 1}) ${p.date} ${esc(p.method || '')} ${fmtMoney(p.amount)}`).join('； ') +
-      `</div>`
-    : '';
+      `</div>`;
+  }
+
+  const theadHtml = isFifoMode
+    ? `
+        <tr>
+          <th style="width:94px;">日期</th>
+          <th>商品明细</th>
+          <th class="num" style="width:96px;">本笔未结</th>
+          <th class="num" style="width:98px;">${isSup ? '累计应付' : '累计结余'}</th>
+        </tr>
+      `
+    : `
+        <tr>
+          <th style="width:94px;">日期</th>
+          <th>商品明细</th>
+          <th class="num" style="width:92px;">本笔订单</th>
+          <th class="num" style="width:88px;">${isSup ? '付款金额' : '回款金额'}</th>
+          <th class="num" style="width:96px;">${isSup ? '累计应付' : '累计结余'}</th>
+        </tr>
+      `;
+
+  const totalRowHtml = isFifoMode
+    ? `
+        <tr class="total-row">
+          <td colspan="2" style="text-align:right;">${isSup ? '本期合计 / 累计应付：' : '本期合计 / 累计欠款：'}</td>
+          <td class="num" style="color:#94a3b8;">-</td>
+          <td class="num" style="color:${closingBal > 0 ? '#dc2626' : '#059669'};">${fmtMoney(closingBal)}</td>
+        </tr>
+      `
+    : `
+        <tr class="total-row">
+          <td colspan="2" style="text-align:right;">${isSup ? '本期合计 / 累计应付：' : '本期合计 / 累计欠款：'}</td>
+          <td class="num" style="color:#94a3b8;">-</td>
+          <td class="num" style="color:#059669;">${fmtMoney(periodPaid)}</td>
+          <td class="num" style="color:${closingBal > 0 ? '#dc2626' : '#059669'};">${fmtMoney(closingBal)}</td>
+        </tr>
+      `;
+
+  const colSpanEmpty = isFifoMode ? 4 : 5;
+  const emptyRowText = isFifoMode ? '当前账目已全部结清' : '该周期内暂无往来记录';
 
   document.getElementById('stmtPaper').innerHTML = `
     <div class="stmt-accent"></div>
@@ -4879,7 +4908,6 @@ function renderStatement() {
           <div class="stmt-due-val ${closingBal <= 0 ? 'zero' : ''}">${fmtMoney(closingBal)}</div>
           <div class="stmt-due-cn">${amountToChinese(closingBal)}</div>
           ${lastPayHtml}
-          ${extraHtml}
         </div>
       </div>
 
@@ -4889,23 +4917,10 @@ function renderStatement() {
       })()}
 
       <div class="stmt-table-wrap"><table class="stmt-table">
-        <thead>
-          <tr>
-            <th style="width:94px;">日期</th>
-            <th>商品明细</th>
-            <th class="num" style="width:92px;">本笔订单</th>
-            <th class="num" style="width:88px;">${isSup ? '付款金额' : '回款金额'}</th>
-            <th class="num" style="width:96px;">${isSup ? '累计应付' : '累计结余'}</th>
-          </tr>
-        </thead>
+        <thead>${theadHtml}</thead>
         <tbody>
-          ${rowsHtml || '<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:20px;">该周期内暂无往来记录</td></tr>'}
-          <tr class="total-row">
-            <td colspan="2" style="text-align:right;">${isSup ? '本期合计 / 累计应付：' : '本期合计 / 累计欠款：'}</td>
-            <td class="num" style="color:#94a3b8;">-</td>
-            <td class="num" style="color:#059669;">${fmtMoney(periodPaid)}</td>
-            <td class="num" style="color:${closingBal > 0 ? '#dc2626' : '#059669'};">${fmtMoney(closingBal)}</td>
-          </tr>
+          ${rowsHtml || `<tr><td colspan="${colSpanEmpty}" style="text-align:center;color:#94a3b8;padding:20px;">${emptyRowText}</td></tr>`}
+          ${totalRowHtml}
         </tbody>
       </table></div>
       ${payFootnote}
@@ -4947,7 +4962,7 @@ function closeImgPreview() {
 }
 
 function buildStatementCanvas(data) {
-  const { ent, isSup, m, periodTxs, periodPayTxs, openingBal, openingDate, openingLabel, hasOpeningRow, periodPaid, closingBal, dueCountText, periodMetaText, shopName, issueDate } = data;
+  const { ent, isSup, m, isFifoMode, fifoNoteText, periodTxs, periodPayTxs, openingBal, openingDate, openingLabel, hasOpeningRow, periodPaid, closingBal, dueCountText, periodMetaText, shopName, issueDate } = data;
 
   const W = 820;
   const PAD = 34;
@@ -4956,10 +4971,11 @@ function buildStatementCanvas(data) {
   const fontBase = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
   const primaryCol = isSup ? '#92400e' : '#1e3a8a';
 
-  // Columns: Date(106) | Desc(334) | Order(104) | Pay(100) | Bal(108) => sum = 752 = CW
-  const colW = [106, 334, 104, 100, 108];
+  // 4-col (FIFO) vs 5-col (Full Ledger), both sum = 752 = CW
+  const colW = isFifoMode ? [106, 434, 104, 108] : [106, 334, 104, 100, 108];
   const colX = [PAD];
   for (let i = 0; i < colW.length - 1; i++) colX.push(colX[i] + colW[i]);
+  const balColIdx = isFifoMode ? 3 : 4;
 
   // Measure pass
   const tmpCanvas = document.createElement('canvas');
@@ -4975,7 +4991,7 @@ function buildStatementCanvas(data) {
   }
   periodTxs.forEach(tx => {
     const lines = [];
-    if (tx.type === 'pay') {
+    if (!isFifoMode && tx.type === 'pay') {
       ctx0.font = 'bold 13px ' + fontBase;
       const txt = `[${isSup ? '付款' : '回款'}] ${tx.method || '微信'}`;
       wrapCanvasText(ctx0, txt, colW[1] - 16).forEach(l => lines.push({ name: l, spec: '', right: '', color: '#059669', bold: true }));
@@ -5003,28 +5019,35 @@ function buildStatementCanvas(data) {
           }
         }
       });
+      if (isFifoMode && tx.partialNote) {
+        ctx0.font = '500 11.5px ' + fontBase;
+        wrapCanvasText(ctx0, tx.partialNote, colW[1] - 16).forEach(pl => {
+          lines.push({ name: pl, spec: '', right: '', color: '#059669', bold: false, isSubNote: true });
+        });
+      }
     }
     const rowH = Math.max(42, lines.length * 22 + 16);
     laidRows.push({ tx, lines, rowH });
   });
 
-  const extraParts = [];
-  if (periodPaid > 0) extraParts.push('本期已还 ' + fmtCompactMoney(periodPaid));
-  const hasExtra = extraParts.length > 0;
   const noPayStartRef = m.firstUnsettledDate || (periodTxs.length ? periodTxs[0].date : '');
   const hasLastPay = !!state.stmtShowTerm && (!!m.lastPay || (closingBal > 0 && !!noPayStartRef));
 
   let footLines = [];
   let footH = 0;
-  if (periodPayTxs.length >= 2) {
-    const fTxt = `本期付款明细（共${periodPayTxs.length}笔，合计${fmtMoney(periodPaid)}）：` +
+  if (isFifoMode && fifoNoteText) {
+    ctx0.font = '12px ' + fontBase;
+    footLines = wrapCanvasText(ctx0, fifoNoteText, CW - 24);
+    footH = footLines.length * 18 + 20;
+  } else if (!isFifoMode && periodPayTxs.length >= 2) {
+    const fTxt = `本期${isSup ? '付款' : '回款'}明细（共${periodPayTxs.length}笔，合计${fmtMoney(periodPaid)}）：` +
       periodPayTxs.map((p, i) => `${i + 1}) ${p.date} ${p.method || ''} ${fmtMoney(p.amount)}`).join('； ');
     ctx0.font = '12px ' + fontBase;
     footLines = wrapCanvasText(ctx0, fTxt, CW - 24);
     footH = footLines.length * 18 + 20;
   }
 
-  // Optional invoiced-awaiting-payment callout bar (shown on customer statement when pending invoice exists)
+  // Optional invoiced-awaiting-payment callout bar
   const invInfo = buildStatementInvoiceText(data);
   let invLines = [];
   let invBoxH = 0;
@@ -5034,8 +5057,7 @@ function buildStatementCanvas(data) {
     invBoxH = invLines.length * 18 + 18;
   }
 
-  // Compact unified 2-column header (no shop name, no big title, smaller uppercase RMB without "大写：")
-  const partyH = 82 + (hasLastPay ? 26 : 0) + (hasExtra ? 18 : 0);
+  const partyH = 82 + (hasLastPay ? 26 : 0);
   const thH = 36;
   const rowsTotalH = laidRows.length ? laidRows.reduce((s, r) => s + r.rowH, 0) : 52;
   const totalRowH = 40;
@@ -5058,7 +5080,7 @@ function buildStatementCanvas(data) {
 
   let y = 6 + PAD;
 
-  // Left side: Party Name, optional Phone, Period & Issue Date
+  // Left side: Party Name, optional Phone, Period
   ctx.textAlign = 'left';
   ctx.fillStyle = '#0f172a';
   ctx.font = 'bold 24px ' + fontBase;
@@ -5075,7 +5097,7 @@ function buildStatementCanvas(data) {
   ctx.font = '11.5px ' + fontBase;
   ctx.fillText(periodMetaText, PAD, leftY);
 
-  // Right side: Due Label, Balance, small subtle Uppercase RMB (no "大写："), Last Payment tags
+  // Right side: Due Label, Balance, subtle Uppercase RMB, Last Payment tags
   ctx.textAlign = 'right';
   ctx.fillStyle = '#64748b';
   ctx.font = '11.5px ' + fontBase;
@@ -5085,7 +5107,6 @@ function buildStatementCanvas(data) {
   ctx.font = 'bold 28px ' + fontBase;
   ctx.fillText(fmtMoney(closingBal), W - PAD, y + 46);
 
-  // Smaller subtle Uppercase RMB right-aligned directly underneath balance
   ctx.fillStyle = '#94a3b8';
   ctx.font = '10.5px ' + fontBase;
   ctx.fillText(amountToChinese(closingBal), W - PAD, y + 63);
@@ -5163,13 +5184,6 @@ function buildStatementCanvas(data) {
     }
   }
 
-  if (hasExtra) {
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#059669';
-    ctx.font = '11.5px ' + fontBase;
-    ctx.fillText(extraParts.join(' · '), W - PAD, tagY + 12);
-  }
-
   y += partyH + 6;
 
   if (invInfo && invLines.length) {
@@ -5205,9 +5219,14 @@ function buildStatementCanvas(data) {
   ctx.fillText('日期', colX[0] + 10, y + 23);
   ctx.fillText('商品明细', colX[1] + 8, y + 23);
   ctx.textAlign = 'right';
-  ctx.fillText('本笔订单', colX[2] + colW[2] - 8, y + 23);
-  ctx.fillText(isSup ? '付款金额' : '回款金额', colX[3] + colW[3] - 8, y + 23);
-  ctx.fillText(isSup ? '累计应付' : '累计结余', colX[4] + colW[4] - 10, y + 23);
+  if (isFifoMode) {
+    ctx.fillText('本笔未结', colX[2] + colW[2] - 8, y + 23);
+    ctx.fillText(isSup ? '累计应付' : '累计结余', colX[3] + colW[3] - 10, y + 23);
+  } else {
+    ctx.fillText('本笔订单', colX[2] + colW[2] - 8, y + 23);
+    ctx.fillText(isSup ? '付款金额' : '回款金额', colX[3] + colW[3] - 8, y + 23);
+    ctx.fillText(isSup ? '累计应付' : '累计结余', colX[4] + colW[4] - 10, y + 23);
+  }
   y += thH;
   rowBreaks.push(y);
 
@@ -5216,13 +5235,13 @@ function buildStatementCanvas(data) {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#94a3b8';
     ctx.font = '13px ' + fontBase;
-    ctx.fillText('该周期内暂无往来记录', W / 2, y + 32);
+    ctx.fillText(isFifoMode ? '当前账目已全部结清' : '该周期内暂无往来记录', W / 2, y + 32);
     y += 52;
     rowBreaks.push(y);
   } else {
     laidRows.forEach(r => {
       const { tx, lines, rowH } = r;
-      if (tx.type === 'pay') {
+      if (!isFifoMode && tx.type === 'pay') {
         ctx.fillStyle = '#ecfdf5';
         ctx.fillRect(PAD, y, CW, rowH);
         ctx.fillStyle = '#10b981';
@@ -5243,7 +5262,7 @@ function buildStatementCanvas(data) {
         ctx.textAlign = 'left';
         if (ln.name) {
           ctx.fillStyle = ln.color;
-          ctx.font = (ln.bold ? '600 ' : '') + '13px ' + fontBase;
+          ctx.font = ln.isSubNote ? ('500 11.5px ' + fontBase) : ((ln.bold ? '600 ' : '') + '13px ' + fontBase);
           ctx.fillText(ln.name, curX, ly);
           curX += ctx.measureText(ln.name).width + 7;
         }
@@ -5260,7 +5279,11 @@ function buildStatementCanvas(data) {
         }
       });
       ctx.textAlign = 'right';
-      if (tx.type === 'out') {
+      if (isFifoMode) {
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 13px ' + fontBase;
+        ctx.fillText(fmtMoney(tx.remAmount), colX[2] + colW[2] - 8, y + 22);
+      } else if (tx.type === 'out') {
         ctx.fillStyle = '#0f172a';
         ctx.font = 'bold 13px ' + fontBase;
         ctx.fillText(fmtMoney(tx.amount), colX[2] + colW[2] - 8, y + 22);
@@ -5282,7 +5305,7 @@ function buildStatementCanvas(data) {
       }
       ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 13px ' + fontBase;
-      ctx.fillText(fmtMoney(tx.afterBal), colX[4] + colW[4] - 10, y + 22);
+      ctx.fillText(fmtMoney(tx.afterBal), colX[balColIdx] + colW[balColIdx] - 10, y + 22);
 
       y += rowH;
       ctx.strokeStyle = '#e2e8f0';
@@ -5307,10 +5330,12 @@ function buildStatementCanvas(data) {
   ctx.fillText(isSup ? '本期合计 / 累计应付：' : '本期合计 / 累计欠款：', colX[1] + colW[1] - 8, y + 25);
   ctx.fillStyle = '#94a3b8';
   ctx.fillText('-', colX[2] + colW[2] - 8, y + 25);
-  ctx.fillStyle = '#059669';
-  ctx.fillText(fmtMoney(periodPaid), colX[3] + colW[3] - 8, y + 25);
+  if (!isFifoMode) {
+    ctx.fillStyle = '#059669';
+    ctx.fillText(fmtMoney(periodPaid), colX[3] + colW[3] - 8, y + 25);
+  }
   ctx.fillStyle = closingBal > 0 ? '#dc2626' : '#059669';
-  ctx.fillText(fmtMoney(closingBal), colX[4] + colW[4] - 10, y + 25);
+  ctx.fillText(fmtMoney(closingBal), colX[balColIdx] + colW[balColIdx] - 10, y + 25);
   y += totalRowH;
   rowBreaks.push(y);
 
