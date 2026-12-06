@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v40</title>
+<title>烟酒往来账 v41</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -321,55 +321,71 @@ html.is-standalone .app-shell { height: 100vh; }
 .rank-orders { font-size: 11px; color: var(--text-3); }
 .rank-btns { display: flex; gap: 6px; }
 
-/* Split Ledger View (v40 Scheme A: Flat White Directory + Elevated Right Workspace) */
+/* Split Ledger View (v41 Refined on v39: Cool Slate Directory + Light Total Card + Inverted Active Card) */
 .split-view { flex: 1; min-height: 0; display: flex; overflow: hidden; }
 .list-pane {
-  width: 312px; flex-shrink: 0; background: #ffffff; border-right: 1px solid #e2e8f0;
-  z-index: 2; display: flex; flex-direction: column; overflow: hidden;
+  width: 316px; flex-shrink: 0; background: #dde6f2; border-right: 1px solid #c3d1e4;
+  box-shadow: 2px 0 12px rgba(15,23,42,0.06); z-index: 2;
+  display: flex; flex-direction: column; overflow: hidden;
+}
+body.supplier-mode .list-pane {
+  background: #efe6d8; border-right-color: #dfd0ba;
 }
 .list-pane-head {
-  padding: 11px 14px 10px; background: #ffffff; border-bottom: 1px solid #e2e8f0;
-  display: flex; flex-direction: column; gap: 9px;
+  padding: 12px; background: #e7eef8; border-bottom: 1px solid #ccd8ea;
+  display: flex; flex-direction: column; gap: 8px;
+}
+body.supplier-mode .list-pane-head {
+  background: #f4ede2; border-bottom-color: #e3d5c0;
 }
 .mini-total {
-  background: transparent; color: var(--text);
-  border-radius: 0; padding: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: linear-gradient(135deg, #ffffff, #f2f6fc); color: var(--text);
+  border: 1px solid #cad7ea; box-shadow: 0 1px 3px rgba(15,23,42,0.05);
+  border-radius: 10px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
-.mini-total-label { font-size: 11px; color: var(--text-3); font-weight: 500; line-height: 1.2; }
-.mini-total-val { font-size: 20px; font-weight: 800; color: var(--primary); font-variant-numeric: tabular-nums; letter-spacing: -0.4px; margin-top: 2px; }
+body.supplier-mode .mini-total {
+  background: linear-gradient(135deg, #ffffff, #fcf8f2); border-color: #e4d4bc;
+}
+.mini-total-label { font-size: 11px; color: var(--text-2); font-weight: 500; }
+.mini-total-val { font-size: 19px; font-weight: 800; color: var(--primary); font-variant-numeric: tabular-nums; letter-spacing: -0.3px; }
 .search-row { display: flex; gap: 6px; }
 .search-input {
-  flex: 1; min-width: 0; height: 34px; border: 1px solid transparent; border-radius: 9px;
-  padding: 0 11px; background: #f1f5f9; color: var(--text); font-size: 13.5px; outline: none;
-  transition: background 0.14s, border-color 0.14s;
+  flex: 1; min-width: 0; height: 36px; border: 1px solid #c7d4e6; border-radius: 8px;
+  padding: 0 10px; background: #ffffff; color: var(--text); font-size: 14px; outline: none;
 }
-.search-input:focus { background: #ffffff; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(37,99,235,0.12); }
-.entity-list {
-  flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
-  padding: 0; display: flex; flex-direction: column; gap: 0; background: #ffffff;
-}
+.search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(37,99,235,0.12); }
+.entity-list { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 9px 8px; display: flex; flex-direction: column; gap: 7px; }
 .entity-item {
-  padding: 10px 14px 10px 11px; border-radius: 0; border: none;
-  border-bottom: 1px solid #f1f5f9; border-left: 3.5px solid transparent;
-  background: #ffffff; box-shadow: none;
-  cursor: pointer; transition: background 0.12s;
+  padding: 11px 12px; border-radius: 11px; border: 1px solid #cedaeb; border-left: 3.5px solid transparent;
+  background: #ffffff; box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+  cursor: pointer; transition: all 0.14s;
 }
-.entity-item:hover { background: #f8fafc; }
+body.supplier-mode .entity-item { border-color: #e3d6c2; }
+.entity-item:hover { border-color: var(--primary-border); }
 .entity-item.active {
-  background: var(--primary-soft); border-left: 3.5px solid var(--primary);
-  border-bottom-color: var(--primary-border);
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+  border-color: var(--primary); border-left: 4px solid #60a5fa;
+  box-shadow: 0 4px 12px rgba(30,58,138,0.22);
+}
+body.supplier-mode .entity-item.active {
+  border-left-color: #fbbf24;
+  box-shadow: 0 4px 12px rgba(146,64,14,0.22);
 }
 .entity-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .entity-name {
-  font-size: 16px; font-weight: 800; color: #0f172a; letter-spacing: -0.2px;
+  font-size: 16.5px; font-weight: 800; color: #0f172a; letter-spacing: -0.2px;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.entity-item.active .entity-name { color: var(--primary); }
-.entity-bal { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: #334155; flex-shrink: 0; }
-.entity-item.active .entity-bal:not(.zero) { color: var(--primary); font-weight: 800; }
+.entity-item.active .entity-name { color: #ffffff; }
+.entity-bal { font-size: 15.5px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--primary); flex-shrink: 0; }
+.entity-item.active .entity-bal { color: #ffffff; }
 .entity-bal.zero { color: var(--green); }
-.entity-sub { font-size: 11.5px; color: var(--text-2); margin-top: 3px; display: flex; justify-content: space-between; gap: 6px; }
+.entity-item.active .entity-bal.zero { color: #6ee7b7; }
+.entity-sub { font-size: 11.5px; color: var(--text-2); margin-top: 4px; display: flex; justify-content: space-between; gap: 6px; }
+.entity-item.active .entity-sub { color: rgba(255,255,255,0.84); }
 .entity-last-out { font-size: 11px; color: var(--text-3); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.entity-item.active .entity-last-out { color: rgba(255,255,255,0.68); }
+.entity-item.active .demo-tag { background: rgba(255,255,255,0.18); color: #ffffff; }
 
 /* Detail Pane */
 .detail-pane {
@@ -410,7 +426,7 @@ html.is-standalone .app-shell { height: 100vh; }
 .tx-list { display: flex; flex-direction: column; gap: 8px; }
 .tx-card {
   background: var(--card); border: 1px solid var(--border); border-radius: 11px;
-  padding: 11px 13px; cursor: pointer; box-shadow: var(--shadow); transition: border-color 0.12s;
+  padding: 11px 13px; cursor: pointer; transition: border-color 0.12s;
 }
 .tx-card:hover { border-color: var(--primary-border); }
 .tx-card.pay {
@@ -1738,7 +1754,7 @@ html.is-standalone .app-shell { height: 100vh; }
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v40 正式版</span></div>
+        <div class="topbar-title">更多管理与数据安全 <span class="badge badge-blue" style="font-size:11px;">v41 正式版</span></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
