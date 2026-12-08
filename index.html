@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v49</title>
+<title>烟酒往来账 v51</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -1637,19 +1637,31 @@ body.supplier-mode .entity-item.active {
 }
 .pc-foot {
   padding-top: 8px; border-top: 1.5px solid #e2e8f0;
-  display: flex; flex-direction: column; gap: 4px; font-variant-numeric: tabular-nums;
+  display: flex; flex-direction: column; gap: 8px; font-variant-numeric: tabular-nums;
 }
 .pc-sum-row {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
-  font-size: 13.5px; font-weight: 700;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; border-radius: 8px;
+  background: #eff6ff; border: 1px solid #bfdbfe; border-left: 3.5px solid var(--primary);
+  font-size: 13.5px; font-weight: 700; color: #0f172a;
 }
-.pc-sum-val { font-size: 17px; font-weight: 800; color: var(--primary); }
+.pc-sum-row.pay {
+  background: #ecfdf5; border-color: #a7f3d0; border-left-color: var(--green);
+}
+.pc-sum-tag {
+  display: inline-block; font-size: 10.5px; font-weight: 700; padding: 1px 5px;
+  border-radius: 4px; background: var(--primary); color: #fff; margin-right: 5px; vertical-align: 1px;
+}
+.pc-sum-row.pay .pc-sum-tag { background: var(--green); }
+.pc-sum-val { font-size: 18px; font-weight: 800; color: var(--primary); }
 .pc-sum-val.pay { color: var(--green); }
 .pc-bal-row {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
-  font-size: 12.5px; color: #475569;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 10px; border-radius: 7px;
+  background: #f8fafc; border: 1px dashed #cbd5e1;
+  font-size: 12px; color: #64748b;
 }
-.pc-bal-val { font-weight: 700; color: #b91c1c; }
+.pc-bal-val { font-size: 13px; font-weight: 700; color: #b91c1c; }
 .pc-bal-val.zero { color: var(--green); }
 .paper-check-row {
   display: flex; align-items: flex-start; gap: 8px; padding: 9px 10px;
@@ -1808,7 +1820,7 @@ body.supplier-mode .entity-item.active {
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <button type="button" class="badge badge-blue" style="font-size:11px;" title="点击手动归位界面" onclick="manualViewportReset()">v49 正式版</button></div>
+        <div class="topbar-title">更多管理与数据安全 <button type="button" class="badge badge-blue" style="font-size:11px;" title="点击手动归位界面" onclick="manualViewportReset()">v51 正式版</button></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -4571,7 +4583,7 @@ function openPaperConfirmModal(txId, ev) {
   const isSup = state.mode === 'supplier';
   const sumEl = document.getElementById('paperConfirmSummary');
   if (sumEl) {
-    const balLabel = isSup ? '本笔后累计应付' : '本笔后累计欠款';
+    const balLabel = isSup ? '核对参考 · 累计应付' : '核对参考 · 累计欠款';
     const afterBal = typeof tx.afterBal === 'number' ? tx.afterBal : m.balance;
     const balHtml = `
       <div class="pc-bal-row">
@@ -4599,8 +4611,8 @@ function openPaperConfirmModal(txId, ev) {
         </div>
         ${noteHtml}
         <div class="pc-foot">
-          <div class="pc-sum-row">
-            <span>本笔${payWord}</span>
+          <div class="pc-sum-row pay">
+            <span><span class="pc-sum-tag">本笔</span>${payWord}金额</span>
             <span class="pc-sum-val pay">-${fmtMoney(tx.amount)}</span>
           </div>
           ${balHtml}
@@ -4624,7 +4636,7 @@ function openPaperConfirmModal(txId, ev) {
         ${noteHtml}
         <div class="pc-foot">
           <div class="pc-sum-row">
-            <span>本笔${outWord}合计</span>
+            <span><span class="pc-sum-tag">本笔</span>${outWord}合计</span>
             <span class="pc-sum-val">${sumText}</span>
           </div>
           ${balHtml}
