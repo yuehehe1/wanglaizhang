@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v48</title>
+<title>烟酒往来账 v49</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -1607,11 +1607,50 @@ body.supplier-mode .entity-item.active {
 .paper-card-todo {
   border-left: 4px solid #d97706 !important;
 }
+/* v49: Receipt-style Paper Ledger Copy Card */
 .paper-confirm-box {
-  background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px;
-  padding: 10px 12px; margin-bottom: 10px; font-size: 12.5px; color: #475569; line-height: 1.55;
+  background: #ffffff; border: 1px solid #cbd5e1; border-top: 3.5px solid var(--primary);
+  border-radius: 10px; padding: 11px 12px; margin-bottom: 10px;
+  font-size: 13px; color: #0f172a; box-shadow: 0 2px 8px rgba(15,23,42,0.05);
 }
-.paper-confirm-box strong { color: #0f172a; }
+.pc-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  padding-bottom: 8px; border-bottom: 1px dashed #cbd5e1;
+}
+.pc-party { font-size: 16.5px; font-weight: 800; color: #0f172a; }
+.pc-date { font-size: 12.5px; font-weight: 600; color: #475569; font-variant-numeric: tabular-nums; }
+.pc-items {
+  padding: 7px 0; display: flex; flex-direction: column; gap: 6px;
+}
+.pc-item-row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  font-size: 13.5px; line-height: 1.4;
+}
+.pc-item-left { min-width: 0; flex: 1; }
+.pc-item-name { font-weight: 700; color: #0f172a; }
+.pc-item-spec { color: #475569; font-size: 12.5px; margin-left: 6px; font-variant-numeric: tabular-nums; }
+.pc-item-amt { font-weight: 700; color: #0f172a; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.pc-item-amt.pending { color: #d97706; }
+.pc-note {
+  margin-top: 2px; margin-bottom: 6px; padding: 4px 8px; background: #f8fafc;
+  border-left: 2.5px solid #94a3b8; border-radius: 4px; font-size: 12px; color: #475569;
+}
+.pc-foot {
+  padding-top: 8px; border-top: 1.5px solid #e2e8f0;
+  display: flex; flex-direction: column; gap: 4px; font-variant-numeric: tabular-nums;
+}
+.pc-sum-row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  font-size: 13.5px; font-weight: 700;
+}
+.pc-sum-val { font-size: 17px; font-weight: 800; color: var(--primary); }
+.pc-sum-val.pay { color: var(--green); }
+.pc-bal-row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  font-size: 12.5px; color: #475569;
+}
+.pc-bal-val { font-weight: 700; color: #b91c1c; }
+.pc-bal-val.zero { color: var(--green); }
 .paper-check-row {
   display: flex; align-items: flex-start; gap: 8px; padding: 9px 10px;
   background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 9px;
@@ -1769,7 +1808,7 @@ body.supplier-mode .entity-item.active {
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <button type="button" class="badge badge-blue" style="font-size:11px;" title="点击手动归位界面" onclick="manualViewportReset()">v48 正式版</button></div>
+        <div class="topbar-title">更多管理与数据安全 <button type="button" class="badge badge-blue" style="font-size:11px;" title="点击手动归位界面" onclick="manualViewportReset()">v49 正式版</button></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -4469,25 +4508,129 @@ function deleteCurrentTx() {
 
 let _paperConfirmTxId = null;
 
+function buildPaperItemsReceiptLines(items) {
+  if (!Array.isArray(items) || !items.length) return '';
+  return items.map(it => {
+    const name = (it.name || '').trim();
+    const missing = isPriceMissing(it.price);
+    if (isSimpleFeeItem(it)) {
+      const amtStr = missing ? '价格待定' : fmtMoney(it.price);
+      return `
+        <div class="pc-item-row">
+          <div class="pc-item-left"><span class="pc-item-name">${esc(name)}</span></div>
+          <div class="pc-item-amt ${missing ? 'pending' : ''}">${amtStr}</div>
+        </div>
+      `;
+    }
+    const spec = fmtPlain(it.qty) + esc(it.unit || '');
+    if (missing) {
+      return `
+        <div class="pc-item-row">
+          <div class="pc-item-left"><span class="pc-item-name">${esc(name)}</span><span class="pc-item-spec">${spec}</span></div>
+          <div class="pc-item-amt pending">价格待定</div>
+        </div>
+      `;
+    }
+    const sub = (Number(it.qty) || 0) * (Number(it.price) || 0);
+    return `
+      <div class="pc-item-row">
+        <div class="pc-item-left"><span class="pc-item-name">${esc(name)}</span><span class="pc-item-spec">${spec} × ¥${fmtPlain(it.price)}</span></div>
+        <div class="pc-item-amt">${fmtMoney(sub)}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function buildPaperItemsMultilineText(items) {
+  if (!Array.isArray(items) || !items.length) return '';
+  return items.map(it => {
+    const name = (it.name || '').trim();
+    const missing = isPriceMissing(it.price);
+    if (isSimpleFeeItem(it)) {
+      return '  · ' + name + '：' + (missing ? '价格待定' : fmtMoney(it.price));
+    }
+    const spec = fmtPlain(it.qty) + (it.unit || '');
+    if (missing) {
+      return '  · ' + name + '  ' + spec + '（价格待定）';
+    }
+    const sub = (Number(it.qty) || 0) * (Number(it.price) || 0);
+    return '  · ' + name + '  ' + spec + ' × ¥' + fmtPlain(it.price) + ' = ' + fmtMoney(sub);
+  }).join('\n');
+}
+
 function openPaperConfirmModal(txId, ev) {
   if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
   const ent = getSelectedEntity();
   if (!ent) return;
-  const tx = (ent.txs || []).find(t => t.id === txId);
+  const m = calcEntityMetrics(ent);
+  const enrichedTx = m.enriched.find(t => t.id === txId);
+  const rawTx = (ent.txs || []).find(t => t.id === txId);
+  const tx = enrichedTx || rawTx;
   if (!tx) return;
   _paperConfirmTxId = tx.id;
   const isSup = state.mode === 'supplier';
-  const bizLabel = tx.type === 'pay'
-    ? ((isSup ? '付款' : '回款') + ' · ' + (tx.method || '微信') + ' · ' + fmtMoney(tx.amount))
-    : ((isSup ? '拿货' : '出货') + ' · ' + fmtMoney(tx.amount) + '（' + esc(fmtOrderItemsBrief(tx.items || [])) + '）');
   const sumEl = document.getElementById('paperConfirmSummary');
   if (sumEl) {
-    sumEl.innerHTML = `
-      <div>往来对象：<strong>${esc(ent.name)}</strong></div>
-      <div>账单日期：<strong>${esc(tx.date || '')}</strong></div>
-      <div>账目内容：<strong>${bizLabel}</strong></div>
-      ${tx.note ? `<div>备注信息：${esc(tx.note)}</div>` : ''}
+    const balLabel = isSup ? '本笔后累计应付' : '本笔后累计欠款';
+    const afterBal = typeof tx.afterBal === 'number' ? tx.afterBal : m.balance;
+    const balHtml = `
+      <div class="pc-bal-row">
+        <span>${balLabel}</span>
+        <span class="pc-bal-val ${afterBal <= 0 ? 'zero' : ''}">${fmtMoney(afterBal)}</span>
+      </div>
     `;
+    const noteHtml = tx.note ? `<div class="pc-note">备注：${esc(tx.note)}</div>` : '';
+
+    if (tx.type === 'pay') {
+      const payWord = isSup ? '付款' : '回款';
+      sumEl.innerHTML = `
+        <div class="pc-head">
+          <span class="pc-party">${esc(ent.name)}</span>
+          <span class="pc-date">${esc(tx.date || '')}</span>
+        </div>
+        <div class="pc-items">
+          <div class="pc-item-row">
+            <div class="pc-item-left">
+              <span class="badge badge-green" style="margin-right:5px;">${payWord}</span>
+              <span class="pc-item-name">${esc(tx.method || '微信')}</span>
+            </div>
+            <div class="pc-item-amt" style="color:var(--green);">-${fmtMoney(tx.amount)}</div>
+          </div>
+        </div>
+        ${noteHtml}
+        <div class="pc-foot">
+          <div class="pc-sum-row">
+            <span>本笔${payWord}</span>
+            <span class="pc-sum-val pay">-${fmtMoney(tx.amount)}</span>
+          </div>
+          ${balHtml}
+        </div>
+      `;
+    } else {
+      const outWord = isSup ? '拿货' : '出货';
+      const hasPending = (tx.items || []).some(it => isPriceMissing(it.price));
+      const amtNum = Number(tx.amount) || 0;
+      const sumText = hasPending && amtNum === 0
+        ? '<span style="color:#d97706;">待定价</span>'
+        : (fmtMoney(amtNum) + (hasPending ? ' <span style="font-size:12px;color:#d97706;">+待定</span>' : ''));
+      sumEl.innerHTML = `
+        <div class="pc-head">
+          <span class="pc-party">${esc(ent.name)}</span>
+          <span class="pc-date">${esc(tx.date || '')}</span>
+        </div>
+        <div class="pc-items">
+          ${buildPaperItemsReceiptLines(tx.items || [])}
+        </div>
+        ${noteHtml}
+        <div class="pc-foot">
+          <div class="pc-sum-row">
+            <span>本笔${outWord}合计</span>
+            <span class="pc-sum-val">${sumText}</span>
+          </div>
+          ${balHtml}
+        </div>
+      `;
+    }
   }
   const cb = document.getElementById('paperConfirmCheckbox');
   if (cb) cb.checked = false;
@@ -4524,16 +4667,38 @@ function confirmPaperLedgerDone() {
 
 function promptAfterNewTxPaperRecord(ent, dateStr, summaryText, txId) {
   if (!ent) return;
+  const m = calcEntityMetrics(ent);
+  const targetTx = (m.enriched || []).find(t => t.id === txId)
+    || [...(m.enriched || [])].reverse().find(t => t.date === dateStr && !isTxPaperRecorded(t));
+  const isSup = state.mode === 'supplier';
+  let detailBlock = '· 内容：' + summaryText;
+  if (targetTx) {
+    const balLabel = isSup ? '本笔后累计应付' : '本笔后累计欠款';
+    if (targetTx.type === 'pay') {
+      const payWord = isSup ? '付款' : '回款';
+      detailBlock =
+        '· ' + payWord + '：-' + fmtMoney(targetTx.amount) + '（' + (targetTx.method || '微信') + '）\n' +
+        '· ' + balLabel + '：' + fmtMoney(targetTx.afterBal);
+    } else {
+      const outWord = isSup ? '拿货' : '出货';
+      const lines = buildPaperItemsMultilineText(targetTx.items || []);
+      detailBlock =
+        '· ' + outWord + '明细：\n' + lines + '\n' +
+        '· 本笔合计：' + fmtMoney(targetTx.amount) + '\n' +
+        '· ' + balLabel + '：' + fmtMoney(targetTx.afterBal);
+    }
+    if (targetTx.note) {
+      detailBlock += '\n· 备注：' + targetTx.note;
+    }
+  }
   const msg =
     '账单已保存到手机！\n\n' +
     '📓 请确认是否已在【手写账本】上记下这笔账？\n' +
     '· 对象：' + ent.name + '\n' +
     '· 日期：' + dateStr + '\n' +
-    '· 明细：' + summaryText + '\n\n' +
+    detailBlock + '\n\n' +
     '点【确定】去核对并标记「已抄本」；点【取消】先记为「待抄本」，有空再补记。';
   if (confirm(msg)) {
-    const targetTx = (ent.txs || []).find(t => t.id === txId)
-      || [...(ent.txs || [])].reverse().find(t => t.date === dateStr && !isTxPaperRecorded(t));
     if (targetTx) {
       setTimeout(() => openPaperConfirmModal(targetTx.id), 40);
     }
