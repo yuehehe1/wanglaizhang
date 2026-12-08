@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v47</title>
+<title>烟酒往来账 v48</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -1589,6 +1589,36 @@ body.supplier-mode .entity-item.active {
   }
   .stmt-table tr { break-inside: avoid; page-break-inside: avoid; }
 }
+
+/* v48: Paper Ledger Strict Sync Guard */
+.paper-todo-banner {
+  background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid #d97706;
+  border-radius: 10px; padding: 10px 12px; margin-bottom: 11px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-size: 12.5px; color: #78350f;
+}
+.paper-todo-banner strong { color: #b45309; }
+.badge-paper-todo {
+  background: #fef3c7; color: #b45309; border: 1px solid #f59e0b;
+}
+.badge-paper-done {
+  background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0;
+}
+.paper-card-todo {
+  border-left: 4px solid #d97706 !important;
+}
+.paper-confirm-box {
+  background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px;
+  padding: 10px 12px; margin-bottom: 10px; font-size: 12.5px; color: #475569; line-height: 1.55;
+}
+.paper-confirm-box strong { color: #0f172a; }
+.paper-check-row {
+  display: flex; align-items: flex-start; gap: 8px; padding: 9px 10px;
+  background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 9px;
+  font-size: 12.5px; color: #0f172a; cursor: pointer; user-select: none; line-height: 1.45;
+}
+.paper-check-row input { width: 17px; height: 17px; margin-top: 1px; flex-shrink: 0; accent-color: #059669; }
+
 </style>
 </head>
 <body>
@@ -1638,6 +1668,7 @@ body.supplier-mode .entity-item.active {
         </div>
       </div>
       <div class="view-scroll">
+        <div id="globalPaperBanner" class="paper-todo-banner hidden"></div>
         <div id="globalPendingBanner" class="pending-banner hidden"></div>
         <div class="stats-grid" id="statsSummaryCards"></div>
         <div class="toolbar">
@@ -1648,6 +1679,7 @@ body.supplier-mode .entity-item.active {
           </div>
           <div class="seg-group">
             <button class="seg-btn active" id="filterUnpaidBtn" onclick="setStatsFilter('unpaid')">仅未结清</button>
+            <button class="seg-btn" id="filterPaperBtn" onclick="setStatsFilter('paper')">待抄本</button>
             <button class="seg-btn" id="filterInvoicedBtn" onclick="setStatsFilter('invoiced')">已开票</button>
             <button class="seg-btn" id="filterPendingBtn" onclick="setStatsFilter('pending')">缺价待补</button>
             <button class="seg-btn" id="filterAllBtn" onclick="setStatsFilter('all')">全部</button>
@@ -1706,6 +1738,7 @@ body.supplier-mode .entity-item.active {
               <div id="internalBox" class="internal-box hidden"></div>
             </div>
 
+            <div id="detailPaperBanner" class="paper-todo-banner hidden"></div>
             <div id="detailPendingBanner" class="pending-banner hidden"></div>
             <div id="detailInvoiceBanner" class="invoice-banner-wrap hidden"></div>
             <div class="action-row">
@@ -1736,7 +1769,7 @@ body.supplier-mode .entity-item.active {
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <button type="button" class="badge badge-blue" style="font-size:11px;" title="点击手动归位界面" onclick="manualViewportReset()">v47 正式版</button></div>
+        <div class="topbar-title">更多管理与数据安全 <button type="button" class="badge badge-blue" style="font-size:11px;" title="点击手动归位界面" onclick="manualViewportReset()">v48 正式版</button></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -2267,6 +2300,31 @@ body.supplier-mode .entity-item.active {
 </div>
 
 <!-- FULLSCREEN OPAQUE IMAGE PREVIEW -->
+
+<!-- MODAL: Paper Ledger Strict Confirmation (v48) -->
+<div id="paperConfirmModal" class="modal-mask hidden" onclick="maskClose(event,'paperConfirmModal')">
+  <div class="modal-box" style="margin:auto;max-width:460px;">
+    <div class="modal-head" style="background:#fffbeb;border-bottom-color:#fde68a;">
+      <div class="modal-title" style="color:#92400e;">📓 手写账本核对确认</div>
+      <button class="btn btn-outline btn-xs" onclick="closeModal('paperConfirmModal')">稍后再记</button>
+    </div>
+    <div class="modal-body">
+      <div id="paperConfirmSummary" class="paper-confirm-box"></div>
+      <label class="paper-check-row">
+        <input id="paperConfirmCheckbox" type="checkbox" onchange="updatePaperConfirmBtnState()">
+        <span>我已翻开手写本子，核对无误并完整抄录了这笔账</span>
+      </label>
+    </div>
+    <div class="modal-foot">
+      <span style="font-size:11.5px;color:var(--text-3);">未勾选前保持「待抄本」提醒</span>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('paperConfirmModal')">稍后再记</button>
+        <button type="button" id="paperConfirmSubmitBtn" class="btn btn-green btn-sm" disabled style="opacity:0.45;" onclick="confirmPaperLedgerDone()">确认已抄本</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="imgPreviewOverlay" class="img-preview-overlay hidden">
   <div class="img-preview-bar">
     <button class="btn btn-outline btn-xs" style="background:#334155;color:#fff;border-color:#475569;" onclick="closeImgPreview()">关闭</button>
@@ -2830,6 +2888,30 @@ function calcEntityMetrics(ent) {
   };
 }
 
+function isTxPaperRecorded(tx) {
+  return !!(tx && tx.paperRecordedAt);
+}
+
+function getEntityPaperStats(ent) {
+  const unrecordedTxs = (ent && Array.isArray(ent.txs) ? ent.txs : [])
+    .filter(tx => !isTxPaperRecorded(tx))
+    .sort((a, b) => {
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+  const outCount = unrecordedTxs.filter(t => t.type !== 'pay').length;
+  const payCount = unrecordedTxs.filter(t => t.type === 'pay').length;
+  const oldestDate = unrecordedTxs.length ? unrecordedTxs.reduce((mn, t) => (!mn || (t.date && t.date < mn)) ? t.date : mn, '') : '';
+  return {
+    unrecordedTxs,
+    unrecordedCount: unrecordedTxs.length,
+    outCount,
+    payCount,
+    oldestDate,
+    hasPaperTodo: unrecordedTxs.length > 0
+  };
+}
+
 function getCurrentEntities() {
   return db.entities.filter(e => e.role === state.mode);
 }
@@ -2901,6 +2983,8 @@ function setSort(by) {
 function setStatsFilter(f) {
   state.statsFilter = f;
   document.getElementById('filterUnpaidBtn').classList.toggle('active', f === 'unpaid');
+  const pBtn = document.getElementById('filterPaperBtn');
+  if (pBtn) pBtn.classList.toggle('active', f === 'paper');
   document.getElementById('filterInvoicedBtn').classList.toggle('active', f === 'invoiced');
   document.getElementById('filterPendingBtn').classList.toggle('active', f === 'pending');
   document.getElementById('filterAllBtn').classList.toggle('active', f === 'all');
@@ -2908,9 +2992,10 @@ function setStatsFilter(f) {
 }
 
 function getSortedStatsRows() {
-  const rows = getCurrentEntities().map(ent => ({ ent, m: calcEntityMetrics(ent) }));
+  const rows = getCurrentEntities().map(ent => ({ ent, m: calcEntityMetrics(ent), p: getEntityPaperStats(ent) }));
   let filtered = rows;
   if (state.statsFilter === 'unpaid') filtered = rows.filter(r => r.m.balance > 0 || r.m.hasPendingPrice);
+  else if (state.statsFilter === 'paper') filtered = rows.filter(r => r.p.hasPaperTodo);
   else if (state.statsFilter === 'invoiced') filtered = rows.filter(r => r.m.hasAnyPendingInvoice);
   else if (state.statsFilter === 'pending') filtered = rows.filter(r => r.m.hasPendingPrice);
   const dir = state.sortDir === 'desc' ? -1 : 1;
@@ -2931,6 +3016,23 @@ function renderStats() {
   const totalBal = allRows.reduce((s, r) => s + Math.max(0, r.m.balance), 0);
   const unpaidCount = allRows.filter(r => r.m.balance > 0 || r.m.hasPendingPrice).length;
   const maxDays = allRows.reduce((mx, r) => (r.m.balance > 0 || r.m.hasPendingPrice) ? Math.max(mx, r.m.overdueDays) : mx, 0);
+
+  const paperEnts = allRows.filter(r => r.p && r.p.hasPaperTodo);
+  const totalPaperTxs = paperEnts.reduce((s, r) => s + r.p.unrecordedCount, 0);
+  const gPaperBanner = document.getElementById('globalPaperBanner');
+  if (gPaperBanner) {
+    if (totalPaperTxs > 0) {
+      gPaperBanner.classList.remove('hidden');
+      gPaperBanner.innerHTML = `
+        <div>📓 <strong>有 ${totalPaperTxs} 笔账目尚未抄入纸质账本</strong>（涉及 ${paperEnts.length} 位${isSup ? '上家' : '客户'}），有空时请及时补记</div>
+        <button class="btn btn-xs" style="background:#d97706;color:#fff;flex-shrink:0;" onclick="setStatsFilter('paper')">仅看待抄本</button>
+      `;
+    } else {
+      gPaperBanner.classList.add('hidden');
+    }
+  }
+  const fPaperBtn = document.getElementById('filterPaperBtn');
+  if (fPaperBtn) fPaperBtn.textContent = totalPaperTxs > 0 ? ('待抄本(' + totalPaperTxs + ')') : '待抄本';
 
   const pendingEnts = allRows.filter(r => r.m.hasPendingPrice);
   const totalPendingTxs = pendingEnts.reduce((s, r) => s + r.m.pendingPriceTxCount, 0);
@@ -3000,7 +3102,10 @@ function renderStats() {
   }
 
   listEl.innerHTML = rows.map((r, i) => {
-    const { ent, m } = r;
+    const { ent, m, p } = r;
+    const paperBadge = (p && p.hasPaperTodo)
+      ? `<span class="badge badge-paper-todo">📓 待抄本 ${p.unrecordedCount}笔</span>`
+      : '';
     const idxCls = i === 0 ? 'top1' : (i === 1 ? 'top2' : (i === 2 ? 'top3' : ''));
     let dayBadge = '';
     if (m.balance > 0 || m.hasPendingPrice) {
@@ -3042,6 +3147,7 @@ function renderStats() {
             <div class="rank-amt-inline ${(m.balance <= 0 && !m.hasPendingPrice) ? 'zero' : ''}">${fmtMoney(m.balance)}</div>
           </div>
           <div class="rank-badges-mobile">
+            ${paperBadge}
             ${invBadge}
             ${pendingBadge}
             ${dayBadge}
@@ -3088,10 +3194,13 @@ function renderLedgerList() {
     listEl.innerHTML = `<div style="text-align:center;color:var(--text-3);padding:24px;font-size:12px;">${all.length ? '暂无匹配的往来对象' : ('暂无' + (isSup ? '上家' : '客户') + '，点上方「+ 新建」开始记账')}</div>`;
     return;
   }
-  listEl.innerHTML = items.map(({ ent, m }) => `
+  listEl.innerHTML = items.map(({ ent, m }) => {
+    const p = getEntityPaperStats(ent);
+    const pTag = p.hasPaperTodo ? ` <span class="badge badge-paper-todo" style="padding:1px 5px;font-size:10px;">📓${p.unrecordedCount}</span>` : '';
+    return `
     <div class="entity-item ${ent.id === state.selectedId ? 'active' : ''}" onclick="selectEntity('${ent.id}')">
       <div class="entity-top">
-        <div class="entity-name">${esc(ent.name)}${ent.isDemo ? ' <span class="demo-tag">示例</span>' : ''}${m.hasPendingWaitInvoice ? ' <span class="badge badge-wait-inv" style="padding:1px 5px;font-size:10px;">待收票</span>' : ''}${m.hasPendingInvoice ? ' <span class="badge badge-indigo" style="padding:1px 5px;font-size:10px;">' + (isSup ? '已收票' : '已开票') + '</span>' : ''}${m.hasPendingPrice ? ' <span class="badge badge-amber" style="padding:1px 5px;font-size:10px;">缺价</span>' : ''}</div>
+        <div class="entity-name">${esc(ent.name)}${ent.isDemo ? ' <span class="demo-tag">示例</span>' : ''}${pTag}${m.hasPendingWaitInvoice ? ' <span class="badge badge-wait-inv" style="padding:1px 5px;font-size:10px;">待收票</span>' : ''}${m.hasPendingInvoice ? ' <span class="badge badge-indigo" style="padding:1px 5px;font-size:10px;">' + (isSup ? '已收票' : '已开票') + '</span>' : ''}${m.hasPendingPrice ? ' <span class="badge badge-amber" style="padding:1px 5px;font-size:10px;">缺价</span>' : ''}</div>
         <div class="entity-bal ${(m.balance <= 0 && !m.hasPendingPrice) ? 'zero' : ''}">${fmtMoney(m.balance)}</div>
       </div>
       <div class="entity-sub">
@@ -3099,7 +3208,8 @@ function renderLedgerList() {
       </div>
       <div class="entity-last-out">${m.lastOutDate ? ('上次拿货 ' + m.lastOutDate) : '暂无拿货记录'}</div>
     </div>
-  `).join('');
+  `;
+  }).join('');
 }
 
 function selectEntity(id) {
@@ -3162,6 +3272,22 @@ function renderDetail() {
   }
 
   document.getElementById('heroInfoRow').innerHTML = pills.join('');
+
+  const pStats = getEntityPaperStats(ent);
+  const dPaperBanner = document.getElementById('detailPaperBanner');
+  if (dPaperBanner) {
+    if (pStats.hasPaperTodo) {
+      const firstUnrecId = pStats.unrecordedTxs[0].id;
+      dPaperBanner.classList.remove('hidden');
+      dPaperBanner.innerHTML = `
+        <div>📓 有 <strong>${pStats.unrecordedCount} 笔账目尚未抄入纸质账本</strong>（最早 ${esc(pStats.oldestDate)}），记得补记后核对确认</div>
+        <button class="btn btn-xs" style="background:#059669;color:#fff;flex-shrink:0;" onclick="openPaperConfirmModal('${firstUnrecId}', event)">去核对抄本</button>
+      `;
+    } else {
+      dPaperBanner.classList.add('hidden');
+      dPaperBanner.innerHTML = '';
+    }
+  }
 
   const dBanner = document.getElementById('detailPendingBanner');
   if (m.hasPendingPrice) {
@@ -3273,7 +3399,13 @@ function renderDetail() {
     return;
   }
   txEl.innerHTML = list.map(tx => {
-    const timeMeta = tx.hasPendingPrice ? `<span style="color:#d97706;font-weight:600;">点击补填单价</span>` : `<span></span>`;
+    const paperDone = isTxPaperRecorded(tx);
+    const paperTagHtml = paperDone
+      ? `<span class="badge badge-paper-done" title="已于 ${fmtDateTime(tx.paperRecordedAt)} 确认抄录">✓ 已抄本</span>`
+      : `<button type="button" class="badge badge-paper-todo" onclick="openPaperConfirmModal('${tx.id}', event)" title="点击核对并确认已抄入纸质账本">📓 待抄本 · 点此确认</button>`;
+    const timeMeta = tx.hasPendingPrice
+      ? `<span style="color:#d97706;font-weight:600;">点击补填单价</span>`
+      : (paperDone ? `<span>已抄本 ${esc(fmtShortDT(tx.paperRecordedAt))}</span>` : `<span style="color:#b45309;">未抄入本子</span>`);
     const noteBlock = tx.note ? `<div class="tx-note-internal"><span class="internal-tag">备注</span><span>${esc(tx.note)}</span></div>` : '';
     if (tx.type === 'pay') {
       const payNoteHtml = tx.note
@@ -3285,13 +3417,14 @@ function renderDetail() {
         ? `<span class="pay-inv-pill">${invWord} ${esc(fmtDotDate(mInvs[0].date))}${mInvs.length > 1 ? (' 等' + mInvs.length + '笔') : ''}</span>`
         : '';
       return `
-        <div class="tx-card pay" onclick="openPaymentModal('${tx.id}')">
+        <div class="tx-card pay ${paperDone ? '' : 'paper-card-todo'}" onclick="openPaymentModal('${tx.id}')">
           <div class="tx-head">
             <div class="tx-date-wrap">
               <span class="tx-date">${tx.date}</span>
               <span class="badge badge-green">${isSup ? '付款' : '回款'}</span>
               <span>${esc(tx.method || '微信')}</span>
               ${invPillHtml}
+              ${paperTagHtml}
             </div>
             <div class="tx-amt pay">-${fmtMoney(tx.amount)}</div>
           </div>
@@ -3314,12 +3447,13 @@ function renderDetail() {
         return `<div class="tx-item-line"><span><span class="item-name-bold">${esc(it.name)}</span><span class="item-spec-muted">${fmtPlain(it.qty)}${esc(it.unit || '')} × ¥${fmtPlain(it.price)}</span></span><span>${fmtMoney(sub)}</span></div>`;
       }).join('');
       return `
-        <div class="tx-card ${tx.hasPendingPrice ? 'pending-price' : ''}" onclick="openOrderModal('${tx.id}')">
+        <div class="tx-card ${tx.hasPendingPrice ? 'pending-price' : ''} ${paperDone ? '' : 'paper-card-todo'}" onclick="openOrderModal('${tx.id}')">
           <div class="tx-head">
             <div class="tx-date-wrap">
               <span class="tx-date">${tx.date}</span>
               ${tx.hasPendingPrice ? `<span class="badge badge-amber" style="border:1px solid #f59e0b;">缺价待补 (${tx.pendingItemsCount}项)</span>` : ''}
               ${tx.orderSeq ? `<span class="badge badge-blue">未结第 ${tx.orderSeq} 笔</span>` : `<span class="badge badge-gray">已结历史</span>`}
+              ${paperTagHtml}
             </div>
             <div class="tx-amt out">${tx.hasPendingPrice && tx.amount === 0 ? '<span class="price-pending-txt" style="font-size:14px;">待定价</span>' : ('+' + fmtMoney(tx.amount) + (tx.hasPendingPrice ? '<span style="font-size:11px;color:#d97706;"> +待定</span>' : ''))}</div>
           </div>
@@ -4155,8 +4289,14 @@ function saveOrder(keepOpen) {
     renderOrderCatalogGrid();
     showToast('已保存' + syncToastPart + '，继续记下一笔');
   } else {
+    const createdTx = existing || [...(ent.txs || [])].reverse().find(t => t.type === 'out' && t.date === date && !isTxPaperRecorded(t));
+    const createdId = createdTx ? createdTx.id : '';
+    const briefTxt = fmtOrderItemsBrief(cleanItems) + '（' + fmtMoney(amount) + '）';
     closeModal('orderModal');
     showToast('订单已保存' + syncToastPart);
+    if (!state.editingTxId) {
+      setTimeout(() => promptAfterNewTxPaperRecord(ent, date, briefTxt, createdId), 80);
+    }
   }
 }
 
@@ -4302,10 +4442,15 @@ function savePayment() {
       logs: [{ time: nowTs, action: '登记', summary: '登记' + payWord + ' ' + fmtMoney(amount) + '（' + state.payMethod + '）' }]
     });
   }
+  const isNewPay = !state.editingTxId;
+  const newestPay = isNewPay ? [...(ent.txs || [])].reverse().find(t => t.type === 'pay' && t.date === date && !isTxPaperRecorded(t)) : null;
   saveDB();
   closeModal('paymentModal');
   renderAll();
   showToast('已保存' + payWord + '记录');
+  if (isNewPay) {
+    setTimeout(() => promptAfterNewTxPaperRecord(ent, date, payWord + ' ' + fmtMoney(amount) + '（' + state.payMethod + '）', newestPay ? newestPay.id : ''), 80);
+  }
 }
 
 function deleteCurrentTx() {
@@ -4321,6 +4466,82 @@ function deleteCurrentTx() {
   renderAll();
   showToast('记录已删除（已记入时间线）');
 }
+
+let _paperConfirmTxId = null;
+
+function openPaperConfirmModal(txId, ev) {
+  if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+  const ent = getSelectedEntity();
+  if (!ent) return;
+  const tx = (ent.txs || []).find(t => t.id === txId);
+  if (!tx) return;
+  _paperConfirmTxId = tx.id;
+  const isSup = state.mode === 'supplier';
+  const bizLabel = tx.type === 'pay'
+    ? ((isSup ? '付款' : '回款') + ' · ' + (tx.method || '微信') + ' · ' + fmtMoney(tx.amount))
+    : ((isSup ? '拿货' : '出货') + ' · ' + fmtMoney(tx.amount) + '（' + esc(fmtOrderItemsBrief(tx.items || [])) + '）');
+  const sumEl = document.getElementById('paperConfirmSummary');
+  if (sumEl) {
+    sumEl.innerHTML = `
+      <div>往来对象：<strong>${esc(ent.name)}</strong></div>
+      <div>账单日期：<strong>${esc(tx.date || '')}</strong></div>
+      <div>账目内容：<strong>${bizLabel}</strong></div>
+      ${tx.note ? `<div>备注信息：${esc(tx.note)}</div>` : ''}
+    `;
+  }
+  const cb = document.getElementById('paperConfirmCheckbox');
+  if (cb) cb.checked = false;
+  updatePaperConfirmBtnState();
+  openModal('paperConfirmModal');
+}
+
+function updatePaperConfirmBtnState() {
+  const cb = document.getElementById('paperConfirmCheckbox');
+  const btn = document.getElementById('paperConfirmSubmitBtn');
+  if (!btn) return;
+  const ok = !!(cb && cb.checked);
+  btn.disabled = !ok;
+  btn.style.opacity = ok ? '1' : '0.45';
+}
+
+function confirmPaperLedgerDone() {
+  const cb = document.getElementById('paperConfirmCheckbox');
+  if (!cb || !cb.checked) return showToast('请先勾选确认已抄录到本子上');
+  const ent = getSelectedEntity();
+  if (!ent || !_paperConfirmTxId) return;
+  const tx = (ent.txs || []).find(t => t.id === _paperConfirmTxId);
+  if (!tx) return;
+  const nowTs = Date.now();
+  tx.paperRecordedAt = nowTs;
+  if (!Array.isArray(tx.logs)) tx.logs = getTxLogs(tx);
+  tx.logs.push({ time: nowTs, action: '修改', summary: '核对确认已抄入纸质账本' });
+  _paperConfirmTxId = null;
+  saveDB();
+  closeModal('paperConfirmModal');
+  renderAll();
+  showToast('已确认抄入纸质账本');
+}
+
+function promptAfterNewTxPaperRecord(ent, dateStr, summaryText, txId) {
+  if (!ent) return;
+  const msg =
+    '账单已保存到手机！\n\n' +
+    '📓 请确认是否已在【手写账本】上记下这笔账？\n' +
+    '· 对象：' + ent.name + '\n' +
+    '· 日期：' + dateStr + '\n' +
+    '· 明细：' + summaryText + '\n\n' +
+    '点【确定】去核对并标记「已抄本」；点【取消】先记为「待抄本」，有空再补记。';
+  if (confirm(msg)) {
+    const targetTx = (ent.txs || []).find(t => t.id === txId)
+      || [...(ent.txs || [])].reverse().find(t => t.date === dateStr && !isTxPaperRecorded(t));
+    if (targetTx) {
+      setTimeout(() => openPaperConfirmModal(targetTx.id), 40);
+    }
+  } else {
+    showToast('已记为「待抄本」，稍后有空请及时补记');
+  }
+}
+
 
 // ========== CATALOG CRUD & PRICE HISTORY TIMELINE (v22) ==========
 function recordCatalogPriceLog(catItem, kind, newPrice, newDate, source, nowTs) {
