@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v55</title>
+<title>烟酒往来账 v56</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -1939,7 +1939,7 @@ body.supplier-mode .entity-item.active {
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <button type="button" class="badge badge-blue" style="font-size:11px;" title="点击手动归位界面" onclick="manualViewportReset()">v55 正式版</button></div>
+        <div class="topbar-title">更多管理与数据安全 <button type="button" class="badge badge-blue" style="font-size:11px;" title="点击手动归位界面" onclick="manualViewportReset()">v56 正式版</button></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -2091,6 +2091,7 @@ body.supplier-mode .entity-item.active {
       </div>
       <div class="entry-top-row ord-edit-date-row">
         <input id="ordDate" class="entry-date" type="date">
+        <input id="ordTime" class="entry-date hidden" type="time" style="width:94px;">
         <button class="btn btn-outline btn-xs entry-date-quick" onclick="setInputDate('ordDate',0)">今天</button>
         <button class="btn btn-outline btn-xs entry-date-quick" onclick="setInputDate('ordDate',-1)">昨天</button>
         <div class="ord-top-checks">
@@ -2606,6 +2607,11 @@ function fmtShortDT(ts) {
   const hh = String(d.getHours()).padStart(2, '0');
   const mm = String(d.getMinutes()).padStart(2, '0');
   return m + '-' + day + ' ' + hh + ':' + mm;
+}
+function fmtHHMM(ts) {
+  const d = ts ? new Date(ts) : new Date();
+  if (isNaN(d.getTime())) return '';
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 }
 function fmtOrderItemsBrief(items) {
   if (!Array.isArray(items) || !items.length) return '';
@@ -3642,7 +3648,7 @@ function renderDetail() {
         <div class="tx-card ${tx.hasPendingPrice ? 'pending-price' : ''} ${paperDone ? '' : 'paper-card-todo'}" onclick="openOrderModal('${tx.id}')">
           <div class="tx-head">
             <div class="tx-date-wrap">
-              <span class="tx-date">${tx.date}</span>
+              <span class="tx-date">${tx.date}${isSup && (tx.time || tx.createdAt) ? (' ' + esc(tx.time || fmtHHMM(tx.createdAt))) : ''}</span>
               ${tx.hasPendingPrice ? `<span class="badge badge-amber" style="border:1px solid #f59e0b;">缺价待补 (${tx.pendingItemsCount}项)</span>` : ''}
               ${tx.orderSeq ? `<span class="badge badge-blue">#${tx.orderSeq}</span>` : `<span class="badge badge-gray">已结历史</span>`}
               ${paperTagHtml}
@@ -3915,12 +3921,15 @@ function setOrderModalLocked(locked) {
   document.getElementById('ordSaveNextBtn').classList.toggle('hidden', _orderModalLocked || isEdit);
   document.getElementById('ordDelBtn').classList.toggle('hidden', _orderModalLocked || !isEdit);
   document.getElementById('ordDate').disabled = _orderModalLocked;
+  const ordTimeEl = document.getElementById('ordTime');
+  if (ordTimeEl) ordTimeEl.disabled = _orderModalLocked;
   document.getElementById('ordNote').readOnly = _orderModalLocked;
 
   // Sync compact locked date & read-only note display
   const dateVal = document.getElementById('ordDate').value || todayStr(0);
+  const timeVal = (state.mode === 'supplier' && ordTimeEl) ? (ordTimeEl.value || '') : '';
   const lockedDateEl = document.getElementById('ordLockedDateText');
-  if (lockedDateEl) lockedDateEl.textContent = dateVal + ' · 共 ' + posItems.length + ' 项';
+  if (lockedDateEl) lockedDateEl.textContent = dateVal + (timeVal ? (' ' + timeVal) : '') + ' · 共 ' + posItems.length + ' 项';
 
   const noteVal = (document.getElementById('ordNote').value || '').trim();
   const viewNoteEl = document.getElementById('ordViewNoteBox');
@@ -3960,8 +3969,13 @@ function openOrderModal(txId, forceUnlock) {
     ? ((shouldLock ? '查看' : '编辑') + (isSup ? '拿货' : '出货') + '订单 · ' + ent.name)
     : ('记' + (isSup ? '拿货' : '出货') + ' · ' + ent.name);
   document.getElementById('ordDate').value = tx ? tx.date : todayStr(0);
+  const ordTimeEl = document.getElementById('ordTime');
+  if (ordTimeEl) {
+    ordTimeEl.classList.toggle('hidden', !isSup);
+    ordTimeEl.value = isSup ? (tx ? (tx.time || fmtHHMM(tx.createdAt)) : fmtHHMM()) : '';
+  }
   document.getElementById('ordNote').value = tx ? (tx.note || '') : '';
-  document.getElementById('ordMergeSameDay').checked = true;
+  document.getElementById('ordMergeSameDay').checked = !isSup;
   document.getElementById('mergeSameDayWrap').classList.toggle('hidden', !!tx);
   const syncCb = document.getElementById('ordSyncCatalog');
   const syncLbl = document.getElementById('ordSyncCatalogLabel');
@@ -4334,6 +4348,8 @@ function saveOrder(keepOpen) {
   const ent = getSelectedEntity();
   if (!ent) return;
   const date = document.getElementById('ordDate').value || todayStr(0);
+  const ordTimeEl = document.getElementById('ordTime');
+  const time = (state.mode === 'supplier' && ordTimeEl) ? (ordTimeEl.value || fmtHHMM()) : '';
   const note = document.getElementById('ordNote').value.trim();
   const rawValidItems = posItems.filter(it => (it.name || '').trim() !== '');
   const cleanItems = rawValidItems.map(it => ({
@@ -4387,7 +4403,7 @@ function saveOrder(keepOpen) {
     <div class="sc-card">
       <div class="sc-head">
         <span class="sc-party">${esc(ent.name)}</span>
-        <span class="sc-date">${esc(date)}</span>
+        <span class="sc-date">${esc(date)}${time ? (' ' + esc(time)) : ''}</span>
       </div>
       <div class="sc-rows">
         ${buildPaperItemsReceiptLines(cleanItems)}
@@ -4424,6 +4440,7 @@ function saveOrder(keepOpen) {
           if (!parts.length) parts.push('更新明细（共 ' + cleanItems.length + ' 项）');
 
           tx.date = date;
+          if (isSup) tx.time = time;
           tx.items = cleanItems;
           tx.amount = amount;
           tx.note = note;
@@ -4460,7 +4477,7 @@ function saveOrder(keepOpen) {
         } else {
           const summary = '登记' + (isSup ? '拿货' : '出货') + (hasPending ? '（含待定价）' : ('（' + fmtMoney(amount) + '）')) + '：' + brief;
           const newTx = {
-            id: uid('tx'), type: 'out', date, createdAt: nowTs, updatedAt: null,
+            id: uid('tx'), type: 'out', date, time: isSup ? time : undefined, createdAt: nowTs, updatedAt: null,
             items: cleanItems, amount, note,
             logs: [{ time: nowTs, action: '登记', summary }]
           };
@@ -4530,6 +4547,7 @@ function saveOrder(keepOpen) {
       if (keepOpen) {
         posItems = [];
         document.getElementById('ordNote').value = '';
+        if (isSup && ordTimeEl) ordTimeEl.value = fmtHHMM();
         const searchEl = document.getElementById('ordPickerSearch');
         if (searchEl) searchEl.value = '';
         if (syncCb) syncCb.checked = isSup;
@@ -4851,7 +4869,7 @@ function openPaperConfirmModal(txId, ev, justSaved) {
       sumEl.innerHTML = `
         <div class="pc-head">
           <span class="pc-party">${esc(ent.name)}</span>
-          <span class="pc-date">${esc(tx.date || '')}</span>
+          <span class="pc-date">${esc(tx.date || '')}${isSup && (tx.time || tx.createdAt) ? (' ' + esc(tx.time || fmtHHMM(tx.createdAt))) : ''}</span>
         </div>
         <div class="pc-items">
           ${buildPaperItemsReceiptLines(tx.items || [])}
