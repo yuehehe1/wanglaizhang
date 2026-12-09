@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v59</title>
+<title>烟酒往来账 v60</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -1987,7 +1987,7 @@ body.supplier-mode .entity-item.active {
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <button type="button" class="badge badge-blue" style="font-size:11px;" title="点击手动归位界面" onclick="manualViewportReset()">v59 正式版</button></div>
+        <div class="topbar-title">更多管理与数据安全 <button type="button" class="badge badge-blue" style="font-size:11px;" title="点击手动归位界面" onclick="manualViewportReset()">v60 正式版</button></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -4692,6 +4692,9 @@ function saveOrder(keepOpen) {
       if (addedCatalogCount > 0) syncParts.push('已新增 ' + addedCatalogCount + ' 款到烟酒库');
       if (syncedPriceCount > 0) syncParts.push('已同步 ' + syncedPriceCount + ' 款最新' + (isSup ? '进价' : '客户价'));
       const syncToastPart = syncParts.length ? ('，' + syncParts.join('，')) : '';
+      const targetTx = savedTx || [...(ent.txs || [])].reverse().find(t => t.type === 'out' && t.date === date && !isTxPaperRecorded(t));
+      const targetId = targetTx ? targetTx.id : '';
+      const needPaperRemind = !!(targetTx && !isTxPaperRecorded(targetTx));
       if (keepOpen) {
         posItems = [];
         document.getElementById('ordNote').value = '';
@@ -4702,13 +4705,14 @@ function saveOrder(keepOpen) {
         renderPosRows();
         renderOrderCatalogGrid();
         showToast('已保存' + syncToastPart + '，继续记下一笔');
+        if (needPaperRemind && targetId) {
+          setTimeout(() => openPaperConfirmModal(targetId, null, true), 80);
+        }
       } else {
-        const createdTx = savedTx || [...(ent.txs || [])].reverse().find(t => t.type === 'out' && t.date === date && !isTxPaperRecorded(t));
-        const createdId = createdTx ? createdTx.id : '';
         closeModal('orderModal');
         showToast('订单已保存' + syncToastPart + (paperReset ? '（已重置为待入账本）' : ''));
-        if (!state.editingTxId) {
-          if (createdId) setTimeout(() => openPaperConfirmModal(createdId, null, true), 80);
+        if (needPaperRemind && targetId) {
+          setTimeout(() => openPaperConfirmModal(targetId, null, true), 80);
         }
       }
     }
@@ -4883,14 +4887,15 @@ function savePayment() {
           logs: [{ time: nowTs, action: '登记', summary: '登记' + payWord + ' ' + fmtMoney(amount) + '（' + state.payMethod + '）' }]
         });
       }
-      const isNewPay = !state.editingTxId;
-      const newestPay = isNewPay ? [...(ent.txs || [])].reverse().find(t => t.type === 'pay' && t.date === date && !isTxPaperRecorded(t)) : null;
+      const targetPay = state.editingTxId
+        ? ent.txs.find(t => t.id === state.editingTxId)
+        : [...(ent.txs || [])].reverse().find(t => t.type === 'pay' && t.date === date && !isTxPaperRecorded(t));
       saveDB();
       closeModal('paymentModal');
       renderAll();
       showToast('已保存' + payWord + '记录');
-      if (isNewPay) {
-        if (newestPay && newestPay.id) setTimeout(() => openPaperConfirmModal(newestPay.id, null, true), 80);
+      if (targetPay && targetPay.id && !isTxPaperRecorded(targetPay)) {
+        setTimeout(() => openPaperConfirmModal(targetPay.id, null, true), 80);
       }
     }
   });
@@ -5618,6 +5623,15 @@ function saveInvoice() {
         createdAt: nowTs
       });
       showToast(createPay ? '已记入付款流水，并开启顶部待收票提醒' : '已登记待收票提醒');
+      if (linkedPayId) {
+        saveDB();
+        resetInvoiceForm();
+        renderInvoiceModalList();
+        renderAll();
+        closeModal('invoiceModal');
+        setTimeout(() => openPaperConfirmModal(linkedPayId, null, true), 80);
+        return;
+      }
     } else {
       ent.invoices.push({
         id: uid('inv'),
