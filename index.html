@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v57</title>
+<title>烟酒往来账 v58</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -1592,6 +1592,39 @@ body.supplier-mode .entity-item.active {
 
 
 
+
+/* v58: Per-batch time & note headers in order view & edit modal */
+.ord-batch-edit-bar {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 6px; margin-top: 6px; margin-bottom: 2px;
+  background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3px solid var(--primary);
+  border-radius: 6px;
+}
+.ord-batch-edit-bar:first-child { margin-top: 0; }
+.ord-batch-edit-time {
+  width: 82px; height: 26px; border: 1px solid var(--border); border-radius: 5px;
+  padding: 0 4px; font-size: 12px; font-weight: 600; background: #fff; color: var(--primary);
+  font-variant-numeric: tabular-nums; flex-shrink: 0;
+}
+.ord-batch-edit-note {
+  flex: 1; min-width: 0; height: 26px; border: 1px solid var(--border); border-radius: 5px;
+  padding: 0 7px; font-size: 12px; background: #fff; color: var(--text); outline: none;
+}
+.ord-batch-edit-note:focus, .ord-batch-edit-time:focus { border-color: var(--accent); }
+.ord-batch-view-bar {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  margin-top: 8px; padding-top: 7px; border-top: 1px dashed #cbd5e1;
+  font-size: 11.5px; color: #475569;
+}
+.ord-batch-view-bar.first {
+  margin-top: 0; padding-top: 0; border-top: none; margin-bottom: 2px;
+}
+.ord-batch-time-pill {
+  font-size: 11px; font-weight: 700; color: var(--primary); background: var(--primary-soft);
+  border: 1px solid var(--primary-border); padding: 0 6px; border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
 /* v57: Supplier same-day merged batch divider (time + note per pickup) */
 .tx-batch-sep {
   margin-top: 6px; padding-top: 6px; border-top: 1px dashed #cbd5e1;
@@ -1599,7 +1632,7 @@ body.supplier-mode .entity-item.active {
   font-size: 11px; color: #64748b; margin-bottom: 3px;
 }
 .tx-batch-time {
-  font-weight: 700; color: #92400e; background: #fffbeb; border: 1px solid #fde68a;
+  font-weight: 700; color: var(--primary); background: var(--primary-soft); border: 1px solid var(--primary-border);
   padding: 0 5px; border-radius: 4px; font-variant-numeric: tabular-nums;
 }
 .tx-batch-note {
@@ -1954,7 +1987,7 @@ body.supplier-mode .entity-item.active {
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <button type="button" class="badge badge-blue" style="font-size:11px;" title="点击手动归位界面" onclick="manualViewportReset()">v57 正式版</button></div>
+        <div class="topbar-title">更多管理与数据安全 <button type="button" class="badge badge-blue" style="font-size:11px;" title="点击手动归位界面" onclick="manualViewportReset()">v58 正式版</button></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -2106,7 +2139,7 @@ body.supplier-mode .entity-item.active {
       </div>
       <div class="entry-top-row ord-edit-date-row">
         <input id="ordDate" class="entry-date" type="date">
-        <input id="ordTime" class="entry-date hidden" type="time" style="width:94px;">
+        <input id="ordTime" class="entry-date" type="time" style="width:94px;">
         <button class="btn btn-outline btn-xs entry-date-quick" onclick="setInputDate('ordDate',0)">今天</button>
         <button class="btn btn-outline btn-xs entry-date-quick" onclick="setInputDate('ordDate',-1)">昨天</button>
         <div class="ord-top-checks">
@@ -3649,8 +3682,8 @@ function renderDetail() {
       `;
     } else {
       const txItems = tx.items || [];
-      const batchIds = isSup ? [...new Set(txItems.map(it => it.batchId).filter(Boolean))] : [];
-      const hasMultiBatches = isSup && batchIds.length > 1;
+      const batchIds = [...new Set(txItems.map(it => it.batchId).filter(Boolean))];
+      const hasMultiBatches = batchIds.length > 1;
       let lastBid = null;
       const itemsHtml = txItems.map((it, idx) => {
         let sepHtml = '';
@@ -3661,7 +3694,7 @@ function renderDetail() {
           if (idx === 0) {
             if (bNote) sepHtml = `<div class="tx-batch-sep" style="margin-top:0;padding-top:0;border-top:none;"><span class="tx-batch-note">备注：${esc(bNote)}</span></div>`;
           } else {
-            sepHtml = `<div class="tx-batch-sep">${bTime ? `<span class="tx-batch-time">${esc(bTime)}</span>` : ''}${bNote ? `<span class="tx-batch-note">${esc(bNote)}</span>` : '<span class="tx-batch-note">追加拿货</span>'}</div>`;
+            sepHtml = `<div class="tx-batch-sep">${bTime ? `<span class="tx-batch-time">${esc(bTime)}</span>` : ''}${bNote ? `<span class="tx-batch-note">${esc(bNote)}</span>` : `<span class="tx-batch-note">追加${isSup ? '拿货' : '出货'}</span>`}</div>`;
           }
         }
         if (isPriceMissing(it.price)) {
@@ -3679,7 +3712,7 @@ function renderDetail() {
         <div class="tx-card ${tx.hasPendingPrice ? 'pending-price' : ''} ${paperDone ? '' : 'paper-card-todo'}" onclick="openOrderModal('${tx.id}')">
           <div class="tx-head">
             <div class="tx-date-wrap">
-              <span class="tx-date">${tx.date}${isSup && (tx.time || tx.createdAt) ? (' ' + esc(tx.time || fmtHHMM(tx.createdAt))) : ''}</span>
+              <span class="tx-date">${tx.date}${tx.time ? (' ' + esc(tx.time)) : (isSup && tx.createdAt ? (' ' + esc(fmtHHMM(tx.createdAt))) : '')}</span>
               ${tx.hasPendingPrice ? `<span class="badge badge-amber" style="border:1px solid #f59e0b;">缺价待补 (${tx.pendingItemsCount}项)</span>` : ''}
               ${tx.orderSeq ? `<span class="badge badge-blue">#${tx.orderSeq}</span>` : `<span class="badge badge-gray">已结历史</span>`}
               ${paperTagHtml}
@@ -3958,14 +3991,18 @@ function setOrderModalLocked(locked) {
 
   // Sync compact locked date & read-only note display
   const dateVal = document.getElementById('ordDate').value || todayStr(0);
-  const timeVal = (state.mode === 'supplier' && ordTimeEl) ? (ordTimeEl.value || '') : '';
+  const timeVal = ordTimeEl ? (ordTimeEl.value || '') : '';
   const lockedDateEl = document.getElementById('ordLockedDateText');
   if (lockedDateEl) lockedDateEl.textContent = dateVal + (timeVal ? (' ' + timeVal) : '') + ' · 共 ' + posItems.length + ' 项';
+
+  const hasMultiBatches = getPosBatchIds().length > 1;
+  const noteDock = document.querySelector('.ord-note-dock');
+  if (noteDock) noteDock.classList.toggle('hidden', !_orderModalLocked && hasMultiBatches);
 
   const noteVal = (document.getElementById('ordNote').value || '').trim();
   const viewNoteEl = document.getElementById('ordViewNoteBox');
   if (viewNoteEl) {
-    if (_orderModalLocked && noteVal) {
+    if (_orderModalLocked && noteVal && !hasMultiBatches) {
       viewNoteEl.classList.remove('hidden');
       viewNoteEl.innerHTML = `<span class="internal-tag">内部备注</span><span>${esc(noteVal)}</span>`;
     } else {
@@ -4002,8 +4039,8 @@ function openOrderModal(txId, forceUnlock) {
   document.getElementById('ordDate').value = tx ? tx.date : todayStr(0);
   const ordTimeEl = document.getElementById('ordTime');
   if (ordTimeEl) {
-    ordTimeEl.classList.toggle('hidden', !isSup);
-    ordTimeEl.value = isSup ? (tx ? (tx.time || fmtHHMM(tx.createdAt)) : fmtHHMM()) : '';
+    ordTimeEl.classList.remove('hidden');
+    ordTimeEl.value = tx ? (tx.time || fmtHHMM(tx.createdAt)) : fmtHHMM();
   }
   document.getElementById('ordNote').value = tx ? (tx.note || '') : '';
   document.getElementById('ordMergeSameDay').checked = true;
@@ -4105,9 +4142,26 @@ function scrollOrderRowsToBottom() {
   });
 }
 
+function getPosBatchIds() {
+  return [...new Set(posItems.map(it => it.batchId).filter(Boolean))];
+}
+function getLastPosBatchMeta() {
+  for (let i = posItems.length - 1; i >= 0; i--) {
+    if (posItems[i] && posItems[i].batchId) {
+      return { batchId: posItems[i].batchId, batchTime: posItems[i].batchTime || '', batchNote: posItems[i].batchNote || '' };
+    }
+  }
+  return null;
+}
+function updatePosBatchField(batchId, field, val) {
+  posItems.forEach(it => {
+    if (it.batchId === batchId) it[field] = val;
+  });
+}
+
 function quickAddFreight(label) {
   closeMobileCatalogPicker();
-  const row = { name: label, qty: 1, unit: '笔', price: '' };
+  const bm = getLastPosBatchMeta(); const row = { name: label, qty: 1, unit: '笔', price: '', ...(bm || {}) };
   posItems.push(row);
   _lastFlashIdx = posItems.length - 1;
   renderPosRows();
@@ -4129,7 +4183,7 @@ function quickAddCatalog(catId) {
     posItems[lastIdx].qty = Math.round(((Number(posItems[lastIdx].qty) || 0) + 1) * 100) / 100;
     _lastFlashIdx = lastIdx;
   } else {
-    posItems.push({ name: c.name, qty: 1, unit, price: p });
+    const bm = getLastPosBatchMeta(); posItems.push({ name: c.name, qty: 1, unit, price: p, ...(bm || {}) });
     _lastFlashIdx = posItems.length - 1;
   }
   renderPosRows();
@@ -4150,7 +4204,7 @@ function togglePosSaveToCatalog(idx, checked) {
 
 function addPosRow(focusName) {
   closeMobileCatalogPicker();
-  posItems.push({ name: '', qty: 1, unit: '箱', price: '', isManual: true, saveToCatalog: false });
+  const bm = getLastPosBatchMeta(); posItems.push({ name: '', qty: 1, unit: '箱', price: '', isManual: true, saveToCatalog: false, ...(bm || {}) });
   _lastFlashIdx = posItems.length - 1;
   renderPosRows();
   renderOrderCatalogGrid();
@@ -4257,7 +4311,16 @@ function renderPosRows() {
     if (!posItems.length) {
       container.innerHTML = `<div class="ord-empty-state">暂无明细</div>`;
     } else {
-      container.innerHTML = `<div class="ord-view-list">` + posItems.map(it => {
+      const hasMulti = getPosBatchIds().length > 1;
+      let lastBid = null;
+      container.innerHTML = `<div class="ord-view-list">` + posItems.map((it, idx) => {
+        let batchBarHtml = '';
+        if (hasMulti && it.batchId && it.batchId !== lastBid) {
+          lastBid = it.batchId;
+          const bTime = it.batchTime || '';
+          const bNote = it.batchNote || '';
+          batchBarHtml = `<div class="ord-batch-view-bar ${idx === 0 ? 'first' : ''}">${bTime ? `<span class="ord-batch-time-pill">${esc(bTime)}</span>` : ''}${bNote ? `<span>${esc(bNote)}</span>` : '<span style="color:#94a3b8;">无备注</span>'}</div>`;
+        }
         const missing = isPriceMissing(it.price);
         const sub = missing ? 0 : (Number(it.qty) || 0) * (Number(it.price) || 0);
         const specHtml = isSimpleFeeItem(it)
@@ -4266,7 +4329,7 @@ function renderPosRows() {
         const amtHtml = missing
           ? `<span class="ord-view-amt" style="color:#d97706;">待定价</span>`
           : `<span class="ord-view-amt">${fmtMoney(sub)}</span>`;
-        return `
+        return batchBarHtml + `
           <div class="ord-view-row">
             <div class="ord-view-left">
               <span class="ord-view-name">${esc(it.name)}</span>
@@ -4304,13 +4367,27 @@ function renderPosRows() {
       <div></div>
     </div>
   `;
+  const hasMultiEdit = getPosBatchIds().length > 1;
+  const noteDockEl = document.querySelector('.ord-note-dock');
+  if (noteDockEl) noteDockEl.classList.toggle('hidden', hasMultiEdit);
+  let lastEditBid = null;
   container.innerHTML = theadHtml + posItems.map((it, idx) => {
+    let editBatchBar = '';
+    if (hasMultiEdit && it.batchId && it.batchId !== lastEditBid) {
+      lastEditBid = it.batchId;
+      editBatchBar = `
+        <div class="ord-batch-edit-bar">
+          <input type="time" class="ord-batch-edit-time" value="${esc(it.batchTime || '')}" onchange="updatePosBatchField('${esc(it.batchId)}','batchTime',this.value)">
+          <input type="text" class="ord-batch-edit-note" value="${esc(it.batchNote || '')}" placeholder="本批备注（仅自己可见）" oninput="updatePosBatchField('${esc(it.batchId)}','batchNote',this.value)">
+        </div>
+      `;
+    }
     const missing = isPriceMissing(it.price);
     const sub = missing ? 0 : (Number(it.qty) || 0) * (Number(it.price) || 0);
     const opts = units.map(u => `<option value="${u}" ${it.unit === u ? 'selected' : ''}>${u}</option>`).join('');
     const flashCls = idx === _lastFlashIdx ? ' flash' : '';
     const pendCls = (it.name || '').trim() && missing ? ' pending' : '';
-    return `
+    return editBatchBar + `
       <div class="ord-line-card${pendCls}${flashCls}">
         <div class="ord-line-top">
           <input class="pos-input pos-name-input" type="text" value="${esc(it.name)}" placeholder="输入品名" oninput="updatePosField(${idx},'name',this.value)">
@@ -4380,7 +4457,7 @@ function saveOrder(keepOpen) {
   if (!ent) return;
   const date = document.getElementById('ordDate').value || todayStr(0);
   const ordTimeEl = document.getElementById('ordTime');
-  const time = (state.mode === 'supplier' && ordTimeEl) ? (ordTimeEl.value || fmtHHMM()) : '';
+  const time = ordTimeEl ? (ordTimeEl.value || fmtHHMM()) : fmtHHMM();
   const note = document.getElementById('ordNote').value.trim();
   const rawValidItems = posItems.filter(it => (it.name || '').trim() !== '');
   const cleanItems = rawValidItems.map(it => {
@@ -4476,11 +4553,28 @@ function saveOrder(keepOpen) {
           if ((tx.note || '') !== note) parts.push('更新内部备注');
           if (!parts.length) parts.push('更新明细（共 ' + cleanItems.length + ' 项）');
 
+          const editBatchIds = [...new Set(cleanItems.map(it => it.batchId).filter(Boolean))];
+          let finalNote = note;
+          let finalTime = time;
+          if (editBatchIds.length > 1) {
+            const seenB = new Set();
+            const bNotes = [];
+            cleanItems.forEach((it, bi) => {
+              if (it.batchId && !seenB.has(it.batchId)) {
+                seenB.add(it.batchId);
+                if (bi === 0 && it.batchTime) finalTime = it.batchTime;
+                if ((it.batchNote || '').trim()) bNotes.push(it.batchNote.trim());
+              }
+            });
+            finalNote = bNotes.join('；');
+          } else if (editBatchIds.length === 1) {
+            cleanItems.forEach(it => { it.batchTime = time; it.batchNote = note; });
+          }
           tx.date = date;
-          if (isSup) tx.time = time;
+          tx.time = finalTime;
           tx.items = cleanItems;
           tx.amount = amount;
-          tx.note = note;
+          tx.note = finalNote;
           tx.updatedAt = nowTs;
           if (ledgerChanged && tx.paperRecordedAt) {
             tx.paperRecordedAt = null;
@@ -4495,23 +4589,17 @@ function saveOrder(keepOpen) {
         const existing = mergeSameDay ? ent.txs.find(t => t.type === 'out' && t.date === date) : null;
         const brief = fmtOrderItemsBrief(cleanItems);
         if (existing) {
-          if (isSup) {
-            const firstTime = existing.time || fmtHHMM(existing.createdAt);
-            const firstNote = existing.note || '';
-            if (existing.items.length && !existing.items[0].batchId) {
-              const b0 = 'b0_' + (existing.createdAt || nowTs);
-              existing.items.forEach(it => { it.batchId = b0; it.batchTime = firstTime; it.batchNote = firstNote; });
-            }
-            const bNew = 'b_' + nowTs;
-            cleanItems.forEach(it => { it.batchId = bNew; it.batchTime = time; it.batchNote = note; });
-            existing.items = existing.items.concat(cleanItems);
-            existing.amount = Math.round(existing.items.reduce((s, it) => s + (isPriceMissing(it.price) ? 0 : it.qty * it.price), 0) * 100) / 100;
-            if (note) existing.note = existing.note ? (existing.note + '；' + note) : note;
-          } else {
-            existing.items = existing.items.concat(cleanItems);
-            existing.amount = Math.round(existing.items.reduce((s, it) => s + (isPriceMissing(it.price) ? 0 : it.qty * it.price), 0) * 100) / 100;
-            if (note) existing.note = existing.note ? (existing.note + '；' + note) : note;
+          const firstTime = existing.time || fmtHHMM(existing.createdAt);
+          const firstNote = existing.note || '';
+          if (existing.items.length && !existing.items[0].batchId) {
+            const b0 = 'b0_' + (existing.createdAt || nowTs);
+            existing.items.forEach(it => { it.batchId = b0; it.batchTime = firstTime; it.batchNote = firstNote; });
           }
+          const bNew = 'b_' + nowTs;
+          cleanItems.forEach(it => { it.batchId = bNew; it.batchTime = time; it.batchNote = note; });
+          existing.items = existing.items.concat(cleanItems);
+          existing.amount = Math.round(existing.items.reduce((s, it) => s + (isPriceMissing(it.price) ? 0 : it.qty * it.price), 0) * 100) / 100;
+          if (note) existing.note = existing.note ? (existing.note + '；' + note) : note;
           existing.updatedAt = nowTs;
           if (existing.paperRecordedAt) {
             existing.paperRecordedAt = null;
@@ -4526,13 +4614,11 @@ function saveOrder(keepOpen) {
           savedTx = existing;
           showToast(hasPending ? ('已合并到 ' + date + '，已标注缺价待补') : ('已合并到 ' + date + ' 当日订单'));
         } else {
-          if (isSup) {
-            const b0 = 'b_' + nowTs;
-            cleanItems.forEach(it => { it.batchId = b0; it.batchTime = time; it.batchNote = note; });
-          }
+          const b0 = 'b_' + nowTs;
+          cleanItems.forEach(it => { it.batchId = b0; it.batchTime = time; it.batchNote = note; });
           const summary = '登记' + (isSup ? '拿货' : '出货') + (hasPending ? '（含待定价）' : ('（' + fmtMoney(amount) + '）')) + '：' + brief;
           const newTx = {
-            id: uid('tx'), type: 'out', date, time: isSup ? time : undefined, createdAt: nowTs, updatedAt: null,
+            id: uid('tx'), type: 'out', date, time, createdAt: nowTs, updatedAt: null,
             items: cleanItems, amount, note,
             logs: [{ time: nowTs, action: '登记', summary }]
           };
@@ -4602,7 +4688,7 @@ function saveOrder(keepOpen) {
       if (keepOpen) {
         posItems = [];
         document.getElementById('ordNote').value = '';
-        if (isSup && ordTimeEl) ordTimeEl.value = fmtHHMM();
+        if (ordTimeEl) ordTimeEl.value = fmtHHMM();
         const searchEl = document.getElementById('ordPickerSearch');
         if (searchEl) searchEl.value = '';
         if (syncCb) syncCb.checked = isSup;
