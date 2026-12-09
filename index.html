@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v52</title>
+<title>烟酒往来账 v53</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -1729,7 +1729,7 @@ body.supplier-mode .entity-item.active {
           </div>
           <div class="seg-group">
             <button class="seg-btn active" id="filterUnpaidBtn" onclick="setStatsFilter('unpaid')">仅未结清</button>
-            <button class="seg-btn" id="filterPaperBtn" onclick="setStatsFilter('paper')">待抄本</button>
+            <button class="seg-btn" id="filterPaperBtn" onclick="setStatsFilter('paper')">待入账本</button>
             <button class="seg-btn" id="filterInvoicedBtn" onclick="setStatsFilter('invoiced')">已开票</button>
             <button class="seg-btn" id="filterPendingBtn" onclick="setStatsFilter('pending')">缺价待补</button>
             <button class="seg-btn" id="filterAllBtn" onclick="setStatsFilter('all')">全部</button>
@@ -1819,7 +1819,7 @@ body.supplier-mode .entity-item.active {
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <button type="button" class="badge badge-blue" style="font-size:11px;" title="点击手动归位界面" onclick="manualViewportReset()">v52 正式版</button></div>
+        <div class="topbar-title">更多管理与数据安全 <button type="button" class="badge badge-blue" style="font-size:11px;" title="点击手动归位界面" onclick="manualViewportReset()">v53 正式版</button></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -2367,10 +2367,10 @@ body.supplier-mode .entity-item.active {
       <div id="paperConfirmBalFoot" class="pc-bal-foot"></div>
     </div>
     <div class="modal-foot">
-      <span style="font-size:11.5px;color:var(--text-3);">未勾选前保持「待抄本」提醒</span>
+      <span style="font-size:11.5px;color:var(--text-3);">未勾选前保持「待入账本」提醒</span>
       <div style="display:flex;gap:8px;">
         <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('paperConfirmModal')">稍后再记</button>
-        <button type="button" id="paperConfirmSubmitBtn" class="btn btn-green btn-sm" disabled style="opacity:0.45;" onclick="confirmPaperLedgerDone()">确认已抄本</button>
+        <button type="button" id="paperConfirmSubmitBtn" class="btn btn-green btn-sm" disabled style="opacity:0.45;" onclick="confirmPaperLedgerDone()">确认已入账本</button>
       </div>
     </div>
   </div>
@@ -3076,14 +3076,14 @@ function renderStats() {
       gPaperBanner.classList.remove('hidden');
       gPaperBanner.innerHTML = `
         <div>📓 <strong>有 ${totalPaperTxs} 笔账目尚未抄入纸质账本</strong>（涉及 ${paperEnts.length} 位${isSup ? '上家' : '客户'}），有空时请及时补记</div>
-        <button class="btn btn-xs" style="background:#d97706;color:#fff;flex-shrink:0;" onclick="setStatsFilter('paper')">仅看待抄本</button>
+        <button class="btn btn-xs" style="background:#d97706;color:#fff;flex-shrink:0;" onclick="setStatsFilter('paper')">仅看待入账本</button>
       `;
     } else {
       gPaperBanner.classList.add('hidden');
     }
   }
   const fPaperBtn = document.getElementById('filterPaperBtn');
-  if (fPaperBtn) fPaperBtn.textContent = totalPaperTxs > 0 ? ('待抄本(' + totalPaperTxs + ')') : '待抄本';
+  if (fPaperBtn) fPaperBtn.textContent = totalPaperTxs > 0 ? ('待入账本(' + totalPaperTxs + ')') : '待入账本';
 
   const pendingEnts = allRows.filter(r => r.m.hasPendingPrice);
   const totalPendingTxs = pendingEnts.reduce((s, r) => s + r.m.pendingPriceTxCount, 0);
@@ -3155,7 +3155,7 @@ function renderStats() {
   listEl.innerHTML = rows.map((r, i) => {
     const { ent, m, p } = r;
     const paperBadge = (p && p.hasPaperTodo)
-      ? `<span class="badge badge-paper-todo">📓 待抄本 ${p.unrecordedCount}笔</span>`
+      ? `<span class="badge badge-paper-todo">📓 待入账本 ${p.unrecordedCount}笔</span>`
       : '';
     const idxCls = i === 0 ? 'top1' : (i === 1 ? 'top2' : (i === 2 ? 'top3' : ''));
     let dayBadge = '';
@@ -3332,7 +3332,7 @@ function renderDetail() {
       dPaperBanner.classList.remove('hidden');
       dPaperBanner.innerHTML = `
         <div>📓 有 <strong>${pStats.unrecordedCount} 笔账目尚未抄入纸质账本</strong>（最早 ${esc(pStats.oldestDate)}），记得补记后核对确认</div>
-        <button class="btn btn-xs" style="background:#059669;color:#fff;flex-shrink:0;" onclick="openPaperConfirmModal('${firstUnrecId}', event)">去核对抄本</button>
+        <button class="btn btn-xs" style="background:#059669;color:#fff;flex-shrink:0;" onclick="openPaperConfirmModal('${firstUnrecId}', event)">去核对入账</button>
       `;
     } else {
       dPaperBanner.classList.add('hidden');
@@ -3452,11 +3452,11 @@ function renderDetail() {
   txEl.innerHTML = list.map(tx => {
     const paperDone = isTxPaperRecorded(tx);
     const paperTagHtml = paperDone
-      ? `<span class="badge badge-paper-done" title="已于 ${fmtDateTime(tx.paperRecordedAt)} 确认抄录">✓ 已抄本</span>`
-      : `<button type="button" class="badge badge-paper-todo" onclick="openPaperConfirmModal('${tx.id}', event)" title="点击核对并确认已抄入纸质账本">📓 待抄本 · 点此确认</button>`;
+      ? `<span class="badge badge-paper-done" title="已于 ${fmtDateTime(tx.paperRecordedAt)} 确认抄录">✓ 已入账本</span>`
+      : `<button type="button" class="badge badge-paper-todo" onclick="openPaperConfirmModal('${tx.id}', event)" title="点击核对并确认已抄入纸质账本">📓 待入账本 · 点此确认</button>`;
     const timeMeta = tx.hasPendingPrice
       ? `<span style="color:#d97706;font-weight:600;">点击补填单价</span>`
-      : (paperDone ? `<span>已抄本 ${esc(fmtShortDT(tx.paperRecordedAt))}</span>` : `<span style="color:#b45309;">未抄入本子</span>`);
+      : `<span></span>`;
     const noteBlock = tx.note ? `<div class="tx-note-internal"><span class="internal-tag">备注</span><span>${esc(tx.note)}</span></div>` : '';
     if (tx.type === 'pay') {
       const payNoteHtml = tx.note
@@ -3503,7 +3503,7 @@ function renderDetail() {
             <div class="tx-date-wrap">
               <span class="tx-date">${tx.date}</span>
               ${tx.hasPendingPrice ? `<span class="badge badge-amber" style="border:1px solid #f59e0b;">缺价待补 (${tx.pendingItemsCount}项)</span>` : ''}
-              ${tx.orderSeq ? `<span class="badge badge-blue">未结第 ${tx.orderSeq} 笔</span>` : `<span class="badge badge-gray">已结历史</span>`}
+              ${tx.orderSeq ? `<span class="badge badge-blue">#${tx.orderSeq}</span>` : `<span class="badge badge-gray">已结历史</span>`}
               ${paperTagHtml}
             </div>
             <div class="tx-amt out">${tx.hasPendingPrice && tx.amount === 0 ? '<span class="price-pending-txt" style="font-size:14px;">待定价</span>' : ('+' + fmtMoney(tx.amount) + (tx.hasPendingPrice ? '<span style="font-size:11px;color:#d97706;"> +待定</span>' : ''))}</div>
@@ -4705,13 +4705,13 @@ function promptAfterNewTxPaperRecord(ent, dateStr, summaryText, txId) {
     '· 对象：' + ent.name + '\n' +
     '· 日期：' + dateStr + '\n' +
     detailBlock + '\n\n' +
-    '点【确定】去核对并标记「已抄本」；点【取消】先记为「待抄本」，有空再补记。';
+    '点【确定】去核对并标记「已入账本」；点【取消】先记为「待入账本」，有空再补记。';
   if (confirm(msg)) {
     if (targetTx) {
       setTimeout(() => openPaperConfirmModal(targetTx.id), 40);
     }
   } else {
-    showToast('已记为「待抄本」，稍后有空请及时补记');
+    showToast('已记为「待入账本」，稍后有空请及时补记');
   }
 }
 
