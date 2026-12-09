@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v56</title>
+<title>烟酒往来账 v57</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -1591,6 +1591,21 @@ body.supplier-mode .entity-item.active {
 }
 
 
+
+/* v57: Supplier same-day merged batch divider (time + note per pickup) */
+.tx-batch-sep {
+  margin-top: 6px; padding-top: 6px; border-top: 1px dashed #cbd5e1;
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  font-size: 11px; color: #64748b; margin-bottom: 3px;
+}
+.tx-batch-time {
+  font-weight: 700; color: #92400e; background: #fffbeb; border: 1px solid #fde68a;
+  padding: 0 5px; border-radius: 4px; font-variant-numeric: tabular-nums;
+}
+.tx-batch-note {
+  color: #475569;
+}
+
 /* v55: Styled Save Confirm & Paper Prompt Modals (replaces raw browser confirm() popups) */
 #saveConfirmModal .modal-box {
   margin: auto;
@@ -1939,7 +1954,7 @@ body.supplier-mode .entity-item.active {
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <button type="button" class="badge badge-blue" style="font-size:11px;" title="点击手动归位界面" onclick="manualViewportReset()">v56 正式版</button></div>
+        <div class="topbar-title">更多管理与数据安全 <button type="button" class="badge badge-blue" style="font-size:11px;" title="点击手动归位界面" onclick="manualViewportReset()">v57 正式版</button></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -3633,17 +3648,33 @@ function renderDetail() {
         </div>
       `;
     } else {
-      const itemsHtml = (tx.items || []).map(it => {
+      const txItems = tx.items || [];
+      const batchIds = isSup ? [...new Set(txItems.map(it => it.batchId).filter(Boolean))] : [];
+      const hasMultiBatches = isSup && batchIds.length > 1;
+      let lastBid = null;
+      const itemsHtml = txItems.map((it, idx) => {
+        let sepHtml = '';
+        if (hasMultiBatches && it.batchId && it.batchId !== lastBid) {
+          lastBid = it.batchId;
+          const bTime = it.batchTime || '';
+          const bNote = it.batchNote || '';
+          if (idx === 0) {
+            if (bNote) sepHtml = `<div class="tx-batch-sep" style="margin-top:0;padding-top:0;border-top:none;"><span class="tx-batch-note">备注：${esc(bNote)}</span></div>`;
+          } else {
+            sepHtml = `<div class="tx-batch-sep">${bTime ? `<span class="tx-batch-time">${esc(bTime)}</span>` : ''}${bNote ? `<span class="tx-batch-note">${esc(bNote)}</span>` : '<span class="tx-batch-note">追加拿货</span>'}</div>`;
+          }
+        }
         if (isPriceMissing(it.price)) {
           const spec = isSimpleFeeItem(it) ? '' : `<span class="item-spec-muted">${fmtPlain(it.qty)}${esc(it.unit || '')}</span>`;
-          return `<div class="tx-item-line"><span><span class="item-name-bold">${esc(it.name)}</span>${spec}</span><span class="price-pending-txt">价格待定（点此补价）</span></div>`;
+          return sepHtml + `<div class="tx-item-line"><span><span class="item-name-bold">${esc(it.name)}</span>${spec}</span><span class="price-pending-txt">价格待定（点此补价）</span></div>`;
         }
         const sub = (Number(it.qty) || 0) * (Number(it.price) || 0);
         if (isSimpleFeeItem(it)) {
-          return `<div class="tx-item-line"><span><span class="item-name-bold">${esc(it.name)}</span></span><span>${fmtMoney(sub)}</span></div>`;
+          return sepHtml + `<div class="tx-item-line"><span><span class="item-name-bold">${esc(it.name)}</span></span><span>${fmtMoney(sub)}</span></div>`;
         }
-        return `<div class="tx-item-line"><span><span class="item-name-bold">${esc(it.name)}</span><span class="item-spec-muted">${fmtPlain(it.qty)}${esc(it.unit || '')} × ¥${fmtPlain(it.price)}</span></span><span>${fmtMoney(sub)}</span></div>`;
+        return sepHtml + `<div class="tx-item-line"><span><span class="item-name-bold">${esc(it.name)}</span><span class="item-spec-muted">${fmtPlain(it.qty)}${esc(it.unit || '')} × ¥${fmtPlain(it.price)}</span></span><span>${fmtMoney(sub)}</span></div>`;
       }).join('');
+      const effectiveNoteBlock = hasMultiBatches ? '' : noteBlock;
       return `
         <div class="tx-card ${tx.hasPendingPrice ? 'pending-price' : ''} ${paperDone ? '' : 'paper-card-todo'}" onclick="openOrderModal('${tx.id}')">
           <div class="tx-head">
@@ -3656,7 +3687,7 @@ function renderDetail() {
             <div class="tx-amt out">${tx.hasPendingPrice && tx.amount === 0 ? '<span class="price-pending-txt" style="font-size:14px;">待定价</span>' : ('+' + fmtMoney(tx.amount) + (tx.hasPendingPrice ? '<span style="font-size:11px;color:#d97706;"> +待定</span>' : ''))}</div>
           </div>
           <div class="tx-items">${itemsHtml}</div>
-          ${noteBlock}
+          ${effectiveNoteBlock}
           <div class="tx-foot">
             ${timeMeta}
             <span class="tx-after">${isSup ? '累计应付' : '累计结余'}：${fmtMoney(tx.afterBal)}${tx.hasPendingPrice ? ' (未含待定价)' : ''}</span>
@@ -3975,7 +4006,7 @@ function openOrderModal(txId, forceUnlock) {
     ordTimeEl.value = isSup ? (tx ? (tx.time || fmtHHMM(tx.createdAt)) : fmtHHMM()) : '';
   }
   document.getElementById('ordNote').value = tx ? (tx.note || '') : '';
-  document.getElementById('ordMergeSameDay').checked = !isSup;
+  document.getElementById('ordMergeSameDay').checked = true;
   document.getElementById('mergeSameDayWrap').classList.toggle('hidden', !!tx);
   const syncCb = document.getElementById('ordSyncCatalog');
   const syncLbl = document.getElementById('ordSyncCatalogLabel');
@@ -3988,7 +4019,7 @@ function openOrderModal(txId, forceUnlock) {
   document.getElementById('orderModalBox').classList.remove('picker-open');
 
   posItems = tx && tx.items && tx.items.length
-    ? tx.items.map(it => ({ name: it.name, qty: it.qty, unit: it.unit || '箱', price: isPriceMissing(it.price) ? '' : it.price }))
+    ? tx.items.map(it => ({ name: it.name, qty: it.qty, unit: it.unit || '箱', price: isPriceMissing(it.price) ? '' : it.price, batchId: it.batchId, batchTime: it.batchTime, batchNote: it.batchNote }))
     : [];
 
   renderAuditBox('ordAuditBox', tx);
@@ -4352,12 +4383,18 @@ function saveOrder(keepOpen) {
   const time = (state.mode === 'supplier' && ordTimeEl) ? (ordTimeEl.value || fmtHHMM()) : '';
   const note = document.getElementById('ordNote').value.trim();
   const rawValidItems = posItems.filter(it => (it.name || '').trim() !== '');
-  const cleanItems = rawValidItems.map(it => ({
-    name: it.name.trim(),
-    qty: Number(it.qty) || 0,
-    unit: it.unit || '箱',
-    price: isPriceMissing(it.price) ? null : (Number(it.price) || 0)
-  }));
+  const cleanItems = rawValidItems.map(it => {
+    const obj = {
+      name: it.name.trim(),
+      qty: Number(it.qty) || 0,
+      unit: it.unit || '箱',
+      price: isPriceMissing(it.price) ? null : (Number(it.price) || 0)
+    };
+    if (it.batchId) obj.batchId = it.batchId;
+    if (it.batchTime) obj.batchTime = it.batchTime;
+    if (it.batchNote) obj.batchNote = it.batchNote;
+    return obj;
+  });
 
   const isSup = state.mode === 'supplier';
   if (!cleanItems.length) {
@@ -4458,9 +4495,23 @@ function saveOrder(keepOpen) {
         const existing = mergeSameDay ? ent.txs.find(t => t.type === 'out' && t.date === date) : null;
         const brief = fmtOrderItemsBrief(cleanItems);
         if (existing) {
-          existing.items = existing.items.concat(cleanItems);
-          existing.amount = Math.round(existing.items.reduce((s, it) => s + (isPriceMissing(it.price) ? 0 : it.qty * it.price), 0) * 100) / 100;
-          if (note) existing.note = existing.note ? (existing.note + '；' + note) : note;
+          if (isSup) {
+            const firstTime = existing.time || fmtHHMM(existing.createdAt);
+            const firstNote = existing.note || '';
+            if (existing.items.length && !existing.items[0].batchId) {
+              const b0 = 'b0_' + (existing.createdAt || nowTs);
+              existing.items.forEach(it => { it.batchId = b0; it.batchTime = firstTime; it.batchNote = firstNote; });
+            }
+            const bNew = 'b_' + nowTs;
+            cleanItems.forEach(it => { it.batchId = bNew; it.batchTime = time; it.batchNote = note; });
+            existing.items = existing.items.concat(cleanItems);
+            existing.amount = Math.round(existing.items.reduce((s, it) => s + (isPriceMissing(it.price) ? 0 : it.qty * it.price), 0) * 100) / 100;
+            if (note) existing.note = existing.note ? (existing.note + '；' + note) : note;
+          } else {
+            existing.items = existing.items.concat(cleanItems);
+            existing.amount = Math.round(existing.items.reduce((s, it) => s + (isPriceMissing(it.price) ? 0 : it.qty * it.price), 0) * 100) / 100;
+            if (note) existing.note = existing.note ? (existing.note + '；' + note) : note;
+          }
           existing.updatedAt = nowTs;
           if (existing.paperRecordedAt) {
             existing.paperRecordedAt = null;
@@ -4475,6 +4526,10 @@ function saveOrder(keepOpen) {
           savedTx = existing;
           showToast(hasPending ? ('已合并到 ' + date + '，已标注缺价待补') : ('已合并到 ' + date + ' 当日订单'));
         } else {
+          if (isSup) {
+            const b0 = 'b_' + nowTs;
+            cleanItems.forEach(it => { it.batchId = b0; it.batchTime = time; it.batchNote = note; });
+          }
           const summary = '登记' + (isSup ? '拿货' : '出货') + (hasPending ? '（含待定价）' : ('（' + fmtMoney(amount) + '）')) + '：' + brief;
           const newTx = {
             id: uid('tx'), type: 'out', date, time: isSup ? time : undefined, createdAt: nowTs, updatedAt: null,
