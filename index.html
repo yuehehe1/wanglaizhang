@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v58</title>
+<title>烟酒往来账 v59</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -1987,7 +1987,7 @@ body.supplier-mode .entity-item.active {
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <button type="button" class="badge badge-blue" style="font-size:11px;" title="点击手动归位界面" onclick="manualViewportReset()">v58 正式版</button></div>
+        <div class="topbar-title">更多管理与数据安全 <button type="button" class="badge badge-blue" style="font-size:11px;" title="点击手动归位界面" onclick="manualViewportReset()">v59 正式版</button></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -2435,10 +2435,16 @@ body.supplier-mode .entity-item.active {
           <span style="font-size:12px;color:var(--text-3);">至</span>
           <input id="stmtEnd" class="entry-date" type="date" onchange="renderStatement()">
         </div>
-        <label class="ord-check-lbl" style="margin-left:auto;">
-          <input id="stmtShowTermToggle" type="checkbox" onchange="toggleStmtShowTerm(this.checked)">
-          <span id="stmtShowTermLabel">显示回款/账期</span>
-        </label>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <label class="ord-check-lbl">
+            <input id="stmtShowNotesToggle" type="checkbox" onchange="toggleStmtShowNotes(this.checked)">
+            <span>显示备注</span>
+          </label>
+          <label class="ord-check-lbl">
+            <input id="stmtShowTermToggle" type="checkbox" onchange="toggleStmtShowTerm(this.checked)">
+            <span id="stmtShowTermLabel">显示回款/账期</span>
+          </label>
+        </div>
       </div>
       <div id="stmtPaper" class="stmt-paper"></div>
     </div>
@@ -2897,6 +2903,7 @@ let state = {
   payMethod: '微信',
   stmtFilter: 'sinceZero', // 'sinceZero' | 'all' | 'custom'
   stmtShowTerm: false,
+  stmtShowNotes: false,
   syncStatus: 'local' // 'local' | 'synced' | 'syncing' | 'offline' | 'error'
 };
 
@@ -5959,6 +5966,9 @@ function openStatementModal() {
   state.stmtShowTerm = !!m.lastPay;
   const termCb = document.getElementById('stmtShowTermToggle');
   if (termCb) termCb.checked = state.stmtShowTerm;
+  state.stmtShowNotes = false;
+  const notesCb = document.getElementById('stmtShowNotesToggle');
+  if (notesCb) notesCb.checked = false;
   const termLbl = document.getElementById('stmtShowTermLabel');
   if (termLbl) termLbl.textContent = m.lastPay ? (state.mode === 'supplier' ? '显示上次付款' : '显示上次回款') : '显示账期天数';
   document.querySelectorAll('[data-sf]').forEach(b => b.classList.toggle('active', b.dataset.sf === 'sinceZero'));
@@ -5968,6 +5978,10 @@ function openStatementModal() {
 }
 function toggleStmtShowTerm(checked) {
   state.stmtShowTerm = !!checked;
+  renderStatement();
+}
+function toggleStmtShowNotes(checked) {
+  state.stmtShowNotes = !!checked;
   renderStatement();
 }
 function updateShopName(val) {
@@ -6129,11 +6143,15 @@ function renderStatement() {
 
   const rowsHtml = carryRowHtml + periodTxs.map(tx => {
     if (tx.type === 'pay') {
+      const payNoteHtml = (state.stmtShowNotes && (tx.note || '').trim())
+        ? `<div class="stmt-item-note">备注：${esc(tx.note.trim())}</div>`
+        : '';
       return `
         <tr class="pay-row">
           <td style="white-space:nowrap;">${tx.date}</td>
           <td>
             <strong style="color:#059669;">[${isSup ? '付款' : '回款'}]</strong> ${esc(tx.method || '微信')}
+            ${payNoteHtml}
           </td>
           <td class="num">-</td>
           <td class="num" style="color:#059669;font-weight:700;">${fmtMoney(tx.amount)}</td>
@@ -6141,19 +6159,35 @@ function renderStatement() {
         </tr>
       `;
     } else {
-      const multi = (tx.items || []).length > 1;
-      const itemLines = (tx.items || []).map(it => {
+      const txItems = tx.items || [];
+      const multi = txItems.length > 1;
+      const batchIds = [...new Set(txItems.map(it => it.batchId).filter(Boolean))];
+      const hasMultiBatches = batchIds.length > 1;
+      let lastBid = null;
+      const itemLines = txItems.map((it, idx) => {
+        let batchNoteHtml = '';
+        if (state.stmtShowNotes && hasMultiBatches && it.batchId && it.batchId !== lastBid) {
+          lastBid = it.batchId;
+          const bNote = (it.batchNote || '').trim();
+          if (bNote) {
+            batchNoteHtml = `<div class="stmt-item-note" style="${idx > 0 ? 'margin-top:4px;' : 'margin-top:0;margin-bottom:2px;'}">备注：${esc(bNote)}</div>`;
+          }
+        }
         const sub = (Number(it.qty) || 0) * (Number(it.price) || 0);
         if (isSimpleFeeItem(it)) {
-          return `<div class="stmt-item-sub"><span><span class="item-name-bold">${esc(it.name)}</span></span>${multi ? `<span style="color:#64748b;">${fmtMoney(sub)}</span>` : ''}</div>`;
+          return batchNoteHtml + `<div class="stmt-item-sub"><span><span class="item-name-bold">${esc(it.name)}</span></span>${multi ? `<span style="color:#64748b;">${fmtMoney(sub)}</span>` : ''}</div>`;
         }
-        return `<div class="stmt-item-sub"><span><span class="item-name-bold">${esc(it.name)}</span><span class="item-spec-muted">${fmtPlain(it.qty)}${esc(it.unit || '')} × ¥${fmtPlain(it.price)}</span></span>${multi ? `<span style="color:#64748b;">${fmtMoney(sub)}</span>` : ''}</div>`;
+        return batchNoteHtml + `<div class="stmt-item-sub"><span><span class="item-name-bold">${esc(it.name)}</span><span class="item-spec-muted">${fmtPlain(it.qty)}${esc(it.unit || '')} × ¥${fmtPlain(it.price)}</span></span>${multi ? `<span style="color:#64748b;">${fmtMoney(sub)}</span>` : ''}</div>`;
       }).join('');
+      const singleNoteHtml = (state.stmtShowNotes && !hasMultiBatches && (tx.note || '').trim())
+        ? `<div class="stmt-item-note">备注：${esc(tx.note.trim())}</div>`
+        : '';
       return `
         <tr>
           <td style="white-space:nowrap;">${tx.date}</td>
           <td>
             ${itemLines}
+            ${singleNoteHtml}
           </td>
           <td class="num" style="font-weight:600;">${fmtMoney(tx.amount)}</td>
           <td class="num">-</td>
@@ -6364,9 +6398,25 @@ function buildStatementCanvas(data) {
       ctx0.font = 'bold 13px ' + fontBase;
       const txt = `[${isSup ? '付款' : '回款'}] ${tx.method || '微信'}`;
       wrapCanvasText(ctx0, txt, colW[1] - 16).forEach(l => lines.push({ name: l, spec: '', right: '', color: '#059669', bold: true }));
+      if (state.stmtShowNotes && (tx.note || '').trim()) {
+        ctx0.font = '11.5px ' + fontBase;
+        wrapCanvasText(ctx0, '备注：' + tx.note.trim(), colW[1] - 16).forEach(nl => lines.push({ name: '', spec: nl, right: '', color: '#64748b', bold: false }));
+      }
     } else {
-      const multi = (tx.items || []).length > 1;
-      (tx.items || []).forEach(it => {
+      const txItems = tx.items || [];
+      const multi = txItems.length > 1;
+      const batchIds = [...new Set(txItems.map(it => it.batchId).filter(Boolean))];
+      const hasMultiBatches = batchIds.length > 1;
+      let lastBid = null;
+      txItems.forEach(it => {
+        if (state.stmtShowNotes && hasMultiBatches && it.batchId && it.batchId !== lastBid) {
+          lastBid = it.batchId;
+          const bNote = (it.batchNote || '').trim();
+          if (bNote) {
+            ctx0.font = '11.5px ' + fontBase;
+            wrapCanvasText(ctx0, '备注：' + bNote, colW[1] - 16).forEach(nl => lines.push({ name: '', spec: nl, right: '', color: '#64748b', bold: false }));
+          }
+        }
         const sub = (Number(it.qty) || 0) * (Number(it.price) || 0);
         const rightText = multi ? fmtMoney(sub) : '';
         const avail = multi ? (colW[1] - 96) : (colW[1] - 16);
@@ -6388,6 +6438,10 @@ function buildStatementCanvas(data) {
           }
         }
       });
+      if (state.stmtShowNotes && !hasMultiBatches && (tx.note || '').trim()) {
+        ctx0.font = '11.5px ' + fontBase;
+        wrapCanvasText(ctx0, '备注：' + tx.note.trim(), colW[1] - 16).forEach(nl => lines.push({ name: '', spec: nl, right: '', color: '#64748b', bold: false }));
+      }
     }
     const rowH = Math.max(42, lines.length * 22 + 16);
     laidRows.push({ tx, lines, rowH });
