@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1e3a8a">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e3a8a'/%3E%3Crect x='116' y='96' width='280' height='320' rx='28' fill='%23ffffff'/%3E%3Crect x='156' y='156' width='200' height='26' rx='13' fill='%231e3a8a'/%3E%3Crect x='156' y='214' width='140' height='22' rx='11' fill='%2364748b'/%3E%3Crect x='156' y='266' width='200' height='22' rx='11' fill='%23cbd5e1'/%3E%3Crect x='156' y='324' width='120' height='36' rx='18' fill='%23059669'/%3E%3C/svg%3E">
-<title>烟酒往来账 v53</title>
+<title>烟酒往来账 v54</title>
 <style>
 :root {
   --primary: #1e3a8a;
@@ -1819,7 +1819,7 @@ body.supplier-mode .entity-item.active {
     <!-- VIEW 3: MANAGE -->
     <section id="viewManage" class="view hidden">
       <div class="topbar">
-        <div class="topbar-title">更多管理与数据安全 <button type="button" class="badge badge-blue" style="font-size:11px;" title="点击手动归位界面" onclick="manualViewportReset()">v53 正式版</button></div>
+        <div class="topbar-title">更多管理与数据安全 <button type="button" class="badge badge-blue" style="font-size:11px;" title="点击手动归位界面" onclick="manualViewportReset()">v54 正式版</button></div>
       </div>
       <div class="view-scroll">
         <div class="manage-grid">
@@ -4224,11 +4224,14 @@ function saveOrder(keepOpen) {
   if (!confirm(confirmLines.join('\n'))) return;
 
   const nowTs = Date.now();
+  let savedTx = null;
+  let paperReset = false;
   if (state.editingTxId) {
     const tx = ent.txs.find(t => t.id === state.editingTxId);
     if (tx) {
       const oldAmt = Number(tx.amount) || 0;
       const itemDiffs = buildOrderItemsDiff(tx.items, cleanItems);
+      const ledgerChanged = (tx.date !== date) || itemDiffs.length > 0 || Math.abs(oldAmt - amount) > 0.005;
       const parts = [];
       if (tx.date !== date) parts.push('日期 ' + tx.date + ' → ' + date);
       if (itemDiffs.length) parts.push(itemDiffs.join('；'));
@@ -4241,8 +4244,13 @@ function saveOrder(keepOpen) {
       tx.amount = amount;
       tx.note = note;
       tx.updatedAt = nowTs;
+      if (ledgerChanged && tx.paperRecordedAt) {
+        tx.paperRecordedAt = null;
+        paperReset = true;
+      }
       if (!Array.isArray(tx.logs)) tx.logs = getTxLogs(tx);
-      tx.logs.push({ time: nowTs, action: '修改', summary: parts.join('；') });
+      tx.logs.push({ time: nowTs, action: '修改', summary: parts.join('；') + (paperReset ? '（已重置为待入账本）' : '') });
+      savedTx = tx;
     }
   } else {
     const mergeSameDay = document.getElementById('ordMergeSameDay').checked;
@@ -4253,20 +4261,27 @@ function saveOrder(keepOpen) {
       existing.amount = Math.round(existing.items.reduce((s, it) => s + (isPriceMissing(it.price) ? 0 : it.qty * it.price), 0) * 100) / 100;
       if (note) existing.note = existing.note ? (existing.note + '；' + note) : note;
       existing.updatedAt = nowTs;
+      if (existing.paperRecordedAt) {
+        existing.paperRecordedAt = null;
+        paperReset = true;
+      }
       if (!Array.isArray(existing.logs)) existing.logs = getTxLogs(existing);
       existing.logs.push({
         time: nowTs,
         action: '合并追加',
-        summary: '追加：' + brief + '（当日合计 ' + fmtMoney(existing.amount) + '）'
+        summary: '追加：' + brief + '（当日合计 ' + fmtMoney(existing.amount) + '）' + (paperReset ? '（已重置为待入账本）' : '')
       });
+      savedTx = existing;
       showToast(hasPending ? ('已合并到 ' + date + '，已标注缺价待补') : ('已合并到 ' + date + ' 当日订单'));
     } else {
       const summary = '登记' + (isSup ? '拿货' : '出货') + (hasPending ? '（含待定价）' : ('（' + fmtMoney(amount) + '）')) + '：' + brief;
-      ent.txs.push({
+      const newTx = {
         id: uid('tx'), type: 'out', date, createdAt: nowTs, updatedAt: null,
         items: cleanItems, amount, note,
         logs: [{ time: nowTs, action: '登记', summary }]
-      });
+      };
+      ent.txs.push(newTx);
+      savedTx = newTx;
     }
   }
 
@@ -4340,11 +4355,11 @@ function saveOrder(keepOpen) {
     renderOrderCatalogGrid();
     showToast('已保存' + syncToastPart + '，继续记下一笔');
   } else {
-    const createdTx = existing || [...(ent.txs || [])].reverse().find(t => t.type === 'out' && t.date === date && !isTxPaperRecorded(t));
+    const createdTx = savedTx || [...(ent.txs || [])].reverse().find(t => t.type === 'out' && t.date === date && !isTxPaperRecorded(t));
     const createdId = createdTx ? createdTx.id : '';
     const briefTxt = fmtOrderItemsBrief(cleanItems) + '（' + fmtMoney(amount) + '）';
     closeModal('orderModal');
-    showToast('订单已保存' + syncToastPart);
+    showToast('订单已保存' + syncToastPart + (paperReset ? '（已重置为待入账本）' : ''));
     if (!state.editingTxId) {
       setTimeout(() => promptAfterNewTxPaperRecord(ent, date, briefTxt, createdId), 80);
     }
@@ -4475,6 +4490,7 @@ function savePayment() {
     const tx = ent.txs.find(t => t.id === state.editingTxId);
     if (tx) {
       const oldAmt = Number(tx.amount) || 0;
+      const ledgerChanged = (tx.date !== date) || Math.abs(oldAmt - amount) > 0.005 || (tx.method !== state.payMethod);
       const parts = [];
       if (tx.date !== date) parts.push('日期改为 ' + date);
       if (Math.abs(oldAmt - amount) > 0.005) parts.push('金额 ' + fmtMoney(oldAmt) + ' → ' + fmtMoney(amount));
@@ -4483,8 +4499,13 @@ function savePayment() {
       if (!parts.length) parts.push('更新' + payWord + '记录');
       tx.date = date; tx.amount = amount; tx.method = state.payMethod; tx.note = note;
       tx.updatedAt = nowTs;
+      let payPaperReset = false;
+      if (ledgerChanged && tx.paperRecordedAt) {
+        tx.paperRecordedAt = null;
+        payPaperReset = true;
+      }
       if (!Array.isArray(tx.logs)) tx.logs = getTxLogs(tx);
-      tx.logs.push({ time: nowTs, action: '修改', summary: parts.join('，') });
+      tx.logs.push({ time: nowTs, action: '修改', summary: parts.join('，') + (payPaperReset ? '（已重置为待入账本）' : '') });
     }
   } else {
     ent.txs.push({
